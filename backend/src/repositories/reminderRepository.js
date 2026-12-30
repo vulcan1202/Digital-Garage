@@ -1,13 +1,14 @@
 import { NotFoundError } from './errors.js';
+import { getTaiwanToday } from '../handlers/handleError.js';
 
 export const reminderRepository = {
   async listReminders(pool, userId, vehicleId) {
     const vRes = await pool.query(
-      `SELECT 1 FROM "Vehicles" WHERE id = $1 AND user_id = $2;`,
+      `SELECT id FROM "Vehicles" WHERE id = $1 AND user_id = $2;`,
       [vehicleId, userId]
     );
     if (vRes.rowCount === 0) {
-      throw new NotFoundError('車輛不存在');
+      throw new NotFoundError('查無此車輛或無存取權限');
     }
 
     const res = await pool.query(
@@ -21,7 +22,7 @@ export const reminderRepository = {
         status, created_at, updated_at
       FROM "Reminders"
       WHERE vehicle_id = $1
-      ORDER BY status ASC, base_date ASC NULLS LAST, base_mileage ASC NULLS LAST, id DESC;`,
+      ORDER BY created_at ASC;`,
       [vehicleId]
     );
     return res.rows;
@@ -29,11 +30,11 @@ export const reminderRepository = {
 
   async createReminder(pool, userId, vehicleId, req) {
     const vRes = await pool.query(
-      `SELECT 1 FROM "Vehicles" WHERE id = $1 AND user_id = $2;`,
+      `SELECT id FROM "Vehicles" WHERE id = $1 AND user_id = $2;`,
       [vehicleId, userId]
     );
     if (vRes.rowCount === 0) {
-      throw new NotFoundError('車輛不存在');
+      throw new NotFoundError('查無此車輛或無存取權限');
     }
 
     const res = await pool.query(
@@ -41,7 +42,7 @@ export const reminderRepository = {
         vehicle_id, item_name, interval_km, interval_months,
         base_mileage, base_date, last_completed_mileage, last_completed_date,
         last_maintenance_record_id, status
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::reminder_status)
       RETURNING 
         id, vehicle_id, item_name, interval_km, interval_months,
         base_mileage,
@@ -77,7 +78,7 @@ export const reminderRepository = {
     ];
     for (const key of updatable) {
       if (req[key] !== undefined) {
-        fields.push(`${key} = $${idx++}`);
+        fields.push(key === 'status' ? `${key} = $${idx++}::reminder_status` : `${key} = $${idx++}`);
         values.push(req[key]);
       }
     }
@@ -91,7 +92,7 @@ export const reminderRepository = {
          WHERE r.id = $1 AND v.user_id = $2;`,
         [reminderId, userId]
       );
-      if (res.rowCount === 0) throw new NotFoundError('保養提醒不存在');
+      if (res.rowCount === 0) throw new NotFoundError('查無此提醒或無存取權限');
       return res.rows[0];
     }
 
@@ -109,39 +110,40 @@ export const reminderRepository = {
       values
     );
     if (res.rowCount === 0) {
-      throw new NotFoundError('保養提醒不存在');
+      throw new NotFoundError('查無此提醒或無存取權限');
     }
     return res.rows[0];
   },
 
+  /**
+   * 完成保養提醒 (對齊 4fd5cee Go: 只更新 last_completed_* 與 last_maintenance_record_id，不覆寫 base_*)
+   */
   async completeReminder(pool, userId, reminderId, req) {
     const existing = await pool.query(
       `SELECT r.id FROM "Reminders" r JOIN "Vehicles" v ON r.vehicle_id = v.id WHERE r.id = $1 AND v.user_id = $2;`,
       [reminderId, userId]
     );
     if (existing.rowCount === 0) {
-      throw new NotFoundError('保養提醒不存在');
+      throw new NotFoundError('查無此提醒或無存取權限');
     }
-    const doneDate = req.completed_date || req.done_date || new Date().toISOString().slice(0, 10);
+    const doneDate = req.completed_date || req.done_date || getTaiwanToday();
     const doneMileage = req.completed_mileage ?? req.done_mileage ?? null;
     const recordId = req.maintenance_record_id ?? null;
 
     const res = await pool.query(
       `UPDATE "Reminders"
        SET 
-         base_date = $1,
-         base_mileage = COALESCE($2, base_mileage),
-         last_completed_date = $1,
-         last_completed_mileage = COALESCE($2, last_completed_mileage),
-         last_maintenance_record_id = COALESCE($3, last_maintenance_record_id),
+         last_completed_mileage = $2,
+         last_completed_date = $3::date,
+         last_maintenance_record_id = $4,
          updated_at = now()
-       WHERE id = $4
+       WHERE id = $1
        RETURNING 
          id, vehicle_id, item_name, interval_km, interval_months,
          base_mileage, to_char(base_date, 'YYYY-MM-DD') AS base_date,
          last_completed_mileage, to_char(last_completed_date, 'YYYY-MM-DD') AS last_completed_date,
          last_maintenance_record_id, status, created_at, updated_at;`,
-      [doneDate, doneMileage, recordId, reminderId]
+      [reminderId, doneMileage, doneDate, recordId]
     );
     return res.rows[0];
   },
@@ -152,29 +154,36 @@ export const reminderRepository = {
       [reminderId, userId]
     );
     if (res.rowCount === 0) {
-      throw new NotFoundError('保養提醒不存在');
+      throw new NotFoundError('查無此提醒或無存取權限');
     }
   },
 
-  async syncBase(pool, userId, req) {
-    const { vehicle_id, completed_date, completed_mileage, done_date, done_mileage, maintenance_record_id, reminder_ids } = req;
-    const vRes = await pool.query(
-      `SELECT 1 FROM "Vehicles" WHERE id = $1 AND user_id = $2;`,
-      [vehicle_id, userId]
+  /**
+   * 當保養工單修改里程或日期時，同步更新關聯之提醒基準
+   * 對齊 4fd5cee Go SyncBaseFromMaintenance 與前端 reminderService.ts
+   */
+  async syncBaseFromMaintenance(pool, userId, recordId, mileage = null, date = null) {
+    const verifyRes = await pool.query(
+      `SELECT m.vehicle_id
+       FROM "MaintenanceRecords" m
+       JOIN "Vehicles" v ON v.id = m.vehicle_id
+       WHERE m.id = $1 AND v.user_id = $2;`,
+      [recordId, userId]
     );
-    if (vRes.rowCount === 0) {
-      throw new NotFoundError('車輛不存在');
+    if (verifyRes.rowCount === 0) {
+      throw new NotFoundError('查無此保養工單或無存取權限');
     }
 
-    const updated = [];
-    for (const id of reminder_ids) {
-      const r = await this.completeReminder(pool, userId, id, {
-        completed_date: completed_date || done_date,
-        completed_mileage: completed_mileage ?? done_mileage,
-        maintenance_record_id,
-      });
-      updated.push(r);
-    }
-    return updated;
+    const hasDate = date !== null && date !== undefined && date !== '';
+    const res = await pool.query(
+      `UPDATE "Reminders"
+       SET 
+         base_mileage = COALESCE($2, base_mileage),
+         base_date = CASE WHEN $3::boolean THEN $4::date ELSE base_date END,
+         updated_at = now()
+       WHERE last_maintenance_record_id = $1;`,
+      [recordId, mileage ?? null, hasDate, hasDate ? date : null]
+    );
+    return { status: 'ok' };
   },
 };

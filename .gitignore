@@ -41,3 +41,6 @@ backend/bin/
 
 # Scratch & temporary test scripts
 scratch/
+
+# Expo prebuild generated android directory
+android/

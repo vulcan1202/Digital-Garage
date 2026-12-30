@@ -32,7 +32,7 @@ describe('Digital Garage Cloudflare Worker API', () => {
     const res = await app.request('/api/v1/vehicles', { method: 'GET' }, {});
     expect(res.status).toBe(401);
     const json = await res.json();
-    expect(json.error).toBe('UNAUTHORIZED');
+    expect(json.error).toBe('AUTH_REQUIRED');
   });
 
   it('GET /api/v1/vehicles/abc with valid HS256 JWT returns 400 BAD_REQUEST', async () => {
@@ -47,6 +47,6 @@ describe('Digital Garage Cloudflare Worker API', () => {
     );
     expect(res.status).toBe(400);
     const json = await res.json();
-    expect(json.error).toBe('BAD_REQUEST');
+    expect(json.error).toBe('VALIDATION_ERROR');
   });
 });

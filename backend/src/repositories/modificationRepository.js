@@ -99,7 +99,7 @@ export const modificationRepository = {
           vehicle_id, item_name, category, brand, model,
           purchase_price, install_price, purchase_date, install_date,
           install_mileage, shop_name, note
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+        ) VALUES ($1, $2, $3::modification_category, $4, $5, $6, $7, $8, $9, $10, $11, $12)
         RETURNING 
           id, vehicle_id, item_name, category, brand, model,
           purchase_price, install_price,
@@ -122,15 +122,6 @@ export const modificationRepository = {
         ]
       );
       const mod = res.rows[0];
-
-      if (Array.isArray(req.photo_urls) && req.photo_urls.length > 0) {
-        for (let i = 0; i < req.photo_urls.length; i++) {
-          await client.query(
-            `INSERT INTO "ModificationPhotos" (modification_id, url, sort_order) VALUES ($1, $2, $3);`,
-            [mod.id, req.photo_urls[i], i]
-          );
-        }
-      }
 
       await syncVehicleMileage(client, vehicleId, userId);
       await client.query('COMMIT');
@@ -165,7 +156,7 @@ export const modificationRepository = {
         'install_mileage', 'shop_name', 'note',
       ]) {
         if (req[key] !== undefined) {
-          fields.push(`${key} = $${idx++}`);
+          fields.push(key === 'category' ? `category = $${idx++}::modification_category` : `${key} = $${idx++}`);
           values.push(req[key]);
         }
       }
@@ -218,7 +209,10 @@ export const modificationRepository = {
     }
   },
 
-  async addPhotos(pool, userId, modificationId, urls) {
+  /**
+   * 批次新增改裝品照片 (支援 url, photo_type, sort_order)
+   */
+  async addPhotos(pool, userId, modificationId, photoItems) {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
@@ -237,10 +231,19 @@ export const modificationRepository = {
       let nextOrder = sortRes.rows[0].next_order;
 
       const photos = [];
-      for (const url of urls) {
+      for (const item of photoItems) {
+        const url = typeof item === 'string' ? item : item?.url;
+        const photoType = typeof item === 'object' && item !== null ? (item.photo_type ?? null) : null;
+        const sortOrder = typeof item === 'object' && item !== null && Number.isInteger(item.sort_order)
+          ? item.sort_order
+          : nextOrder++;
+        if (!url) continue;
+
         const pRes = await client.query(
-          `INSERT INTO "ModificationPhotos" (modification_id, url, sort_order) VALUES ($1, $2, $3) RETURNING id, modification_id, url, sort_order, photo_type, created_at;`,
-          [modificationId, url, nextOrder++]
+          `INSERT INTO "ModificationPhotos" (modification_id, url, sort_order, photo_type)
+           VALUES ($1, $2, $3, $4)
+           RETURNING id, modification_id, url, sort_order, photo_type, created_at;`,
+          [modificationId, url, sortOrder, photoType]
         );
         photos.push(pRes.rows[0]);
       }
@@ -256,12 +259,16 @@ export const modificationRepository = {
 
   async deletePhoto(pool, userId, photoId) {
     const res = await pool.query(
-      `DELETE FROM "ModificationPhotos" mp USING "Modifications" m, "Vehicles" v WHERE mp.id = $1 AND mp.modification_id = m.id AND m.vehicle_id = v.id AND v.user_id = $2;`,
+      `DELETE FROM "ModificationPhotos" mp
+       USING "Modifications" m, "Vehicles" v
+       WHERE mp.id = $1 AND mp.modification_id = m.id AND m.vehicle_id = v.id AND v.user_id = $2
+       RETURNING mp.url;`,
       [photoId, userId]
     );
     if (res.rowCount === 0) {
       throw new NotFoundError('相片不存在');
     }
+    return res.rows[0].url;
   },
 
   async createSettingSet(pool, userId, modificationId, req) {
@@ -410,23 +417,56 @@ export const modificationRepository = {
     }
   },
 
+  /**
+   * 刪除設定組；若刪除的是 is_current，自動將最新剩餘一組提升為 is_current (對齊 4fd5cee Go)
+   */
   async deleteSettingSet(pool, userId, modificationId, setId) {
-    const res = await pool.query(
-      `DELETE FROM "ModificationSettingSets" s USING "Modifications" m, "Vehicles" v
-       WHERE s.id = $1 AND s.modification_id = $2 AND m.id = s.modification_id AND m.vehicle_id = v.id AND v.user_id = $3;`,
-      [setId, modificationId, userId]
-    );
-    if (res.rowCount === 0) {
-      throw new NotFoundError('設定組不存在');
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const delRes = await client.query(
+        `DELETE FROM "ModificationSettingSets" s
+         USING "Modifications" m, "Vehicles" v
+         WHERE s.id = $1 AND s.modification_id = $2 AND m.id = s.modification_id AND m.vehicle_id = v.id AND v.user_id = $3
+         RETURNING s.is_current;`,
+        [setId, modificationId, userId]
+      );
+      if (delRes.rowCount === 0) {
+        throw new NotFoundError('設定組不存在');
+      }
+
+      if (delRes.rows[0].is_current) {
+        await client.query(
+          `UPDATE "ModificationSettingSets"
+           SET is_current = true, updated_at = now()
+           WHERE id = (
+             SELECT id FROM "ModificationSettingSets"
+             WHERE modification_id = $1
+             ORDER BY created_at DESC, id DESC
+             LIMIT 1
+           );`,
+          [modificationId]
+        );
+      }
+
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
     }
   },
 
+  /**
+   * 複製設定組；保留來源設定組之 recorded_date (對齊 4fd5cee Go)
+   */
   async cloneSettingSet(pool, userId, modificationId, setId, newName) {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
       const origRes = await client.query(
-        `SELECT s.id, s.name, s.mileage, s.note
+        `SELECT s.id, s.name, to_char(s.recorded_date, 'YYYY-MM-DD') AS recorded_date, s.mileage, s.note
          FROM "ModificationSettingSets" s
          JOIN "Modifications" m ON s.modification_id = m.id
          JOIN "Vehicles" v ON m.vehicle_id = v.id
@@ -437,13 +477,13 @@ export const modificationRepository = {
         throw new NotFoundError('設定組不存在');
       }
       const orig = origRes.rows[0];
-      const clonedName = newName || `${orig.name} (複製)`;
+      const clonedName = (typeof newName === 'string' && newName.trim().length > 0) ? newName.trim() : `${orig.name} (Copy)`;
 
       const res = await client.query(
         `INSERT INTO "ModificationSettingSets" (modification_id, name, recorded_date, mileage, is_current, note)
-         VALUES ($1, $2, CURRENT_DATE, $3, false, $4)
+         VALUES ($1, $2, $3::date, $4, false, $5)
          RETURNING id, modification_id, name, to_char(recorded_date, 'YYYY-MM-DD') AS recorded_date, mileage, is_current, note, created_at, updated_at;`,
-        [modificationId, clonedName, orig.mileage, orig.note]
+        [modificationId, clonedName, orig.recorded_date, orig.mileage, orig.note]
       );
       const newSet = res.rows[0];
 

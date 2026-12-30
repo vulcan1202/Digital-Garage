@@ -2,13 +2,13 @@ import { Hono } from 'hono';
 import { withPool } from '../db/pool.js';
 import { refuelRepository } from '../repositories/refuelRepository.js';
 import { jsonSuccess, jsonError, noContent } from '../utils/response.js';
-import { parseIntId, parseJsonBody, handleRepositoryError } from './handleError.js';
+import { parseIntId, parseJsonBody, isValidDateStr, handleRepositoryError } from './handleError.js';
 
 export const refuelHandler = {
   async list(c) {
     const userId = c.get('userId');
     const vehicleId = parseIntId(c.req.param('vehicleId'));
-    if (!vehicleId) return jsonError(c, 400, 'BAD_REQUEST', '無效的車輛 ID');
+    if (!vehicleId) return jsonError(c, 400, 'VALIDATION_ERROR', '無效的車輛 ID');
     try {
       const data = await withPool(c.env, (pool) => refuelRepository.listRefuels(pool, userId, vehicleId));
       return jsonSuccess(c, 200, data);
@@ -20,10 +20,22 @@ export const refuelHandler = {
   async create(c) {
     const userId = c.get('userId');
     const vehicleId = parseIntId(c.req.param('vehicleId'));
-    if (!vehicleId) return jsonError(c, 400, 'BAD_REQUEST', '無效的車輛 ID');
+    if (!vehicleId) return jsonError(c, 400, 'VALIDATION_ERROR', '無效的車輛 ID');
     const body = await parseJsonBody(c);
-    if (!body || !body.refuel_date || body.mileage == null) {
-      return jsonError(c, 400, 'BAD_REQUEST', '請提供加油日期與里程');
+    if (!body || !body.refuel_date || body.mileage == null || body.volume == null || body.total_cost == null || !body.fuel_type) {
+      return jsonError(c, 400, 'VALIDATION_ERROR', '請提供完整的加油資訊 (refuel_date, mileage, volume, total_cost, fuel_type)');
+    }
+    if (!isValidDateStr(body.refuel_date)) {
+      return jsonError(c, 400, 'VALIDATION_ERROR', 'refuel_date 格式必須為 YYYY-MM-DD');
+    }
+    if (typeof body.mileage !== 'number' || body.mileage < 0) {
+      return jsonError(c, 400, 'VALIDATION_ERROR', 'mileage 不可為負數');
+    }
+    if (typeof body.volume !== 'number' || body.volume <= 0) {
+      return jsonError(c, 400, 'VALIDATION_ERROR', 'volume 必須大於 0');
+    }
+    if (typeof body.total_cost !== 'number' || body.total_cost < 0) {
+      return jsonError(c, 400, 'VALIDATION_ERROR', 'total_cost 不可為負數');
     }
     try {
       const data = await withPool(c.env, (pool) => refuelRepository.createRefuel(pool, userId, vehicleId, body));
@@ -40,9 +52,12 @@ export function createRefuelRoutes() {
   app.patch('/:id', async (c) => {
     const userId = c.get('userId');
     const id = parseIntId(c.req.param('id'));
-    if (!id) return jsonError(c, 400, 'BAD_REQUEST', '無效的紀錄 ID');
+    if (!id) return jsonError(c, 400, 'VALIDATION_ERROR', '無效的紀錄 ID');
     const body = await parseJsonBody(c);
-    if (!body) return jsonError(c, 400, 'BAD_REQUEST', '無效的 JSON 請求格式');
+    if (!body) return jsonError(c, 400, 'VALIDATION_ERROR', '無效的 JSON 請求格式');
+    if (body.refuel_date !== undefined && !isValidDateStr(body.refuel_date)) {
+      return jsonError(c, 400, 'VALIDATION_ERROR', 'refuel_date 格式必須為 YYYY-MM-DD');
+    }
     try {
       const data = await withPool(c.env, (pool) => refuelRepository.updateRefuel(pool, userId, id, body));
       return jsonSuccess(c, 200, data);
@@ -54,7 +69,7 @@ export function createRefuelRoutes() {
   app.delete('/:id', async (c) => {
     const userId = c.get('userId');
     const id = parseIntId(c.req.param('id'));
-    if (!id) return jsonError(c, 400, 'BAD_REQUEST', '無效的紀錄 ID');
+    if (!id) return jsonError(c, 400, 'VALIDATION_ERROR', '無效的紀錄 ID');
     try {
       await withPool(c.env, (pool) => refuelRepository.deleteRefuel(pool, userId, id));
       return noContent(c);

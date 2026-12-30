@@ -191,11 +191,15 @@ export const maintenanceRepository = {
 
   async deletePhoto(pool, userId, photoId) {
     const res = await pool.query(
-      `DELETE FROM "MaintenancePhotos" mp USING "MaintenanceRecords" m, "Vehicles" v WHERE mp.id = $1 AND mp.maintenance_record_id = m.id AND m.vehicle_id = v.id AND v.user_id = $2;`,
+      `DELETE FROM "MaintenancePhotos" mp
+       USING "MaintenanceRecords" m, "Vehicles" v
+       WHERE mp.id = $1 AND mp.maintenance_record_id = m.id AND m.vehicle_id = v.id AND v.user_id = $2
+       RETURNING mp.url;`,
       [photoId, userId]
     );
     if (res.rowCount === 0) {
       throw new NotFoundError('相片不存在');
     }
+    return res.rows[0].url;
   },
 };

@@ -118,9 +118,10 @@ export const vehicleRepository = {
     const values = [];
     let idx = 1;
 
+    // 對齊 Go 規範：明確禁止更新 initial_mileage
     const updatable = [
       'brand', 'model', 'year', 'manufacture_date', 'registration_date', 'purchase_date',
-      'initial_mileage', 'current_mileage', 'vehicle_type', 'purchase_price', 'fuel_type',
+      'current_mileage', 'vehicle_type', 'purchase_price', 'fuel_type',
       'engine_displacement_cc', 'license_plate',
     ];
 
@@ -182,7 +183,7 @@ export const vehicleRepository = {
     return res.rows;
   },
 
-  async addPhoto(pool, userId, vehicleId, url, isCover = false) {
+  async addPhoto(pool, userId, vehicleId, url, isCover = false, sortOrder = null) {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
@@ -194,19 +195,29 @@ export const vehicleRepository = {
         throw new NotFoundError('車輛不存在');
       }
 
-      if (isCover) {
+      // 若目前尚無任何封面照片，自動設為封面
+      const coverRes = await client.query(
+        `SELECT 1 FROM "VehiclePhotos" WHERE vehicle_id = $1 AND is_cover = true LIMIT 1;`,
+        [vehicleId]
+      );
+      const effectiveIsCover = isCover || coverRes.rowCount === 0;
+
+      if (effectiveIsCover && coverRes.rowCount > 0) {
         await client.query(`UPDATE "VehiclePhotos" SET is_cover = false WHERE vehicle_id = $1;`, [vehicleId]);
       }
 
-      const sortRes = await client.query(
-        `SELECT COALESCE(MAX(sort_order), -1) + 1 AS next_order FROM "VehiclePhotos" WHERE vehicle_id = $1;`,
-        [vehicleId]
-      );
-      const nextOrder = sortRes.rows[0].next_order;
+      let finalOrder = sortOrder;
+      if (finalOrder === null || finalOrder === undefined) {
+        const sortRes = await client.query(
+          `SELECT COALESCE(MAX(sort_order), -1) + 1 AS next_order FROM "VehiclePhotos" WHERE vehicle_id = $1;`,
+          [vehicleId]
+        );
+        finalOrder = sortRes.rows[0].next_order;
+      }
 
       const res = await client.query(
         `INSERT INTO "VehiclePhotos" (vehicle_id, url, sort_order, is_cover) VALUES ($1, $2, $3, $4) RETURNING id, vehicle_id, url, sort_order, is_cover, created_at;`,
-        [vehicleId, url, nextOrder, isCover]
+        [vehicleId, url, finalOrder, effectiveIsCover]
       );
       await client.query('COMMIT');
       return res.rows[0];
@@ -248,17 +259,46 @@ export const vehicleRepository = {
   },
 
   async deletePhoto(pool, userId, vehicleId, photoId) {
-    const res = await pool.query(
-      `DELETE FROM "VehiclePhotos" vp USING "Vehicles" v WHERE vp.id = $1 AND vp.vehicle_id = $2 AND v.id = vp.vehicle_id AND v.user_id = $3;`,
-      [photoId, vehicleId, userId]
-    );
-    if (res.rowCount === 0) {
-      throw new NotFoundError('照片不存在');
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const delRes = await client.query(
+        `DELETE FROM "VehiclePhotos" vp
+         USING "Vehicles" v
+         WHERE vp.id = $1 AND vp.vehicle_id = $2 AND v.id = vp.vehicle_id AND v.user_id = $3
+         RETURNING vp.is_cover;`,
+        [photoId, vehicleId, userId]
+      );
+      if (delRes.rowCount === 0) {
+        throw new NotFoundError('照片不存在');
+      }
+
+      // 若刪除的是封面照片，自動推選下一張為封面
+      if (delRes.rows[0].is_cover) {
+        await client.query(
+          `UPDATE "VehiclePhotos"
+           SET is_cover = true
+           WHERE id = (
+             SELECT id FROM "VehiclePhotos"
+             WHERE vehicle_id = $1
+             ORDER BY sort_order ASC, id ASC
+             LIMIT 1
+           );`,
+          [vehicleId]
+        );
+      }
+
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
     }
   },
 
   async syncMileage(pool, userId, vehicleId) {
-    const currentMileage = await syncVehicleMileage(pool, vehicleId, userId);
-    return { current_mileage: currentMileage };
+    await syncVehicleMileage(pool, vehicleId, userId);
+    return { success: true };
   },
 };

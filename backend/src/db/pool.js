@@ -1,6 +1,10 @@
 import pg from 'pg';
 
-const { Pool } = pg;
+const { Pool, types } = pg;
+
+// 全域將 PostgreSQL numeric/decimal (OID 1700) 解析為 JavaScript number (float8)
+// 避免 pg 預設回傳字串造成前端嚴格型別判斷失效
+types.setTypeParser(1700, (val) => (val === null ? null : parseFloat(val)));
 
 /**
  * 取得 PostgreSQL Pool 實例

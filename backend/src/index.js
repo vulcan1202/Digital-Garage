@@ -32,7 +32,7 @@ export function createApp() {
   // 全域未預期錯誤攔截
   app.onError((err, c) => {
     console.error('[UNHANDLED_ERROR]', err);
-    return jsonError(c, 500, 'INTERNAL_SERVER_ERROR', '伺服器發生未預期錯誤');
+    return jsonError(c, 500, 'UNKNOWN', '伺服器發生未預期錯誤');
   });
 
   const api = new Hono();
