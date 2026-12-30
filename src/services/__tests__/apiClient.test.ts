@@ -99,4 +99,34 @@ describe('apiClient requestApi', () => {
       code: 'NETWORK_ERROR',
     });
   });
+
+  it('當後端無回應時應於逾時後中止請求並拋出 NETWORK_ERROR，避免永久卡在初始化', async () => {
+    jest.useFakeTimers();
+    try {
+      (supabase.auth.getSession as jest.Mock).mockResolvedValue({
+        data: { session: null },
+      });
+
+      const fetchMock = jest.fn().mockImplementation((_url: string, init: RequestInit) => {
+        return new Promise((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () => {
+            const err = new Error('Aborted');
+            err.name = 'AbortError';
+            reject(err);
+          });
+        });
+      });
+      (globalThis as any).fetch = fetchMock;
+
+      const promise = requestApi('/vehicles');
+      const assertion = expect(promise).rejects.toMatchObject({
+        code: 'NETWORK_ERROR',
+        message: expect.stringContaining('逾時'),
+      });
+      await jest.advanceTimersByTimeAsync(15000);
+      await assertion;
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });

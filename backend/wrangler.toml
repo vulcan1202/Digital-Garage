@@ -7,6 +7,8 @@ compatibility_flags = ["nodejs_compat"]
 SUPABASE_URL = "https://hjuoactikekprjplrfgx.supabase.co"
 
 # Cloudflare Hyperdrive 連線池（已停用 SQL 快取，確保寫入後立即讀取不會读到舊資料）
+# 注意：Hyperdrive 來源須使用 Supabase Session mode pooler（port 5432），
+# 不可使用 Transaction mode pooler（port 6543），否則查詢會無限等待、App 卡在初始化中
 # DATABASE_URL secret 仍保留作為 fallback（pool.js 優先使用 HYPERDRIVE）
 [[hyperdrive]]
 binding = "HYPERDRIVE"

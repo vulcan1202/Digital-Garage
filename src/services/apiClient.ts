@@ -6,6 +6,9 @@ const API_BASE_URL =
   process.env.EXPO_PUBLIC_API_URL ||
   'https://digital-garage-backend.gta510564.workers.dev/api/v1';
 
+// 單一 API 請求逾時上限（毫秒），避免後端無回應時畫面永久卡在初始化中
+const REQUEST_TIMEOUT_MS = 15000;
+
 /**
  * 產生合規之 UUID v4 作為客戶端請求關聯識別碼
  */
@@ -41,18 +44,44 @@ export async function requestApi<T>(endpoint: string, options: RequestInit = {})
 
   let response: Response;
   const startTime = Date.now();
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const externalSignal = options.signal;
+  const handleExternalAbort = () => controller.abort();
+
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      externalSignal.addEventListener('abort', handleExternalAbort, { once: true });
+    }
+  }
+
   try {
     response = await fetch(`${API_BASE_URL}${endpoint}`, {
       ...options,
       headers,
+      signal: controller.signal,
     });
     // 附帶測速 (Piggyback Strategy)：記錄真實業務 API 請求耗時
     const latency = Date.now() - startTime;
     networkMonitor.recordLatency(latency);
   } catch (netErr: unknown) {
-    // 網路連線中斷或伺服器不可達
+    // 網路連線中斷、請求逾時或伺服器不可達
+    const isTimeout = controller.signal.aborted && !externalSignal?.aborted;
     networkMonitor.notifyOffline();
-    throw AppError.network('無法連線至車庫後端伺服器，請檢查網路連線或伺服器狀態', netErr, clientRequestId);
+    throw AppError.network(
+      isTimeout
+        ? '連線至車庫後端伺服器逾時，請檢查網路連線後重試'
+        : '無法連線至車庫後端伺服器，請檢查網路連線或伺服器狀態',
+      netErr,
+      clientRequestId
+    );
+  } finally {
+    clearTimeout(timeoutId);
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', handleExternalAbort);
+    }
   }
 
   // 讀取後端回傳之權威 Request ID (若後端未回傳則以用戶端請求 ID 備用)
