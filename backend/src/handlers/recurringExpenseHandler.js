@@ -22,8 +22,8 @@ export const recurringExpenseHandler = {
     const vehicleId = parseIntId(c.req.param('vehicleId'));
     if (!vehicleId) return jsonError(c, 400, 'BAD_REQUEST', '無效的車輛 ID');
     const body = await parseJsonBody(c);
-    if (!body || !body.category || !body.title || body.amount == null || !body.expense_date) {
-      return jsonError(c, 400, 'BAD_REQUEST', '請提供完整的規費資訊 (category, title, amount, expense_date)');
+    if (!body || !body.category || !body.title || body.amount == null || !body.paid_date || !body.coverage_start_date || !body.coverage_end_date) {
+      return jsonError(c, 400, 'BAD_REQUEST', '請提供完整的規費資訊 (category, title, amount, paid_date, coverage_start_date, coverage_end_date)');
     }
     try {
       const data = await withPool(c.env, (pool) => recurringExpenseRepository.create(pool, userId, vehicleId, body));

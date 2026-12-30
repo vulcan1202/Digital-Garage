@@ -57,11 +57,11 @@ export const timelineRepository = {
         SELECT 
           'recurring_expense' AS event_type,
           id,
-          to_char(expense_date, 'YYYY-MM-DD') AS event_date,
+          to_char(paid_date, 'YYYY-MM-DD') AS event_date,
           NULL::integer AS mileage,
           title,
           amount AS cost,
-          json_build_object('category', category, 'next_due_date', to_char(next_due_date, 'YYYY-MM-DD')) AS metadata,
+          json_build_object('category', category, 'coverage_start_date', to_char(coverage_start_date, 'YYYY-MM-DD'), 'coverage_end_date', to_char(coverage_end_date, 'YYYY-MM-DD')) AS metadata,
           created_at
         FROM "RecurringExpenses"
         WHERE vehicle_id = $1

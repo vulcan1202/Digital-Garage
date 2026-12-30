@@ -26,7 +26,7 @@ export const analyticsRepository = {
       pool.query(`SELECT COALESCE(SUM(total_cost), 0)::float8 AS total, COALESCE(SUM(volume), 0)::float8 AS volume, COUNT(*)::int AS count FROM "Refuels" WHERE vehicle_id = $1 ${dateFilter('refuel_date')};`, params),
       pool.query(`SELECT COALESCE(SUM(cost), 0)::float8 AS total, COUNT(*)::int AS count FROM "MaintenanceRecords" WHERE vehicle_id = $1 ${dateFilter('maintenance_date')};`, params),
       pool.query(`SELECT COALESCE(SUM(cost), 0)::float8 AS total, COUNT(*)::int AS count FROM "Modifications" WHERE vehicle_id = $1 ${dateFilter('install_date')};`, params),
-      pool.query(`SELECT COALESCE(SUM(amount), 0)::float8 AS total, COUNT(*)::int AS count FROM "RecurringExpenses" WHERE vehicle_id = $1 ${dateFilter('expense_date')};`, params),
+      pool.query(`SELECT COALESCE(SUM(amount), 0)::float8 AS total, COUNT(*)::int AS count FROM "RecurringExpenses" WHERE vehicle_id = $1 ${dateFilter('paid_date')};`, params),
     ]);
 
     const refuelCost = refuelRes.rows[0].total;

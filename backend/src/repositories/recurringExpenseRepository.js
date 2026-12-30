@@ -13,12 +13,13 @@ export const recurringExpenseRepository = {
     const res = await pool.query(
       `SELECT 
         id, vehicle_id, category, title, amount,
-        to_char(expense_date, 'YYYY-MM-DD') AS expense_date,
-        to_char(next_due_date, 'YYYY-MM-DD') AS next_due_date,
+        to_char(paid_date, 'YYYY-MM-DD') AS paid_date,
+        to_char(coverage_start_date, 'YYYY-MM-DD') AS coverage_start_date,
+        to_char(coverage_end_date, 'YYYY-MM-DD') AS coverage_end_date,
         notes, created_at, updated_at
       FROM "RecurringExpenses"
       WHERE vehicle_id = $1
-      ORDER BY expense_date DESC, id DESC;`,
+      ORDER BY paid_date DESC, id DESC;`,
       [vehicleId]
     );
     return res.rows;
@@ -28,8 +29,9 @@ export const recurringExpenseRepository = {
     const res = await pool.query(
       `SELECT 
         re.id, re.vehicle_id, re.category, re.title, re.amount,
-        to_char(re.expense_date, 'YYYY-MM-DD') AS expense_date,
-        to_char(re.next_due_date, 'YYYY-MM-DD') AS next_due_date,
+        to_char(re.paid_date, 'YYYY-MM-DD') AS paid_date,
+        to_char(re.coverage_start_date, 'YYYY-MM-DD') AS coverage_start_date,
+        to_char(re.coverage_end_date, 'YYYY-MM-DD') AS coverage_end_date,
         re.notes, re.created_at, re.updated_at
       FROM "RecurringExpenses" re
       JOIN "Vehicles" v ON re.vehicle_id = v.id
@@ -53,14 +55,24 @@ export const recurringExpenseRepository = {
 
     const res = await pool.query(
       `INSERT INTO "RecurringExpenses" (
-        vehicle_id, category, title, amount, expense_date, next_due_date, notes
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7)
+        vehicle_id, category, title, amount, paid_date, coverage_start_date, coverage_end_date, notes
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
       RETURNING 
         id, vehicle_id, category, title, amount,
-        to_char(expense_date, 'YYYY-MM-DD') AS expense_date,
-        to_char(next_due_date, 'YYYY-MM-DD') AS next_due_date,
+        to_char(paid_date, 'YYYY-MM-DD') AS paid_date,
+        to_char(coverage_start_date, 'YYYY-MM-DD') AS coverage_start_date,
+        to_char(coverage_end_date, 'YYYY-MM-DD') AS coverage_end_date,
         notes, created_at, updated_at;`,
-      [vehicleId, req.category, req.title, req.amount, req.expense_date, req.next_due_date ?? null, req.notes ?? null]
+      [
+        vehicleId,
+        req.category,
+        req.title,
+        req.amount,
+        req.paid_date,
+        req.coverage_start_date,
+        req.coverage_end_date,
+        req.notes ?? null,
+      ]
     );
     return res.rows[0];
   },
@@ -69,7 +81,7 @@ export const recurringExpenseRepository = {
     const fields = [];
     const values = [];
     let idx = 1;
-    for (const key of ['category', 'title', 'amount', 'expense_date', 'next_due_date', 'notes']) {
+    for (const key of ['category', 'title', 'amount', 'paid_date', 'coverage_start_date', 'coverage_end_date', 'notes']) {
       if (req[key] !== undefined) {
         fields.push(`${key} = $${idx++}`);
         values.push(req[key]);
@@ -88,8 +100,9 @@ export const recurringExpenseRepository = {
        WHERE re.id = $${idx++} AND re.vehicle_id = v.id AND v.user_id = $${idx}
        RETURNING 
          re.id, re.vehicle_id, re.category, re.title, re.amount,
-         to_char(re.expense_date, 'YYYY-MM-DD') AS expense_date,
-         to_char(re.next_due_date, 'YYYY-MM-DD') AS next_due_date,
+         to_char(re.paid_date, 'YYYY-MM-DD') AS paid_date,
+         to_char(re.coverage_start_date, 'YYYY-MM-DD') AS coverage_start_date,
+         to_char(re.coverage_end_date, 'YYYY-MM-DD') AS coverage_end_date,
          re.notes, re.created_at, re.updated_at;`,
       values
     );
@@ -121,12 +134,13 @@ export const recurringExpenseRepository = {
     const res = await pool.query(
       `SELECT DISTINCT ON (category)
         id, vehicle_id, category, title, amount,
-        to_char(expense_date, 'YYYY-MM-DD') AS expense_date,
-        to_char(next_due_date, 'YYYY-MM-DD') AS next_due_date,
+        to_char(paid_date, 'YYYY-MM-DD') AS paid_date,
+        to_char(coverage_start_date, 'YYYY-MM-DD') AS coverage_start_date,
+        to_char(coverage_end_date, 'YYYY-MM-DD') AS coverage_end_date,
         notes, created_at, updated_at
       FROM "RecurringExpenses"
       WHERE vehicle_id = $1
-      ORDER BY category, expense_date DESC, id DESC;`,
+      ORDER BY category, coverage_end_date DESC, id DESC;`,
       [vehicleId]
     );
     return res.rows;

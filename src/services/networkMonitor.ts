@@ -2,13 +2,13 @@ import { onlineManager } from '@tanstack/react-query';
 
 export interface ServerStatusInfo {
   isOnline: boolean;
-  region: string; // 靜態常數: 'us-central1 (北美愛荷華)'
+  region: string; // 靜態常數: 'Cloudflare Workers (全球邊緣節點)'
   latencyMs: number | null;
   lastUpdated: Date | null;
 }
 
-export const SERVER_REGION = 'us-central1 (北美愛荷華)';
-export const SERVER_REGION_CODE = 'us-central1';
+export const SERVER_REGION = 'Cloudflare Workers (全球邊緣節點)';
+export const SERVER_REGION_CODE = 'cloudflare-workers';
 
 type NetworkListener = (isOnline: boolean, serverStatus?: ServerStatusInfo) => void;
 
@@ -23,7 +23,7 @@ class NetworkMonitor {
   constructor() {
     this.checkUrl =
       process.env.EXPO_PUBLIC_API_URL ||
-      'https://digital-garage-api-997244262524.us-central1.run.app/api/v1';
+      'https://digital-garage-backend.gta510564.workers.dev/api/v1';
 
     // 初始化 TanStack Query 內部狀態
     onlineManager.setOnline(this.isOnline);
