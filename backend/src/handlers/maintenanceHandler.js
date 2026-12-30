@@ -22,8 +22,8 @@ export const maintenanceHandler = {
     const vehicleId = parseIntId(c.req.param('vehicleId'));
     if (!vehicleId) return jsonError(c, 400, 'BAD_REQUEST', '無效的車輛 ID');
     const body = await parseJsonBody(c);
-    if (!body || !body.maintenance_date || !body.title || body.mileage == null) {
-      return jsonError(c, 400, 'BAD_REQUEST', '請提供保養日期、標題與里程');
+    if (!body || !body.service_date || !body.item_name || body.mileage == null) {
+      return jsonError(c, 400, 'BAD_REQUEST', '請提供保養日期、項目名稱與里程');
     }
     try {
       const data = await withPool(c.env, (pool) => maintenanceRepository.createMaintenance(pool, userId, vehicleId, body));

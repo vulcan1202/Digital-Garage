@@ -24,8 +24,8 @@ export const analyticsRepository = {
 
     const [refuelRes, maintRes, modRes, recRes] = await Promise.all([
       pool.query(`SELECT COALESCE(SUM(total_cost), 0)::float8 AS total, COALESCE(SUM(volume), 0)::float8 AS volume, COUNT(*)::int AS count FROM "Refuels" WHERE vehicle_id = $1 ${dateFilter('refuel_date')};`, params),
-      pool.query(`SELECT COALESCE(SUM(cost), 0)::float8 AS total, COUNT(*)::int AS count FROM "MaintenanceRecords" WHERE vehicle_id = $1 ${dateFilter('maintenance_date')};`, params),
-      pool.query(`SELECT COALESCE(SUM(cost), 0)::float8 AS total, COUNT(*)::int AS count FROM "Modifications" WHERE vehicle_id = $1 ${dateFilter('install_date')};`, params),
+      pool.query(`SELECT COALESCE(SUM(cost), 0)::float8 AS total, COUNT(*)::int AS count FROM "MaintenanceRecords" WHERE vehicle_id = $1 ${dateFilter('service_date')};`, params),
+      pool.query(`SELECT COALESCE(SUM(COALESCE(purchase_price, 0) + COALESCE(install_price, 0)), 0)::float8 AS total, COUNT(*)::int AS count FROM "Modifications" WHERE vehicle_id = $1 ${dateFilter('COALESCE(install_date, purchase_date)')};`, params),
       pool.query(`SELECT COALESCE(SUM(amount), 0)::float8 AS total, COUNT(*)::int AS count FROM "RecurringExpenses" WHERE vehicle_id = $1 ${dateFilter('paid_date')};`, params),
     ]);
 

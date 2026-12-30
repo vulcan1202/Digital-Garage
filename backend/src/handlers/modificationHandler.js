@@ -22,8 +22,8 @@ export const modificationHandler = {
     const vehicleId = parseIntId(c.req.param('vehicleId'));
     if (!vehicleId) return jsonError(c, 400, 'BAD_REQUEST', '無效的車輛 ID');
     const body = await parseJsonBody(c);
-    if (!body || !body.name) {
-      return jsonError(c, 400, 'BAD_REQUEST', '請提供改裝品名稱 (name)');
+    if (!body || !body.item_name || !body.category) {
+      return jsonError(c, 400, 'BAD_REQUEST', '請提供改裝品名稱 (item_name) 與分類 (category)');
     }
     try {
       const data = await withPool(c.env, (pool) => modificationRepository.createModification(pool, userId, vehicleId, body));

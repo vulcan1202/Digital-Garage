@@ -29,11 +29,11 @@ export const timelineRepository = {
         SELECT 
           'maintenance' AS event_type,
           id,
-          to_char(maintenance_date, 'YYYY-MM-DD') AS event_date,
+          to_char(service_date, 'YYYY-MM-DD') AS event_date,
           mileage,
-          title,
+          item_name AS title,
           cost,
-          json_build_object('shop_name', shop_name, 'description', description) AS metadata,
+          json_build_object('record_type', record_type, 'shop_name', shop_name, 'note', note) AS metadata,
           created_at
         FROM "MaintenanceRecords"
         WHERE vehicle_id = $1
@@ -43,11 +43,11 @@ export const timelineRepository = {
         SELECT 
           'modification' AS event_type,
           id,
-          to_char(install_date, 'YYYY-MM-DD') AS event_date,
+          to_char(COALESCE(install_date, purchase_date), 'YYYY-MM-DD') AS event_date,
           install_mileage AS mileage,
-          name AS title,
-          cost,
-          json_build_object('category', category, 'brand', brand, 'model', model, 'status', status) AS metadata,
+          item_name AS title,
+          (COALESCE(purchase_price, 0) + COALESCE(install_price, 0)) AS cost,
+          json_build_object('category', category, 'brand', brand, 'model', model, 'shop_name', shop_name, 'note', note) AS metadata,
           created_at
         FROM "Modifications"
         WHERE vehicle_id = $1

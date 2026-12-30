@@ -12,16 +12,25 @@ export const maintenanceRepository = {
 
     const res = await pool.query(
       `SELECT 
-        m.id, m.vehicle_id, to_char(m.maintenance_date, 'YYYY-MM-DD') AS maintenance_date,
-        m.mileage, m.title, m.description, m.cost, m.shop_name, m.created_at, m.updated_at,
+        m.id, m.vehicle_id, m.record_type, m.item_name,
+        to_char(m.service_date, 'YYYY-MM-DD') AS service_date,
+        m.mileage, m.cost, m.shop_name, m.note, m.created_at, m.updated_at,
         COALESCE(
-          (SELECT json_agg(json_build_object('id', mp.id, 'maintenance_id', mp.maintenance_id, 'url', mp.url, 'created_at', mp.created_at) ORDER BY mp.id ASC)
-           FROM "MaintenancePhotos" mp WHERE mp.maintenance_id = m.id),
+          (SELECT json_agg(
+            json_build_object(
+              'id', mp.id,
+              'maintenance_record_id', mp.maintenance_record_id,
+              'url', mp.url,
+              'sort_order', mp.sort_order,
+              'created_at', mp.created_at
+            ) ORDER BY mp.sort_order ASC, mp.id ASC
+          )
+           FROM "MaintenancePhotos" mp WHERE mp.maintenance_record_id = m.id),
           '[]'::json
         ) AS photos
       FROM "MaintenanceRecords" m
       WHERE m.vehicle_id = $1
-      ORDER BY m.maintenance_date DESC, m.mileage DESC;`,
+      ORDER BY m.service_date DESC, m.mileage DESC;`,
       [vehicleId]
     );
     return res.rows;
@@ -41,19 +50,28 @@ export const maintenanceRepository = {
 
       const res = await client.query(
         `INSERT INTO "MaintenanceRecords" (
-          vehicle_id, maintenance_date, mileage, title, description, cost, shop_name
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7)
-        RETURNING id, vehicle_id, to_char(maintenance_date, 'YYYY-MM-DD') AS maintenance_date, mileage, title, description, cost, shop_name, created_at, updated_at;`,
-        [vehicleId, req.maintenance_date, req.mileage, req.title, req.description ?? null, req.cost ?? 0, req.shop_name ?? null]
+          vehicle_id, record_type, item_name, service_date, mileage, cost, shop_name, note
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+        RETURNING id, vehicle_id, record_type, item_name, to_char(service_date, 'YYYY-MM-DD') AS service_date, mileage, cost, shop_name, note, created_at, updated_at;`,
+        [
+          vehicleId,
+          req.record_type ?? 'maintenance',
+          req.item_name,
+          req.service_date,
+          req.mileage,
+          req.cost ?? 0,
+          req.shop_name ?? null,
+          req.note ?? null,
+        ]
       );
       const record = res.rows[0];
       const photos = [];
 
       if (Array.isArray(req.photo_urls) && req.photo_urls.length > 0) {
-        for (const url of req.photo_urls) {
+        for (let i = 0; i < req.photo_urls.length; i++) {
           const pRes = await client.query(
-            `INSERT INTO "MaintenancePhotos" (maintenance_id, url) VALUES ($1, $2) RETURNING id, maintenance_id, url, created_at;`,
-            [record.id, url]
+            `INSERT INTO "MaintenancePhotos" (maintenance_record_id, url, sort_order) VALUES ($1, $2, $3) RETURNING id, maintenance_record_id, url, sort_order, created_at;`,
+            [record.id, req.photo_urls[i], i]
           );
           photos.push(pRes.rows[0]);
         }
@@ -86,7 +104,7 @@ export const maintenanceRepository = {
       const fields = [];
       const values = [];
       let idx = 1;
-      for (const key of ['maintenance_date', 'mileage', 'title', 'description', 'cost', 'shop_name']) {
+      for (const key of ['record_type', 'item_name', 'service_date', 'mileage', 'cost', 'shop_name', 'note']) {
         if (req[key] !== undefined) {
           fields.push(`${key} = $${idx++}`);
           values.push(req[key]);
@@ -101,7 +119,7 @@ export const maintenanceRepository = {
       }
 
       const res = await client.query(
-        `SELECT id, vehicle_id, to_char(maintenance_date, 'YYYY-MM-DD') AS maintenance_date, mileage, title, description, cost, shop_name, created_at, updated_at FROM "MaintenanceRecords" WHERE id = $1;`,
+        `SELECT id, vehicle_id, record_type, item_name, to_char(service_date, 'YYYY-MM-DD') AS service_date, mileage, cost, shop_name, note, created_at, updated_at FROM "MaintenanceRecords" WHERE id = $1;`,
         [maintenanceId]
       );
       await client.query('COMMIT');
@@ -147,11 +165,17 @@ export const maintenanceRepository = {
         throw new NotFoundError('保養紀錄不存在');
       }
 
+      const sortRes = await client.query(
+        `SELECT COALESCE(MAX(sort_order), -1) + 1 AS next_order FROM "MaintenancePhotos" WHERE maintenance_record_id = $1;`,
+        [maintenanceId]
+      );
+      let nextOrder = sortRes.rows[0].next_order;
+
       const photos = [];
       for (const url of urls) {
         const pRes = await client.query(
-          `INSERT INTO "MaintenancePhotos" (maintenance_id, url) VALUES ($1, $2) RETURNING id, maintenance_id, url, created_at;`,
-          [maintenanceId, url]
+          `INSERT INTO "MaintenancePhotos" (maintenance_record_id, url, sort_order) VALUES ($1, $2, $3) RETURNING id, maintenance_record_id, url, sort_order, created_at;`,
+          [maintenanceId, url, nextOrder++]
         );
         photos.push(pRes.rows[0]);
       }
@@ -167,7 +191,7 @@ export const maintenanceRepository = {
 
   async deletePhoto(pool, userId, photoId) {
     const res = await pool.query(
-      `DELETE FROM "MaintenancePhotos" mp USING "MaintenanceRecords" m, "Vehicles" v WHERE mp.id = $1 AND mp.maintenance_id = m.id AND m.vehicle_id = v.id AND v.user_id = $2;`,
+      `DELETE FROM "MaintenancePhotos" mp USING "MaintenanceRecords" m, "Vehicles" v WHERE mp.id = $1 AND mp.maintenance_record_id = m.id AND m.vehicle_id = v.id AND v.user_id = $2;`,
       [photoId, userId]
     );
     if (res.rowCount === 0) {

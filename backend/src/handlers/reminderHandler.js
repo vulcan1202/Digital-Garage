@@ -22,8 +22,8 @@ export const reminderHandler = {
     const vehicleId = parseIntId(c.req.param('vehicleId'));
     if (!vehicleId) return jsonError(c, 400, 'BAD_REQUEST', '無效的車輛 ID');
     const body = await parseJsonBody(c);
-    if (!body || !body.title) {
-      return jsonError(c, 400, 'BAD_REQUEST', '請提供提醒標題 (title)');
+    if (!body || !body.item_name) {
+      return jsonError(c, 400, 'BAD_REQUEST', '請提供提醒項目名稱 (item_name)');
     }
     try {
       const data = await withPool(c.env, (pool) => reminderRepository.createReminder(pool, userId, vehicleId, body));
