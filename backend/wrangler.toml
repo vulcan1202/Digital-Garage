@@ -6,10 +6,11 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 SUPABASE_URL = "https://hjuoactikekprjplrfgx.supabase.co"
 
-# 若使用 Cloudflare Hyperdrive 連線至 Supabase PostgreSQL，請取消註解並填入您的 Hyperdrive ID：
-# [[hyperdrive]]
-# binding = "HYPERDRIVE"
-# id = "your-hyperdrive-id"
+# Cloudflare Hyperdrive 連線池（已停用 SQL 快取，確保寫入後立即讀取不會读到舊資料）
+# DATABASE_URL secret 仍保留作為 fallback（pool.js 優先使用 HYPERDRIVE）
+[[hyperdrive]]
+binding = "HYPERDRIVE"
+id = "5ebd6d10324b47d387f3524f5b83b1a5"
 
 # 若不使用 Hyperdrive，請透過 wrangler secret put DATABASE_URL 設定連線字串
 # 其他建議透過 wrangler secret put 設定的機密變數：
