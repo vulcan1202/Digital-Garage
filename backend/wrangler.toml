@@ -1,0 +1,17 @@
+name = "digital-garage-backend"
+main = "src/index.js"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+SUPABASE_URL = "https://hjuoactikekprjplrfgx.supabase.co"
+
+# 若使用 Cloudflare Hyperdrive 連線至 Supabase PostgreSQL，請取消註解並填入您的 Hyperdrive ID：
+# [[hyperdrive]]
+# binding = "HYPERDRIVE"
+# id = "your-hyperdrive-id"
+
+# 若不使用 Hyperdrive，請透過 wrangler secret put DATABASE_URL 設定連線字串
+# 其他建議透過 wrangler secret put 設定的機密變數：
+# - SUPABASE_JWT_SECRET (選填，若使用 HS256 驗證)
+# - SUPABASE_JWKS_URL (選填，預設為 ${SUPABASE_URL}/auth/v1/.well-known/jwks.json)

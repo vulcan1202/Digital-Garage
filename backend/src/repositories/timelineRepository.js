@@ -1,0 +1,76 @@
+import { NotFoundError } from './errors.js';
+
+export const timelineRepository = {
+  async getTimeline(pool, userId, vehicleId, limit = 50, offset = 0) {
+    const vRes = await pool.query(
+      `SELECT 1 FROM "Vehicles" WHERE id = $1 AND user_id = $2;`,
+      [vehicleId, userId]
+    );
+    if (vRes.rowCount === 0) {
+      throw new NotFoundError('車輛不存在');
+    }
+
+    const query = `
+      SELECT * FROM (
+        SELECT 
+          'refuel' AS event_type,
+          id,
+          to_char(refuel_date, 'YYYY-MM-DD') AS event_date,
+          mileage,
+          COALESCE(fuel_type, '加油') AS title,
+          total_cost AS cost,
+          json_build_object('volume', volume, 'price_per_unit', price_per_unit, 'fuel_type', fuel_type) AS metadata,
+          created_at
+        FROM "Refuels"
+        WHERE vehicle_id = $1
+
+        UNION ALL
+
+        SELECT 
+          'maintenance' AS event_type,
+          id,
+          to_char(maintenance_date, 'YYYY-MM-DD') AS event_date,
+          mileage,
+          title,
+          cost,
+          json_build_object('shop_name', shop_name, 'description', description) AS metadata,
+          created_at
+        FROM "MaintenanceRecords"
+        WHERE vehicle_id = $1
+
+        UNION ALL
+
+        SELECT 
+          'modification' AS event_type,
+          id,
+          to_char(install_date, 'YYYY-MM-DD') AS event_date,
+          install_mileage AS mileage,
+          name AS title,
+          cost,
+          json_build_object('category', category, 'brand', brand, 'model', model, 'status', status) AS metadata,
+          created_at
+        FROM "Modifications"
+        WHERE vehicle_id = $1
+
+        UNION ALL
+
+        SELECT 
+          'recurring_expense' AS event_type,
+          id,
+          to_char(expense_date, 'YYYY-MM-DD') AS event_date,
+          NULL::integer AS mileage,
+          title,
+          amount AS cost,
+          json_build_object('category', category, 'next_due_date', to_char(next_due_date, 'YYYY-MM-DD')) AS metadata,
+          created_at
+        FROM "RecurringExpenses"
+        WHERE vehicle_id = $1
+      ) AS timeline
+      ORDER BY event_date DESC NULLS LAST, created_at DESC
+      LIMIT $2 OFFSET $3;
+    `;
+
+    const res = await pool.query(query, [vehicleId, limit, offset]);
+    return res.rows;
+  },
+};
