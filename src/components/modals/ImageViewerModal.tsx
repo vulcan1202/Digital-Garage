@@ -50,7 +50,7 @@ export const ImageViewerModal: React.FC<ImageViewerModalProps> = ({
       <View className="flex-1 bg-black">
         <SafeAreaView className="flex-1">
           {/* Header 導覽列 */}
-          <View className="flex-row items-center justify-between px-4 py-3 bg-black/80 z-10 border-b border-white/10">
+          <View className="flex-row items-center justify-between px-4 py-3 bg-black/80 z-10 border-b border-garage-border">
             <TouchableOpacity
               onPress={onClose}
               className="w-10 h-10 rounded-full bg-white/10 items-center justify-center active:bg-white/20"
@@ -59,7 +59,7 @@ export const ImageViewerModal: React.FC<ImageViewerModalProps> = ({
             </TouchableOpacity>
 
             <View className="items-center">
-              <Text className="text-white font-mono font-bold text-sm tracking-widest">
+              <Text className="text-ink-primary font-mono font-bold text-sm tracking-widest">
                 {currentIndex + 1} / {images.length}
               </Text>
               {currentItem.isCover && (
@@ -127,8 +127,8 @@ export const ImageViewerModal: React.FC<ImageViewerModalProps> = ({
 
           {/* 底部說明文字 (若有) */}
           {currentItem.title && (
-            <View className="px-6 py-4 bg-black/80 border-t border-white/10">
-              <Text className="text-gray-300 text-sm font-sans text-center">
+            <View className="px-6 py-4 bg-black/80 border-t border-garage-border">
+              <Text className="text-ink-secondary text-sm font-sans text-center">
                 {currentItem.title}
               </Text>
             </View>

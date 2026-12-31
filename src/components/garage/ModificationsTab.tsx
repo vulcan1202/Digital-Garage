@@ -32,7 +32,7 @@ export const ModificationsTab: React.FC<ModificationsTabProps> = ({
       <View className="flex-row items-center justify-between">
         <View>
           <View className="flex-row items-center gap-2">
-            <Text className="text-xs font-mono tracking-wider text-metal-400 uppercase">
+            <Text className="text-xs font-mono tracking-wider text-ink-muted uppercase">
               MODIFICATIONS LIST
             </Text>
             <View className="bg-purple-500/20 px-2 py-0.5 rounded-full border border-purple-500/40">
@@ -41,7 +41,7 @@ export const ModificationsTab: React.FC<ModificationsTabProps> = ({
               </Text>
             </View>
           </View>
-          <Text className="text-[11px] text-metal-500 font-mono mt-0.5">
+          <Text className="text-[11px] text-ink-faint font-mono mt-0.5">
             {t('modifications.totalInvestment', { cost: totalModInvestment.toLocaleString() })}
           </Text>
         </View>
@@ -61,7 +61,7 @@ export const ModificationsTab: React.FC<ModificationsTabProps> = ({
       {modifications.length === 0 ? (
         <DoubleBezelCard innerClassName="py-8 items-center">
           <MaterialCommunityIcons name="car-wrench" size={36} color="#a855f7" />
-          <Text className="text-metal-400 text-xs mt-2 font-mono">
+          <Text className="text-ink-muted text-xs mt-2 font-mono">
             {t('modifications.emptySubtitle')}
           </Text>
         </DoubleBezelCard>
@@ -74,7 +74,7 @@ export const ModificationsTab: React.FC<ModificationsTabProps> = ({
             return (
               <View
                 key={mod.id}
-                className="p-3.5 rounded-xl border border-white/10 bg-white/[0.02]"
+                className="p-3.5 rounded-xl border border-garage-border bg-white/[0.05]"
               >
                 <View className="flex-row items-start justify-between">
                   <View className="flex-1 mr-2">
@@ -103,41 +103,41 @@ export const ModificationsTab: React.FC<ModificationsTabProps> = ({
                         </Text>
                       </View>
                       {mod.shop_name ? (
-                        <Text className="text-[10px] text-metal-500 font-mono" numberOfLines={1}>
+                        <Text className="text-[10px] text-ink-faint font-mono" numberOfLines={1}>
                           {mod.shop_name}
                         </Text>
                       ) : null}
                     </View>
 
-                    <Text className="text-white font-bold text-sm tracking-tight">
+                    <Text className="text-ink-primary font-bold text-sm tracking-tight">
                       {mod.item_name}
                     </Text>
 
                     {(mod.brand || mod.model) && (
-                      <Text className="text-[11px] text-metal-400 font-mono mt-0.5">
+                      <Text className="text-[11px] text-ink-muted font-mono mt-0.5">
                         {[mod.brand, mod.model].filter(Boolean).join(' · ')}
                       </Text>
                     )}
                   </View>
 
                   <View className="items-end">
-                    <Text className="text-xs font-mono font-bold text-white">
+                    <Text className="text-xs font-mono font-bold text-ink-primary">
                       ${totalModCost.toLocaleString()}
                     </Text>
-                    <Text className="text-[9px] text-metal-500 font-mono">
+                    <Text className="text-[9px] text-ink-faint font-mono">
                       {mod.install_date || mod.purchase_date || t('modifications.noDate')}
                     </Text>
                   </View>
                 </View>
 
-                <View className="flex-row items-center justify-between mt-3 pt-2.5 border-t border-white/[0.06]">
+                <View className="flex-row items-center justify-between mt-3 pt-2.5 border-t border-garage-border">
                   <View className="flex-row items-center">
                     {mod.install_mileage !== null ? (
-                      <Text className="text-[10px] font-mono text-metal-400">
+                      <Text className="text-[10px] font-mono text-ink-muted">
                         @{mod.install_mileage.toLocaleString()} KM
                       </Text>
                     ) : (
-                      <Text className="text-[10px] font-mono text-metal-500">
+                      <Text className="text-[10px] font-mono text-ink-faint">
                         {t('modifications.stockConfig')}
                       </Text>
                     )}
@@ -146,10 +146,10 @@ export const ModificationsTab: React.FC<ModificationsTabProps> = ({
                   <View className="flex-row items-center gap-1.5">
                     <TouchableOpacity
                       onPress={() => onEditModification(mod)}
-                      className="px-2.5 py-1 bg-white/10 rounded-md border border-white/20 flex-row items-center"
+                      className="px-2.5 py-1 bg-white/10 rounded-md border border-garage-borderHighlight flex-row items-center"
                     >
                       <Ionicons name="pencil" size={11} color="#fff" />
-                      <Text className="text-[10px] font-mono text-white ml-1 font-semibold">
+                      <Text className="text-[10px] font-mono text-ink-primary ml-1 font-semibold">
                         {t('common.actions.edit')}
                       </Text>
                     </TouchableOpacity>

@@ -124,14 +124,14 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
 
   const modalBody = (
     <View className="flex-1 bg-black/80 justify-end" style={{ paddingBottom: androidKeyboardInset }} onLayout={onContainerLayout}>
-      <View className="bg-garage-card rounded-t-3xl border-t border-white/10 p-6 max-h-[88%] flex-1 justify-between">
+      <View className="bg-garage-card rounded-t-3xl border-t border-garage-border p-6 max-h-[88%] flex-1 justify-between">
             {/* Modal Header */}
-            <View className="flex-row items-center justify-between pb-4 border-b border-white/[0.08]">
+            <View className="flex-row items-center justify-between pb-4 border-b border-garage-border">
               <View>
                 <Text className="text-[10px] font-mono tracking-[0.2em] text-racing-orange uppercase font-bold">
                   VERSION PROFILE
                 </Text>
-                <Text className="text-xl font-bold text-white tracking-tight mt-0.5">
+                <Text className="text-xl font-bold text-ink-primary tracking-tight mt-0.5">
                   新增調校設定組
                 </Text>
               </View>
@@ -151,15 +151,15 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
             >
               {/* Profile Name */}
               <View className="mb-4">
-                <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider mb-1.5">
+                <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
                   設定組名稱 PROFILE NAME *
                 </Text>
                 <TextInput
                   value={name}
                   onChangeText={setName}
                   placeholder="例: 大鵬灣賽道設定 Stage 2 / 跑山街道舒適模式"
-                  placeholderTextColor="#52525b"
-                  className="bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-mono text-sm"
+                  placeholderTextColor="#8f8f96"
+                  className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
                 />
               </View>
 
@@ -174,16 +174,16 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
                 />
 
                 <View className="flex-1">
-                  <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider mb-1.5">
+                  <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
                     調校當下里程 (KM)
                   </Text>
                   <TextInput
                     value={mileage}
                     onChangeText={setMileage}
                     placeholder="例: 16200"
-                    placeholderTextColor="#52525b"
+                    placeholderTextColor="#8f8f96"
                     keyboardType="numeric"
-                    className="bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-mono text-sm"
+                    className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
                   />
                 </View>
               </View>
@@ -192,16 +192,16 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
               <TouchableOpacity
                 onPress={() => setIsCurrent(!isCurrent)}
                 activeOpacity={0.8}
-                className="flex-row items-center bg-zinc-950 p-3 rounded-xl border border-white/10 mb-4"
+                className="flex-row items-center bg-garage-bg p-3 rounded-xl border border-garage-border mb-4"
               >
                 <View
                   className={`w-5 h-5 rounded-md items-center justify-center border mr-2.5 ${
-                    isCurrent ? 'bg-racing-orange border-racing-orange' : 'border-white/30'
+                    isCurrent ? 'bg-racing-orange border-racing-orange' : 'border-garage-borderHighlight'
                   }`}
                 >
                   {isCurrent && <Ionicons name="checkmark" size={14} color="#000" />}
                 </View>
-                <Text className="text-white font-mono text-xs">
+                <Text className="text-ink-primary font-mono text-xs">
                   設為目前生效版本 (Active Profile)
                 </Text>
               </TouchableOpacity>
@@ -209,7 +209,7 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
               {/* 通用調校參數 (Generic ModificationSettings) */}
               <View className="mb-4">
                 <View className="flex-row items-center justify-between mb-2">
-                  <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider">
+                  <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider">
                     自訂細項參數 (DATA-DRIVEN PARAMETERS)
                   </Text>
                   <TouchableOpacity
@@ -227,22 +227,22 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
                       value={p.name}
                       onChangeText={(val) => handleUpdateParam(idx, 'name', val)}
                       placeholder="參數名稱 (例: 胎壓)"
-                      placeholderTextColor="#52525b"
-                      className="flex-3 bg-zinc-950 border border-white/10 rounded-lg px-2.5 py-2 text-white font-mono text-xs"
+                      placeholderTextColor="#8f8f96"
+                      className="flex-3 bg-garage-bg border border-garage-border rounded-lg px-2.5 py-2 text-ink-primary font-mono text-xs"
                     />
                     <TextInput
                       value={p.value}
                       onChangeText={(val) => handleUpdateParam(idx, 'value', val)}
                       placeholder="數值"
-                      placeholderTextColor="#52525b"
-                      className="flex-2 bg-zinc-950 border border-white/10 rounded-lg px-2.5 py-2 text-racing-orange font-mono text-xs"
+                      placeholderTextColor="#8f8f96"
+                      className="flex-2 bg-garage-bg border border-garage-border rounded-lg px-2.5 py-2 text-racing-orange font-mono text-xs"
                     />
                     <TextInput
                       value={p.unit}
                       onChangeText={(val) => handleUpdateParam(idx, 'unit', val)}
                       placeholder="單位"
-                      placeholderTextColor="#52525b"
-                      className="flex-1 bg-zinc-950 border border-white/10 rounded-lg px-2 py-2 text-metal-400 font-mono text-xs"
+                      placeholderTextColor="#8f8f96"
+                      className="flex-1 bg-garage-bg border border-garage-border rounded-lg px-2 py-2 text-ink-muted font-mono text-xs"
                     />
                     <TouchableOpacity
                       onPress={() => handleRemoveParam(idx)}
@@ -256,17 +256,17 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
 
               {/* Note */}
               <View className="mb-6">
-                <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider mb-1.5">
+                <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
                   調校心得 / 備註 NOTE
                 </Text>
                 <TextInput
                   value={note}
                   onChangeText={setNote}
                   placeholder="胎壓熱胎 32psi，大鵬灣 14 號彎動態非常穩定"
-                  placeholderTextColor="#52525b"
+                  placeholderTextColor="#8f8f96"
                   multiline
                   numberOfLines={2}
-                  className="bg-zinc-950 border border-white/10 rounded-xl p-3 text-white font-mono text-sm"
+                  className="bg-garage-bg border border-garage-border rounded-xl p-3 text-ink-primary font-mono text-sm"
                 />
               </View>
 
@@ -274,9 +274,9 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
               <View className="flex-row gap-3 mb-4">
                 <TouchableOpacity
                   onPress={onClose}
-                  className="flex-1 py-3.5 rounded-full bg-white/[0.06] border border-white/10 items-center justify-center"
+                  className="flex-1 py-3.5 rounded-full bg-white/[0.05] border border-garage-border items-center justify-center"
                 >
-                  <Text className="text-metal-300 font-mono text-xs">取消</Text>
+                  <Text className="text-ink-secondary font-mono text-xs">取消</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity

@@ -46,13 +46,13 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           <DoubleBezelCard innerClassName="p-3.5">
             <BilingualText
               translationKey="vehicle.overview.totalCost"
-              titleClassName="text-sm font-bold text-white font-mono"
-              subClassName="text-[9px] font-mono tracking-wider text-metal-400 uppercase"
+              titleClassName="text-sm font-bold text-ink-primary font-mono"
+              subClassName="text-[9px] font-mono tracking-wider text-ink-muted uppercase"
             />
-            <Text className="text-xl font-bold text-white font-mono mt-1">
+            <Text className="text-xl font-bold text-ink-primary font-mono mt-1">
               ${costStats.operationalCost.toLocaleString()}
             </Text>
-            <Text className="text-[10px] text-metal-500 mt-1" numberOfLines={1}>
+            <Text className="text-[10px] text-ink-faint mt-1" numberOfLines={1}>
               {costStats.totalOwnershipCost !== null
                 ? t('vehicle.overview.withPurchasePrice', { cost: costStats.totalOwnershipCost.toLocaleString() })
                 : t('vehicle.overview.noPurchasePrice')}
@@ -66,12 +66,12 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <BilingualText
               translationKey="vehicle.overview.costPerKm"
               titleClassName="text-sm font-bold text-racing-orange font-mono"
-              subClassName="text-[9px] font-mono tracking-wider text-metal-400 uppercase"
+              subClassName="text-[9px] font-mono tracking-wider text-ink-muted uppercase"
             />
             <Text className="text-xl font-bold text-racing-orange font-mono mt-1">
               {averageCostPerKm !== null ? `$${averageCostPerKm}` : '--'}
             </Text>
-            <Text className="text-[10px] text-metal-500 mt-1" numberOfLines={1}>
+            <Text className="text-[10px] text-ink-faint mt-1" numberOfLines={1}>
               {ownershipCostPerKm !== null
                 ? t('vehicle.overview.ownershipPerKm', { cost: ownershipCostPerKm })
                 : t('vehicle.overview.amortizedDistance')}
@@ -85,14 +85,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <BilingualText
               translationKey="vehicle.overview.fuelEconomy"
               titleClassName="text-sm font-bold text-racing-blue font-mono"
-              subClassName="text-[9px] font-mono tracking-wider text-metal-400 uppercase"
+              subClassName="text-[9px] font-mono tracking-wider text-ink-muted uppercase"
             />
             <Text className="text-xl font-bold text-racing-blue font-mono mt-1">
               {fuelStats.latestEconomy
                 ? `${fuelStats.latestEconomy.kmPerLiter} km/L`
                 : '--'}
             </Text>
-            <Text className="text-[10px] text-metal-500 mt-1">
+            <Text className="text-[10px] text-ink-faint mt-1">
               {fuelStats.avgCostKm !== null
                 ? t('vehicle.overview.avgFuelCostKm', { cost: fuelStats.avgCostKm })
                 : t('vehicle.overview.needTwoRefuels')}
@@ -105,13 +105,13 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           <DoubleBezelCard innerClassName="p-3.5">
             <BilingualText
               translationKey="vehicle.overview.modifications"
-              titleClassName="text-sm font-bold text-white font-mono"
-              subClassName="text-[9px] font-mono tracking-wider text-metal-400 uppercase"
+              titleClassName="text-sm font-bold text-ink-primary font-mono"
+              subClassName="text-[9px] font-mono tracking-wider text-ink-muted uppercase"
             />
-            <Text className="text-xl font-bold text-white font-mono mt-1">
-              {modificationsCount} <Text className="text-xs text-metal-400 font-normal">{t('vehicle.overview.items')}</Text>
+            <Text className="text-xl font-bold text-ink-primary font-mono mt-1">
+              {modificationsCount} <Text className="text-xs text-ink-muted font-normal">{t('vehicle.overview.items')}</Text>
             </Text>
-            <Text className="text-[10px] text-metal-500 mt-1">
+            <Text className="text-[10px] text-ink-faint mt-1">
               {t('vehicle.overview.modInvestment', { cost: costStats.modificationPurchaseCost.toLocaleString() })}
             </Text>
           </DoubleBezelCard>
@@ -122,16 +122,16 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       <TouchableOpacity
         onPress={onNavigateToAnalytics}
         activeOpacity={0.88}
-        className="rounded-2xl bg-zinc-900/80 p-4 border border-white/10 flex-row items-center justify-between"
+        className="rounded-2xl bg-garage-card/80 p-4 border border-garage-border flex-row items-center justify-between"
       >
         <View className="flex-1 mr-3">
           <View className="flex-row items-center gap-1.5 mb-1">
             <Ionicons name="bar-chart" size={14} color="#ff4d00" />
-            <Text className="text-xs font-mono font-bold text-white uppercase tracking-wider">
+            <Text className="text-xs font-mono font-bold text-ink-primary uppercase tracking-wider">
               {t('vehicle.overview.analyticsHubTitle')}
             </Text>
           </View>
-          <Text className="text-[11px] text-metal-400 font-mono">
+          <Text className="text-[11px] text-ink-muted font-mono">
             {t('vehicle.overview.analyticsHubDesc')}
           </Text>
         </View>

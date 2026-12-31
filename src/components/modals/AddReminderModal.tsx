@@ -99,14 +99,14 @@ export const AddReminderModal: React.FC<AddReminderModalProps> = ({
 
   const modalBody = (
     <View className="flex-1 bg-black/80 justify-end" style={{ paddingBottom: androidKeyboardInset }} onLayout={onContainerLayout}>
-      <View className="bg-garage-card rounded-t-3xl border-t border-white/10 p-6 max-h-[88%] flex-1 justify-between">
+      <View className="bg-garage-card rounded-t-3xl border-t border-garage-border p-6 max-h-[88%] flex-1 justify-between">
             {/* Modal Header */}
-            <View className="flex-row items-center justify-between pb-4 border-b border-white/[0.08]">
+            <View className="flex-row items-center justify-between pb-4 border-b border-garage-border">
               <View>
                 <Text className="text-[10px] font-mono tracking-[0.2em] text-racing-orange uppercase font-bold">
                   RADAR CRON MONITOR
                 </Text>
-                <Text className="text-xl font-bold text-white tracking-tight mt-0.5">
+                <Text className="text-xl font-bold text-ink-primary tracking-tight mt-0.5">
                   設定保養週期雷達
                 </Text>
               </View>
@@ -126,45 +126,45 @@ export const AddReminderModal: React.FC<AddReminderModalProps> = ({
             >
               {/* 提醒項目名稱 */}
               <View className="mb-4">
-                <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider mb-1.5">
+                <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
                   保養提醒項目 ITEM NAME *
                 </Text>
                 <TextInput
                   value={itemName}
                   onChangeText={setItemName}
                   placeholder="例: 機油更換 / 變速箱油 / 火星塞檢測"
-                  placeholderTextColor="#52525b"
-                  className="bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-mono text-sm"
+                  placeholderTextColor="#8f8f96"
+                  className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
                 />
               </View>
 
               {/* 週期 (公里數 vs 月份) - 至少填一項 */}
               <View className="flex-row gap-3 mb-4">
                 <View className="flex-1">
-                  <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider mb-1.5">
+                  <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
                     週期公里 INTERVAL (KM)
                   </Text>
                   <TextInput
                     value={intervalKm}
                     onChangeText={setIntervalKm}
                     placeholder="5000"
-                    placeholderTextColor="#52525b"
+                    placeholderTextColor="#8f8f96"
                     keyboardType="numeric"
-                    className="bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-mono text-sm"
+                    className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
                   />
                 </View>
 
                 <View className="flex-1">
-                  <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider mb-1.5">
+                  <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
                     週期月數 INTERVAL (MONTHS)
                   </Text>
                   <TextInput
                     value={intervalMonths}
                     onChangeText={setIntervalMonths}
                     placeholder="6"
-                    placeholderTextColor="#52525b"
+                    placeholderTextColor="#8f8f96"
                     keyboardType="numeric"
-                    className="bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-mono text-sm"
+                    className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
                   />
                 </View>
               </View>
@@ -172,16 +172,16 @@ export const AddReminderModal: React.FC<AddReminderModalProps> = ({
               {/* 起算基準里程與基準日期 */}
               <View className="flex-row gap-3 mb-6">
                 <View className="flex-1">
-                  <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider mb-1.5">
+                  <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
                     起算基準里程 BASE (KM)
                   </Text>
                   <TextInput
                     value={baseMileage}
                     onChangeText={setBaseMileage}
                     placeholder="例: 10000"
-                    placeholderTextColor="#52525b"
+                    placeholderTextColor="#8f8f96"
                     keyboardType="numeric"
-                    className="bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-mono text-sm"
+                    className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
                   />
                 </View>
 
@@ -199,9 +199,9 @@ export const AddReminderModal: React.FC<AddReminderModalProps> = ({
               <View className="flex-row gap-3 mb-4">
                 <TouchableOpacity
                   onPress={onClose}
-                  className="flex-1 py-3.5 rounded-full bg-white/[0.06] border border-white/10 items-center justify-center"
+                  className="flex-1 py-3.5 rounded-full bg-white/[0.05] border border-garage-border items-center justify-center"
                 >
-                  <Text className="text-metal-300 font-mono text-xs">取消</Text>
+                  <Text className="text-ink-secondary font-mono text-xs">取消</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity

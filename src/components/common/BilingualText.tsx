@@ -26,8 +26,8 @@ export interface BilingualTextProps {
 export const BilingualText: React.FC<BilingualTextProps> = ({
   translationKey,
   englishKey,
-  titleClassName = 'text-base font-bold text-white',
-  subClassName = 'text-[10px] font-mono tracking-wider text-metal-400 uppercase',
+  titleClassName = 'text-base font-bold text-ink-primary',
+  subClassName = 'text-[10px] font-mono tracking-wider text-ink-muted uppercase',
   containerClassName = '',
   numberOfLines,
 }) => {

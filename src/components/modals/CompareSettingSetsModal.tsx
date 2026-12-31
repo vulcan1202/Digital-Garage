@@ -62,9 +62,9 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
     switch (status) {
       case 'UNCHANGED':
         return {
-          bg: 'bg-zinc-800/80',
-          border: 'border-white/10',
-          text: 'text-metal-400',
+          bg: 'bg-garage-elevated/80',
+          border: 'border-garage-border',
+          text: 'text-ink-muted',
           label: '相同',
         };
       case 'CHANGED':
@@ -99,14 +99,14 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
       onRequestClose={onClose}
     >
       <View className="flex-1 bg-black/85 justify-end">
-        <View className="bg-garage-card rounded-t-3xl border-t border-white/10 p-5 max-h-[92%]">
+        <View className="bg-garage-card rounded-t-3xl border-t border-garage-border p-5 max-h-[92%]">
           {/* Header */}
-          <View className="flex-row items-center justify-between pb-3.5 border-b border-white/[0.08]">
+          <View className="flex-row items-center justify-between pb-3.5 border-b border-garage-border">
             <View>
               <Text className="text-[10px] font-mono tracking-[0.2em] text-racing-blue uppercase font-bold">
                 TELEMETRY COMPARATOR
               </Text>
-              <Text className="text-xl font-bold text-white tracking-tight mt-0.5">
+              <Text className="text-xl font-bold text-ink-primary tracking-tight mt-0.5">
                 版本設定比較 (Diff)
               </Text>
             </View>
@@ -119,11 +119,11 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
           </View>
 
           {/* 版本選擇列 (A 基準 vs B 對象) */}
-          <View className="mt-3.5 bg-zinc-900/80 p-3 rounded-2xl border border-white/10">
+          <View className="mt-3.5 bg-garage-card/80 p-3 rounded-2xl border border-garage-border">
             <View className="flex-row items-center justify-between gap-2">
               {/* Version A 選擇 */}
               <View className="flex-1">
-                <Text className="text-[10px] font-mono text-metal-400 mb-1 uppercase font-bold">
+                <Text className="text-[10px] font-mono text-ink-muted mb-1 uppercase font-bold">
                   基準版本 (A)
                 </Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
@@ -136,12 +136,12 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
                         className={`px-2.5 py-1.5 rounded-lg border ${
                           isSelected
                             ? 'bg-racing-blue/20 border-racing-blue'
-                            : 'bg-black/40 border-white/10'
+                            : 'bg-black/40 border-garage-border'
                         }`}
                       >
                         <Text
                           className={`text-xs font-mono font-bold ${
-                            isSelected ? 'text-racing-blue' : 'text-metal-300'
+                            isSelected ? 'text-racing-blue' : 'text-ink-secondary'
                           }`}
                           numberOfLines={1}
                         >
@@ -159,7 +159,7 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
 
               {/* Version B 選擇 */}
               <View className="flex-1">
-                <Text className="text-[10px] font-mono text-metal-400 mb-1 uppercase font-bold">
+                <Text className="text-[10px] font-mono text-ink-muted mb-1 uppercase font-bold">
                   比較版本 (B)
                 </Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
@@ -172,12 +172,12 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
                         className={`px-2.5 py-1.5 rounded-lg border ${
                           isSelected
                             ? 'bg-racing-orange/20 border-racing-orange'
-                            : 'bg-black/40 border-white/10'
+                            : 'bg-black/40 border-garage-border'
                         }`}
                       >
                         <Text
                           className={`text-xs font-mono font-bold ${
-                            isSelected ? 'text-racing-orange' : 'text-metal-300'
+                            isSelected ? 'text-racing-orange' : 'text-ink-secondary'
                           }`}
                           numberOfLines={1}
                         >
@@ -194,8 +194,8 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
           {/* 比對統計指標列 */}
           <View className="flex-row items-center justify-between mt-3 px-1">
             <View className="flex-row items-center gap-2">
-              <View className="flex-row items-center bg-zinc-800/80 px-2 py-0.5 rounded border border-white/10">
-                <Text className="text-[10px] font-mono text-metal-400">
+              <View className="flex-row items-center bg-garage-elevated/80 px-2 py-0.5 rounded border border-garage-border">
+                <Text className="text-[10px] font-mono text-ink-muted">
                   相同: {compareResult.stats.unchangedCount}
                 </Text>
               </View>
@@ -216,7 +216,7 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
               </View>
             </View>
 
-            <Text className="text-[10px] font-mono text-metal-500">
+            <Text className="text-[10px] font-mono text-ink-faint">
               共 {compareResult.stats.totalParams} 項參數
             </Text>
           </View>
@@ -235,8 +235,8 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
           <ScrollView showsVerticalScrollIndicator={false} className="mt-3 mb-4">
             {compareResult.diffs.length === 0 ? (
               <View className="py-12 items-center justify-center">
-                <MaterialCommunityIcons name="tune-vertical-variant" size={36} color="#3f3f46" />
-                <Text className="text-metal-500 font-mono text-xs mt-2">
+                <MaterialCommunityIcons name="tune-vertical-variant" size={36} color="#71717a" />
+                <Text className="text-ink-faint font-mono text-xs mt-2">
                   所選版本皆無設定參數
                 </Text>
               </View>
@@ -247,10 +247,10 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
                   return (
                     <View
                       key={diff.name}
-                      className="bg-zinc-900/60 p-3 rounded-xl border border-white/[0.08]"
+                      className="bg-garage-card/60 p-3 rounded-xl border border-garage-border"
                     >
                       <View className="flex-row items-center justify-between mb-1.5">
-                        <Text className="text-white font-bold text-sm font-mono flex-1 mr-2" numberOfLines={1}>
+                        <Text className="text-ink-primary font-bold text-sm font-mono flex-1 mr-2" numberOfLines={1}>
                           {diff.name}
                         </Text>
                         <View className={`px-2 py-0.5 rounded border ${badge.bg} ${badge.border}`}>
@@ -261,13 +261,13 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
                       </View>
 
                       {/* 雙版本數值對比視圖 */}
-                      <View className="flex-row items-center justify-between pt-1 border-t border-white/[0.04]">
+                      <View className="flex-row items-center justify-between pt-1 border-t border-garage-border">
                         {/* A 數值 */}
                         <View className="flex-1">
-                          <Text className="text-[10px] font-mono text-metal-500 mb-0.5">
+                          <Text className="text-[10px] font-mono text-ink-faint mb-0.5">
                             {setA?.name || '版本 A'}
                           </Text>
-                          <Text className="text-metal-300 font-mono text-xs">
+                          <Text className="text-ink-secondary font-mono text-xs">
                             {diff.valueA !== null ? `${diff.valueA} ${diff.unitA || ''}` : '— (無)'}
                           </Text>
                         </View>
@@ -276,7 +276,7 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
 
                         {/* B 數值 */}
                         <View className="flex-1 items-end">
-                          <Text className="text-[10px] font-mono text-metal-500 mb-0.5">
+                          <Text className="text-[10px] font-mono text-ink-faint mb-0.5">
                             {setB?.name || '版本 B'}
                           </Text>
                           <Text
@@ -287,7 +287,7 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
                                 ? 'text-racing-green'
                                 : diff.status === 'REMOVED'
                                 ? 'text-racing-red'
-                                : 'text-metal-300'
+                                : 'text-ink-secondary'
                             }`}
                           >
                             {diff.valueB !== null ? `${diff.valueB} ${diff.unitB || ''}` : '— (已移除)'}

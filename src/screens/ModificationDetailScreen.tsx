@@ -188,7 +188,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
     return (
       <View className="flex-1 bg-garage-bg items-center justify-center">
         <ActivityIndicator size="large" color="#ff6b00" />
-        <Text className="text-metal-400 text-xs font-mono mt-3 uppercase tracking-widest">
+        <Text className="text-ink-muted text-xs font-mono mt-3 uppercase tracking-widest">
           Loading Tuning Telemetry...
         </Text>
       </View>
@@ -199,15 +199,15 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
     return (
       <View className="flex-1 bg-garage-bg items-center justify-center px-6">
         <Ionicons name="alert-circle-outline" size={48} color="#ef4444" />
-        <Text className="text-white text-base font-bold mt-3">無法讀取改裝品調校資料</Text>
-        <Text className="text-metal-400 text-xs text-center mt-1">
+        <Text className="text-ink-primary text-base font-bold mt-3">無法讀取改裝品調校資料</Text>
+        <Text className="text-ink-muted text-xs text-center mt-1">
           {error ? (error as Error).message : '查無此改裝品'}
         </Text>
         <TouchableOpacity
           onPress={onBack}
-          className="mt-6 px-6 py-2.5 rounded-full bg-white/10 border border-white/20"
+          className="mt-6 px-6 py-2.5 rounded-full bg-white/10 border border-garage-borderHighlight"
         >
-          <Text className="text-white font-mono text-xs">返回上一頁</Text>
+          <Text className="text-ink-primary font-mono text-xs">返回上一頁</Text>
         </TouchableOpacity>
       </View>
     );
@@ -222,11 +222,11 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
   return (
     <ScrollView className="flex-1 bg-garage-bg" contentContainerStyle={{ paddingBottom: 60 }}>
       {/* Header */}
-      <View className="pt-14 px-5 pb-4 flex-row items-center justify-between border-b border-white/[0.06]">
+      <View className="pt-14 px-5 pb-4 flex-row items-center justify-between border-b border-garage-border">
         <View className="flex-row items-center">
           <TouchableOpacity
             onPress={onBack}
-            className="w-9 h-9 rounded-full bg-white/[0.06] items-center justify-center mr-3 border border-white/10"
+            className="w-9 h-9 rounded-full bg-white/[0.05] items-center justify-center mr-3 border border-garage-border"
           >
             <Ionicons name="chevron-back" size={20} color="#fff" />
           </TouchableOpacity>
@@ -234,7 +234,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
             <Text className="text-[10px] font-mono tracking-[0.2em] text-racing-orange uppercase font-bold">
               MODIFICATION & TUNING
             </Text>
-            <Text className="text-xl font-bold text-white tracking-tight" numberOfLines={1}>
+            <Text className="text-xl font-bold text-ink-primary tracking-tight" numberOfLines={1}>
               {mod.item_name}
             </Text>
           </View>
@@ -285,54 +285,54 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
       {/* 改裝品核心硬體規格與歷史重要日期 (DoubleBezelCard) */}
       <View className="px-5 mt-5">
         <DoubleBezelCard innerClassName="p-4">
-          <Text className="text-[10px] font-mono tracking-wider text-metal-400 uppercase">
+          <Text className="text-[10px] font-mono tracking-wider text-ink-muted uppercase">
             HARDWARE SPECIFICATION
           </Text>
-          <Text className="text-lg font-bold text-white mt-1">
+          <Text className="text-lg font-bold text-ink-primary mt-1">
             {mod.brand || '無品牌標示'} · {mod.model || '標準型號'}
           </Text>
 
           {mod.shop_name && (
             <View className="flex-row items-center mt-2">
               <Ionicons name="business-outline" size={13} color="#a1a1aa" />
-              <Text className="text-xs text-metal-300 ml-1.5 font-mono">
+              <Text className="text-xs text-ink-secondary ml-1.5 font-mono">
                 安裝改裝廠: {mod.shop_name}
               </Text>
             </View>
           )}
 
           {/* 鐵律嚴格呈現：清楚區分 install_date (安裝日) 與 recorded_date (調校參數記錄日) */}
-          <View className="mt-4 pt-3 border-t border-white/[0.06] flex-row justify-between">
+          <View className="mt-4 pt-3 border-t border-garage-border flex-row justify-between">
             <View className="flex-1">
-              <Text className="text-[10px] font-mono text-metal-500 uppercase">
+              <Text className="text-[10px] font-mono text-ink-faint uppercase">
                 INSTALL DATE (安裝日)
               </Text>
               <Text className="text-xs font-mono font-semibold text-racing-orange mt-0.5">
                 {mod.install_date || '未記錄安裝日'}
               </Text>
               {mod.install_mileage !== null && (
-                <Text className="text-[10px] font-mono text-metal-400 mt-0.5">
+                <Text className="text-[10px] font-mono text-ink-muted mt-0.5">
                   @{mod.install_mileage.toLocaleString()} KM
                 </Text>
               )}
             </View>
 
-            <View className="flex-1 border-l border-white/[0.06] pl-3">
-              <Text className="text-[10px] font-mono text-metal-500 uppercase">
+            <View className="flex-1 border-l border-garage-border pl-3">
+              <Text className="text-[10px] font-mono text-ink-faint uppercase">
                 PURCHASE (購買日/費用)
               </Text>
-              <Text className="text-xs font-mono text-metal-200 mt-0.5">
+              <Text className="text-xs font-mono text-ink-secondary mt-0.5">
                 {mod.purchase_date || '--'}
               </Text>
-              <Text className="text-[10px] font-mono text-metal-400 mt-0.5">
+              <Text className="text-[10px] font-mono text-ink-muted mt-0.5">
                 料資 ${Number(mod.purchase_price).toLocaleString()} + 工資 ${Number(mod.install_price).toLocaleString()}
               </Text>
             </View>
           </View>
 
           {mod.note && (
-            <View className="mt-3 pt-2.5 border-t border-white/[0.04]">
-              <Text className="text-xs text-metal-400 leading-relaxed italic">
+            <View className="mt-3 pt-2.5 border-t border-garage-border">
+              <Text className="text-xs text-ink-muted leading-relaxed italic">
                 "{mod.note}"
               </Text>
             </View>
@@ -344,7 +344,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
       <View className="mt-6 px-5">
         <View className="flex-row items-center justify-between mb-3">
           <View className="flex-row items-center">
-            <Text className="text-xs font-mono tracking-wider text-metal-400 uppercase mr-2">
+            <Text className="text-xs font-mono tracking-wider text-ink-muted uppercase mr-2">
               MODIFICATION PHOTOS ({mod.photos.length})
             </Text>
             {isUploadingPhotos && (
@@ -361,10 +361,10 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
             <TouchableOpacity
               onPress={() => handleUploadPhoto('camera')}
               disabled={isUploadingPhotos}
-              className="flex-row items-center bg-white/10 px-2.5 py-1 rounded-full border border-white/20 active:bg-white/20"
+              className="flex-row items-center bg-white/10 px-2.5 py-1 rounded-full border border-garage-borderHighlight active:bg-white/20"
             >
               <Ionicons name="camera-outline" size={12} color="#fff" />
-              <Text className="text-[10px] font-mono text-white font-bold ml-1">拍照</Text>
+              <Text className="text-[10px] font-mono text-ink-primary font-bold ml-1">拍照</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -380,16 +380,16 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
 
         {mod.photos.length === 0 ? (
           <DoubleBezelCard innerClassName="py-5 items-center">
-            <Ionicons name="images-outline" size={28} color="#52525b" />
-            <Text className="text-metal-400 text-xs mt-1.5 font-mono">
+            <Ionicons name="images-outline" size={28} color="#71717a" />
+            <Text className="text-ink-muted text-xs mt-1.5 font-mono">
               尚未上傳此改裝品的開箱或安裝實照
             </Text>
             <TouchableOpacity
               onPress={() => handleUploadPhoto('library')}
               disabled={isUploadingPhotos}
-              className="mt-2.5 px-3 py-1 bg-white/10 rounded-full border border-white/15"
+              className="mt-2.5 px-3 py-1 bg-white/10 rounded-full border border-garage-border"
             >
-              <Text className="text-[11px] text-white font-bold">點此選取照片</Text>
+              <Text className="text-[11px] text-ink-primary font-bold">點此選取照片</Text>
             </TouchableOpacity>
           </DoubleBezelCard>
         ) : (
@@ -399,7 +399,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
                 <TouchableOpacity
                   onPress={() => setViewerIndex(idx)}
                   activeOpacity={0.85}
-                  className="w-24 h-24 rounded-xl overflow-hidden border border-white/10 bg-black/40"
+                  className="w-24 h-24 rounded-xl overflow-hidden border border-garage-border bg-black/40"
                 >
                   <Image source={{ uri: photo.url }} className="w-full h-full" resizeMode="cover" />
                 </TouchableOpacity>
@@ -407,7 +407,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
                 {/* 刪除照片按鈕 */}
                 <TouchableOpacity
                   onPress={() => handleDeletePhoto(photo.id)}
-                  className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/80 items-center justify-center border border-white/20"
+                  className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/80 items-center justify-center border border-garage-borderHighlight"
                 >
                   <Ionicons name="trash-outline" size={11} color="#FF4D4D" />
                 </TouchableOpacity>
@@ -421,7 +421,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
       <View className="mt-6 px-5">
         <View className="flex-row items-center justify-between mb-3">
           <View className="flex-row items-center">
-            <Text className="text-xs font-mono tracking-wider text-metal-400 uppercase mr-2">
+            <Text className="text-xs font-mono tracking-wider text-ink-muted uppercase mr-2">
               TUNING SETS ({mod.setting_sets.length})
             </Text>
             <View className="bg-racing-blue/10 px-2 py-0.5 rounded border border-racing-blue/30">
@@ -476,12 +476,12 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
                 <View
                   className={`w-52 p-3.5 rounded-xl border ${
                     isViewing
-                      ? 'bg-zinc-800/80 border-racing-orange'
-                      : 'bg-garage-card border-white/10'
+                      ? 'bg-garage-elevated/80 border-racing-orange'
+                      : 'bg-garage-card border-garage-border'
                   }`}
                 >
                   <View className="flex-row items-center justify-between mb-2">
-                    <Text className="text-white font-bold text-sm" numberOfLines={1}>
+                    <Text className="text-ink-primary font-bold text-sm" numberOfLines={1}>
                       {set.name}
                     </Text>
                     {isEffective ? (
@@ -491,25 +491,25 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
                         </Text>
                       </View>
                     ) : (
-                      <View className="bg-white/[0.04] px-1.5 py-0.5 rounded border border-white/10">
-                        <Text className="text-[9px] font-mono text-metal-500">
+                      <View className="bg-white/[0.05] px-1.5 py-0.5 rounded border border-garage-border">
+                        <Text className="text-[9px] font-mono text-ink-faint">
                           ARCHIVE
                         </Text>
                       </View>
                     )}
                   </View>
 
-                  <Text className="text-[10px] font-mono text-metal-400">
+                  <Text className="text-[10px] font-mono text-ink-muted">
                     RECORDED: {set.recorded_date}
                   </Text>
                   {set.mileage !== null && (
-                    <Text className="text-[10px] font-mono text-metal-500 mt-0.5">
+                    <Text className="text-[10px] font-mono text-ink-faint mt-0.5">
                       MILEAGE: {set.mileage.toLocaleString()} KM
                     </Text>
                   )}
 
                   {set.note ? (
-                    <Text className="text-[11px] text-metal-400 mt-2 line-clamp-1" numberOfLines={1}>
+                    <Text className="text-[11px] text-ink-muted mt-2 line-clamp-1" numberOfLines={1}>
                       {set.note}
                     </Text>
                   ) : null}
@@ -524,12 +524,12 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
       {viewingSet ? (
         <View className="mt-6 px-5">
           <DoubleBezelCard innerClassName="p-4">
-            <View className="flex-row items-center justify-between pb-3 border-b border-white/[0.08]">
+            <View className="flex-row items-center justify-between pb-3 border-b border-garage-border">
               <View>
-                <Text className="text-xs font-mono tracking-wider text-metal-400 uppercase">
+                <Text className="text-xs font-mono tracking-wider text-ink-muted uppercase">
                   ACTIVE PROFILE TELEMETRY
                 </Text>
-                <Text className="text-base font-bold text-white mt-0.5">
+                <Text className="text-base font-bold text-ink-primary mt-0.5">
                   {viewingSet.name}
                 </Text>
               </View>
@@ -561,7 +561,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
             {/* 通用調校參數動態條列 (Data-driven Table) */}
             <View className="mt-3">
               <View className="flex-row items-center justify-between mb-2">
-                <Text className="text-[10px] font-mono text-metal-500 tracking-wider uppercase">
+                <Text className="text-[10px] font-mono text-ink-faint tracking-wider uppercase">
                   PARAMETERS ({viewingSet.settings.length})
                 </Text>
 
@@ -569,11 +569,11 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
                 <View className="flex-row items-center gap-1.5">
                   <TouchableOpacity
                     onPress={() => setIsEditSetModalOpen(true)}
-                    className="flex-row items-center bg-white/10 px-2 py-1 rounded-md border border-white/20"
+                    className="flex-row items-center bg-white/10 px-2 py-1 rounded-md border border-garage-borderHighlight"
                     activeOpacity={0.7}
                   >
                     <Ionicons name="pencil-outline" size={11} color="#fff" />
-                    <Text className="text-[10px] font-mono text-white ml-1 font-semibold">
+                    <Text className="text-[10px] font-mono text-ink-primary ml-1 font-semibold">
                       編輯
                     </Text>
                   </TouchableOpacity>
@@ -606,20 +606,20 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
 
               {viewingSet.settings.length === 0 ? (
                 <View className="py-6 items-center">
-                  <MaterialCommunityIcons name="tune-vertical-variant" size={32} color="#3f3f46" />
-                  <Text className="text-metal-500 text-xs font-mono mt-2">
+                  <MaterialCommunityIcons name="tune-vertical-variant" size={32} color="#71717a" />
+                  <Text className="text-ink-faint text-xs font-mono mt-2">
                     此設定組尚未建立細項參數
                   </Text>
                 </View>
               ) : (
-                <View className="divide-y divide-white/[0.04]">
+                <View className="divide-y divide-garage-border">
                   {viewingSet.settings.map((param) => (
                     <View
                       key={param.id}
                       className="py-3 flex-row items-center justify-between"
                     >
                       <View className="flex-1 mr-3">
-                        <Text className="text-metal-200 font-semibold text-sm">
+                        <Text className="text-ink-secondary font-semibold text-sm">
                           {param.setting_name}
                         </Text>
                       </View>
@@ -629,7 +629,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
                           {param.setting_value}
                         </Text>
                         {param.unit ? (
-                          <Text className="text-metal-400 font-mono text-xs">
+                          <Text className="text-ink-muted font-mono text-xs">
                             {param.unit}
                           </Text>
                         ) : null}

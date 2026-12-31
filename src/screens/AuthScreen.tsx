@@ -174,10 +174,10 @@ export const AuthScreen: React.FC = () => {
               HIGH-PERFORMANCE TELEMETRY
             </Text>
           </View>
-          <Text className="text-3xl font-black text-white tracking-tight">
+          <Text className="text-3xl font-black text-ink-primary tracking-tight">
             數位車庫
           </Text>
-          <Text className="text-xs text-metal-400 font-mono mt-1">
+          <Text className="text-xs text-ink-muted font-mono mt-1">
             DIGITAL GARAGE LIFECYCLE PLATFORM
           </Text>
         </View>
@@ -185,16 +185,16 @@ export const AuthScreen: React.FC = () => {
         {/* Auth Form (Doppelrand Card) */}
         <DoubleBezelCard innerClassName="p-6">
           {/* Mode Switcher Tabs */}
-          <View className="flex-row bg-zinc-950 p-1 rounded-xl border border-white/10 mb-6">
+          <View className="flex-row bg-garage-bg p-1 rounded-xl border border-garage-border mb-6">
             <TouchableOpacity
               onPress={() => setMode('login')}
               className={`flex-1 py-2.5 rounded-lg items-center ${
-                mode === 'login' ? 'bg-zinc-800 border border-white/10' : ''
+                mode === 'login' ? 'bg-garage-elevated border border-garage-border' : ''
               }`}
             >
               <Text
                 className={`text-xs font-mono font-bold ${
-                  mode === 'login' ? 'text-racing-orange' : 'text-metal-400'
+                  mode === 'login' ? 'text-racing-orange' : 'text-ink-muted'
                 }`}
               >
                 登入帳號
@@ -204,12 +204,12 @@ export const AuthScreen: React.FC = () => {
             <TouchableOpacity
               onPress={() => setMode('register')}
               className={`flex-1 py-2.5 rounded-lg items-center ${
-                mode === 'register' ? 'bg-zinc-800 border border-white/10' : ''
+                mode === 'register' ? 'bg-garage-elevated border border-garage-border' : ''
               }`}
             >
               <Text
                 className={`text-xs font-mono font-bold ${
-                  mode === 'register' ? 'text-racing-orange' : 'text-metal-400'
+                  mode === 'register' ? 'text-racing-orange' : 'text-ink-muted'
                 }`}
               >
                 註冊新車主
@@ -219,38 +219,38 @@ export const AuthScreen: React.FC = () => {
 
           {/* Email Input */}
           <View className="mb-4">
-            <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider mb-1.5">
+            <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
               電子郵件 (EMAIL)
             </Text>
-            <View className="flex-row items-center bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-3 focus:border-racing-orange">
+            <View className="flex-row items-center bg-garage-bg border border-garage-border rounded-xl px-3.5 py-3 focus:border-racing-orange">
               <Ionicons name="mail-outline" size={18} color="#71717a" />
               <TextInput
                 value={email}
                 onChangeText={setEmail}
                 placeholder="driver@garage.com"
-                placeholderTextColor="#52525b"
+                placeholderTextColor="#8f8f96"
                 autoCapitalize="none"
                 keyboardType="email-address"
-                className="flex-1 ml-2.5 text-white font-mono text-sm"
+                className="flex-1 ml-2.5 text-ink-primary font-mono text-sm"
               />
             </View>
           </View>
 
           {/* Password Input */}
           <View className="mb-6">
-            <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider mb-1.5">
+            <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
               通行密碼 (PASSWORD)
             </Text>
-            <View className="flex-row items-center bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-3 focus:border-racing-orange">
+            <View className="flex-row items-center bg-garage-bg border border-garage-border rounded-xl px-3.5 py-3 focus:border-racing-orange">
               <Ionicons name="lock-closed-outline" size={18} color="#71717a" />
               <TextInput
                 value={password}
                 onChangeText={setPassword}
                 placeholder="••••••••"
-                placeholderTextColor="#52525b"
+                placeholderTextColor="#8f8f96"
                 secureTextEntry={!showPassword}
                 autoCapitalize="none"
-                className="flex-1 ml-2.5 text-white font-mono text-sm"
+                className="flex-1 ml-2.5 text-ink-primary font-mono text-sm"
               />
               <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
                 <Ionicons
@@ -289,7 +289,7 @@ export const AuthScreen: React.FC = () => {
 
         {/* Footer info */}
         <View className="mt-8 items-center">
-          <Text className="text-[11px] font-mono text-metal-500">
+          <Text className="text-[11px] font-mono text-ink-faint">
             SECURE ACCESS VIA SUPABASE AUTH & RLS
           </Text>
         </View>

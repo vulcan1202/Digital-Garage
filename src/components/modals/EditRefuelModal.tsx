@@ -128,20 +128,20 @@ export const EditRefuelModal: React.FC<EditRefuelModalProps> = ({
 
   const modalBody = (
     <View className="flex-1 justify-end bg-black/60" style={{ paddingBottom: androidKeyboardInset }} onLayout={onContainerLayout}>
-      <View className="bg-slate-900 border-t border-slate-800 rounded-t-3xl max-h-[88%] flex-1 justify-between p-6">
+      <View className="bg-garage-card border-t border-garage-border rounded-t-3xl max-h-[88%] flex-1 justify-between p-6">
           {/* Header */}
-          <View className="flex-row items-center justify-between pb-4 border-b border-slate-800">
+          <View className="flex-row items-center justify-between pb-4 border-b border-garage-border">
             <View className="flex-row items-center">
               <View className="w-10 h-10 rounded-full bg-emerald-500/10 items-center justify-center mr-3">
                 <Ionicons name="water-outline" size={20} color="#10B981" />
               </View>
-              <Text className="text-xl font-bold text-white">{t('fuel.editRefuel')}</Text>
+              <Text className="text-xl font-bold text-ink-primary">{t('fuel.editRefuel')}</Text>
             </View>
             <TouchableOpacity
               onPress={onClose}
-              className="w-8 h-8 rounded-full bg-slate-800 items-center justify-center"
+              className="w-8 h-8 rounded-full bg-white/10 items-center justify-center"
             >
-              <Ionicons name="close" size={20} color="#94A3B8" />
+              <Ionicons name="close" size={20} color="#a1a1aa" />
             </TouchableOpacity>
           </View>
 
@@ -162,21 +162,21 @@ export const EditRefuelModal: React.FC<EditRefuelModalProps> = ({
                 containerClassName="flex-1"
               />
               <View className="flex-1">
-                <Text className="text-xs font-semibold text-slate-400 mb-1.5">{t('fuel.fields.odometer')} *</Text>
+                <Text className="text-xs font-semibold text-ink-muted mb-1.5">{t('fuel.fields.odometer')} *</Text>
                 <TextInput
                   value={mileage}
                   onChangeText={setMileage}
                   keyboardType="numeric"
                   placeholder={t('fuel.fields.odometerPlaceholder')}
-                  placeholderTextColor="#64748B"
-                  className="bg-slate-800/80 border border-slate-700 text-white rounded-xl px-3.5 py-2.5 text-sm"
+                  placeholderTextColor="#8f8f96"
+                  className="bg-garage-bg border border-garage-border text-ink-primary rounded-xl px-3.5 py-2.5 text-sm"
                 />
               </View>
             </View>
 
             {/* 燃料種類 */}
             <View className="mb-4">
-              <Text className="text-xs font-semibold text-slate-400 mb-1.5">{t('fuel.fields.fuelType')}</Text>
+              <Text className="text-xs font-semibold text-ink-muted mb-1.5">{t('fuel.fields.fuelType')}</Text>
               <View className="flex-row flex-wrap gap-2">
                 {FUEL_OPTIONS.map((opt) => (
                   <TouchableOpacity
@@ -185,12 +185,12 @@ export const EditRefuelModal: React.FC<EditRefuelModalProps> = ({
                     className={`px-3 py-2 rounded-xl border ${
                       fuelType === opt
                         ? 'bg-emerald-500/20 border-emerald-500'
-                        : 'bg-slate-800/80 border-slate-700'
+                        : 'bg-garage-bg border-garage-border'
                     }`}
                   >
                     <Text
                       className={`text-xs font-medium ${
-                        fuelType === opt ? 'text-emerald-400 font-bold' : 'text-slate-400'
+                        fuelType === opt ? 'text-emerald-400 font-bold' : 'text-ink-muted'
                       }`}
                     >
                       {t(`fuel.types.${opt}`)}
@@ -203,39 +203,39 @@ export const EditRefuelModal: React.FC<EditRefuelModalProps> = ({
             {/* 公升數與單價 */}
             <View className="flex-row gap-3 mb-4">
               <View className="flex-1">
-                <Text className="text-xs font-semibold text-slate-400 mb-1.5">{t('fuel.fields.volume')} *</Text>
+                <Text className="text-xs font-semibold text-ink-muted mb-1.5">{t('fuel.fields.volume')} *</Text>
                 <TextInput
                   value={volume}
                   onChangeText={handleVolumeChange}
                   keyboardType="numeric"
                   placeholder={t('fuel.fields.volumePlaceholder')}
-                  placeholderTextColor="#64748B"
-                  className="bg-slate-800/80 border border-slate-700 text-white rounded-xl px-3.5 py-2.5 text-sm"
+                  placeholderTextColor="#8f8f96"
+                  className="bg-garage-bg border border-garage-border text-ink-primary rounded-xl px-3.5 py-2.5 text-sm"
                 />
               </View>
               <View className="flex-1">
-                <Text className="text-xs font-semibold text-slate-400 mb-1.5">{t('fuel.fields.pricePerUnit')}</Text>
+                <Text className="text-xs font-semibold text-ink-muted mb-1.5">{t('fuel.fields.pricePerUnit')}</Text>
                 <TextInput
                   value={pricePerUnit}
                   onChangeText={handlePriceChange}
                   keyboardType="numeric"
                   placeholder={t('fuel.fields.pricePerUnitPlaceholder')}
-                  placeholderTextColor="#64748B"
-                  className="bg-slate-800/80 border border-slate-700 text-white rounded-xl px-3.5 py-2.5 text-sm"
+                  placeholderTextColor="#8f8f96"
+                  className="bg-garage-bg border border-garage-border text-ink-primary rounded-xl px-3.5 py-2.5 text-sm"
                 />
               </View>
             </View>
 
             {/* 總費用 */}
             <View className="mb-6">
-              <Text className="text-xs font-semibold text-slate-400 mb-1.5">{t('fuel.fields.totalCost')} *</Text>
+              <Text className="text-xs font-semibold text-ink-muted mb-1.5">{t('fuel.fields.totalCost')} *</Text>
               <TextInput
                 value={totalCost}
                 onChangeText={setTotalCost}
                 keyboardType="numeric"
                 placeholder={t('fuel.fields.totalCostPlaceholder')}
-                placeholderTextColor="#64748B"
-                className="bg-slate-800/80 border border-slate-700 text-white rounded-xl px-3.5 py-2.5 text-sm"
+                placeholderTextColor="#8f8f96"
+                className="bg-garage-bg border border-garage-border text-ink-primary rounded-xl px-3.5 py-2.5 text-sm"
               />
             </View>
 
@@ -243,9 +243,9 @@ export const EditRefuelModal: React.FC<EditRefuelModalProps> = ({
             <View className="flex-row gap-3 mb-6">
               <TouchableOpacity
                 onPress={onClose}
-                className="flex-1 py-3.5 rounded-xl bg-slate-800 border border-slate-700 items-center justify-center"
+                className="flex-1 py-3.5 rounded-xl bg-white/10 border border-garage-border items-center justify-center"
               >
-                <Text className="text-slate-300 font-semibold">{t('common.actions.cancel')}</Text>
+                <Text className="text-ink-secondary font-semibold">{t('common.actions.cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleSubmit}
@@ -257,7 +257,7 @@ export const EditRefuelModal: React.FC<EditRefuelModalProps> = ({
                 ) : (
                   <>
                     <Ionicons name="checkmark-circle-outline" size={18} color="#FFFFFF" />
-                    <Text className="text-white font-bold">{t('fuel.actions.saveChanges')}</Text>
+                    <Text className="text-ink-primary font-bold">{t('fuel.actions.saveChanges')}</Text>
                   </>
                 )}
               </TouchableOpacity>

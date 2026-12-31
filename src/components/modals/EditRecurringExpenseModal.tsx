@@ -168,17 +168,17 @@ export const EditRecurringExpenseModal: React.FC<EditRecurringExpenseModalProps>
       >
         <View
           style={{ paddingBottom: Math.max(androidKeyboardInset, 20) }}
-          className="bg-zinc-900 border-t border-white/10 rounded-t-3xl max-h-[90%] overflow-hidden"
+          className="bg-garage-card border-t border-garage-border rounded-t-3xl max-h-[90%] overflow-hidden"
         >
           {/* Header */}
-          <View className="px-5 py-4 border-b border-white/[0.08] flex-row items-center justify-between">
+          <View className="px-5 py-4 border-b border-garage-border flex-row items-center justify-between">
             <View className="flex-row items-center gap-2">
               <View className="w-8 h-8 rounded-lg bg-racing-orange/20 items-center justify-center border border-racing-orange/40">
                 <Ionicons name="pencil" size={16} color="#ff6b00" />
               </View>
               <View>
-                <Text className="text-white font-bold text-base">{t('recurring.fields.editExpense')}</Text>
-                <Text className="text-metal-400 text-xs font-mono">#{record.id}</Text>
+                <Text className="text-ink-primary font-bold text-base">{t('recurring.fields.editExpense')}</Text>
+                <Text className="text-ink-muted text-xs font-mono">#{record.id}</Text>
               </View>
             </View>
             <TouchableOpacity onPress={onClose} disabled={isFormLocked} className="p-1">
@@ -188,7 +188,7 @@ export const EditRecurringExpenseModal: React.FC<EditRecurringExpenseModalProps>
 
           <ScrollView className="px-5 py-3" showsVerticalScrollIndicator={false}>
             {/* 類別選擇器 */}
-            <Text className="text-metal-400 text-xs font-mono mb-2 uppercase tracking-wider">
+            <Text className="text-ink-muted text-xs font-mono mb-2 uppercase tracking-wider">
               {t('recurring.fields.categoriesHeader')}
             </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-4">
@@ -203,7 +203,7 @@ export const EditRecurringExpenseModal: React.FC<EditRecurringExpenseModalProps>
                       className={`px-3 py-2 rounded-xl border flex-row items-center gap-1.5 ${
                         isSelected
                           ? 'bg-racing-orange/20 border-racing-orange'
-                          : 'bg-zinc-950 border-white/10'
+                          : 'bg-garage-bg border-garage-border'
                       }`}
                     >
                       <MaterialCommunityIcons
@@ -213,7 +213,7 @@ export const EditRecurringExpenseModal: React.FC<EditRecurringExpenseModalProps>
                       />
                       <Text
                         className={`text-xs font-mono ${
-                          isSelected ? 'text-racing-orange font-bold' : 'text-metal-400'
+                          isSelected ? 'text-racing-orange font-bold' : 'text-ink-muted'
                         }`}
                       >
                         {t(`recurring.labels.${c.key}` as any, { defaultValue: c.key })}
@@ -227,31 +227,31 @@ export const EditRecurringExpenseModal: React.FC<EditRecurringExpenseModalProps>
             {/* 標題與金額 */}
             <View className="gap-3 mb-4">
               <View>
-                <Text className="text-metal-400 text-xs font-mono mb-1">
+                <Text className="text-ink-muted text-xs font-mono mb-1">
                   {t('recurring.fields.title')} *
                 </Text>
                 <TextInput
                   value={title}
                   onChangeText={setTitle}
                   placeholder={t('recurring.fields.titlePlaceholder')}
-                  placeholderTextColor="#666"
+                  placeholderTextColor="#8f8f96"
                   editable={!isFormLocked}
-                  className="bg-zinc-950 border border-white/10 rounded-xl px-4 py-3 text-white font-mono text-sm"
+                  className="bg-garage-bg border border-garage-border rounded-xl px-4 py-3 text-ink-primary font-mono text-sm"
                 />
               </View>
 
               <View>
-                <Text className="text-metal-400 text-xs font-mono mb-1">
+                <Text className="text-ink-muted text-xs font-mono mb-1">
                   {t('recurring.fields.amount')} *
                 </Text>
                 <TextInput
                   value={amount}
                   onChangeText={setAmount}
                   placeholder="0"
-                  placeholderTextColor="#666"
+                  placeholderTextColor="#8f8f96"
                   keyboardType="numeric"
                   editable={!isFormLocked}
-                  className="bg-zinc-950 border border-white/10 rounded-xl px-4 py-3 text-white font-mono text-sm"
+                  className="bg-garage-bg border border-garage-border rounded-xl px-4 py-3 text-ink-primary font-mono text-sm"
                 />
               </View>
             </View>
@@ -284,7 +284,7 @@ export const EditRecurringExpenseModal: React.FC<EditRecurringExpenseModalProps>
                 <View className="bg-cyan-500/10 border border-cyan-500/30 rounded-xl p-3 mb-4 flex-row items-center gap-2.5">
                   <Ionicons name="calendar-outline" size={18} color="#06b6d4" />
                   <View className="flex-1">
-                    <Text className="text-white text-xs font-medium">
+                    <Text className="text-ink-primary text-xs font-medium">
                       {t('recurring.inspectionDetails.gracePeriodHeader')}
                     </Text>
                     <Text className="text-cyan-400 text-[11px] font-mono mt-0.5">
@@ -313,7 +313,7 @@ export const EditRecurringExpenseModal: React.FC<EditRecurringExpenseModalProps>
                 <View className="bg-cyan-500/10 border border-cyan-500/30 rounded-xl p-3 mb-4 flex-row items-center gap-2.5">
                   <Ionicons name="calendar-outline" size={18} color="#06b6d4" />
                   <View className="flex-1">
-                    <Text className="text-white text-xs font-medium">
+                    <Text className="text-ink-primary text-xs font-medium">
                       {t('recurring.annualDetails.coverageHeader')}
                     </Text>
                     <Text className="text-cyan-400 text-[11px] font-mono mt-0.5">
@@ -361,18 +361,18 @@ export const EditRecurringExpenseModal: React.FC<EditRecurringExpenseModalProps>
 
             {/* 備註 */}
             <View className="mb-6">
-              <Text className="text-metal-400 text-xs font-mono mb-1">
+              <Text className="text-ink-muted text-xs font-mono mb-1">
                 {t('recurring.fields.notes')}
               </Text>
               <TextInput
                 value={notes}
                 onChangeText={setNotes}
                 placeholder={t('recurring.fields.notesPlaceholder')}
-                placeholderTextColor="#666"
+                placeholderTextColor="#8f8f96"
                 multiline
                 numberOfLines={2}
                 editable={!isFormLocked}
-                className="bg-zinc-950 border border-white/10 rounded-xl px-4 py-2.5 text-white font-mono text-sm"
+                className="bg-garage-bg border border-garage-border rounded-xl px-4 py-2.5 text-ink-primary font-mono text-sm"
               />
             </View>
 
@@ -381,9 +381,9 @@ export const EditRecurringExpenseModal: React.FC<EditRecurringExpenseModalProps>
               <TouchableOpacity
                 onPress={onClose}
                 disabled={isFormLocked}
-                className="flex-1 py-3.5 rounded-xl border border-white/10 items-center justify-center bg-zinc-950"
+                className="flex-1 py-3.5 rounded-xl border border-garage-border items-center justify-center bg-garage-bg"
               >
-                <Text className="text-metal-300 font-mono text-sm">{t('common.actions.cancel')}</Text>
+                <Text className="text-ink-secondary font-mono text-sm">{t('common.actions.cancel')}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity

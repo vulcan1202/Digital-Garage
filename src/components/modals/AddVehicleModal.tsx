@@ -185,14 +185,14 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
       style={{ paddingBottom: androidKeyboardInset }}
       onLayout={onContainerLayout}
     >
-      <View className="bg-garage-card rounded-t-3xl border-t border-white/10 p-6 max-h-[88%]">
+      <View className="bg-garage-card rounded-t-3xl border-t border-garage-border p-6 max-h-[88%]">
         {/* Modal Header */}
-        <View className="flex-row items-center justify-between pb-4 border-b border-white/[0.08]">
+        <View className="flex-row items-center justify-between pb-4 border-b border-garage-border">
           <View>
             <Text className="text-[10px] font-mono tracking-[0.2em] text-racing-orange uppercase font-bold">
               FLEET ONBOARDING
             </Text>
-            <Text className="text-xl font-bold text-white tracking-tight mt-0.5">
+            <Text className="text-xl font-bold text-ink-primary tracking-tight mt-0.5">
               新增愛車入庫
             </Text>
           </View>
@@ -212,7 +212,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
         >
           {/* Vehicle Type Selector (必填，無預設值) */}
           <View className="mb-4">
-            <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider mb-2">
+            <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-2">
               車輛類型 VEHICLE TYPE *
             </Text>
             <View className="flex-row gap-2">
@@ -231,7 +231,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                     className={`flex-1 py-3 px-2 rounded-xl border flex-row items-center justify-center gap-1.5 ${
                       isSelected
                         ? 'bg-racing-orange/15 border-racing-orange'
-                        : 'bg-zinc-950 border-white/10'
+                        : 'bg-garage-bg border-garage-border'
                     }`}
                   >
                     <Ionicons
@@ -241,7 +241,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                     />
                     <Text
                       className={`text-xs font-mono font-bold ${
-                        isSelected ? 'text-racing-orange' : 'text-zinc-400'
+                        isSelected ? 'text-racing-orange' : 'text-ink-muted'
                       }`}
                     >
                       {item.label}
@@ -255,28 +255,28 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
           {/* Brand & Model */}
           <View className="flex-row gap-3 mb-4">
             <View className="flex-1">
-              <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider mb-1.5">
+              <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
                 廠牌 BRAND *
               </Text>
               <TextInput
                 value={brand}
                 onChangeText={setBrand}
                 placeholder="例: Porsche / Ducati"
-                placeholderTextColor="#52525b"
-                className="bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-mono text-sm"
+                placeholderTextColor="#8f8f96"
+                className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
               />
             </View>
 
             <View className="flex-1">
-              <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider mb-1.5">
+              <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
                 車型 MODEL *
               </Text>
               <TextInput
                 value={model}
                 onChangeText={setModel}
                 placeholder="例: 911 GT3 / Panigale V4"
-                placeholderTextColor="#52525b"
-                className="bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-mono text-sm"
+                placeholderTextColor="#8f8f96"
+                className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
               />
             </View>
           </View>
@@ -284,30 +284,30 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
           {/* License Plate & Displacement */}
           <View className="flex-row gap-3 mb-4">
             <View className="flex-1">
-              <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider mb-1.5">
+              <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
                 車牌號碼 PLATE
               </Text>
               <TextInput
                 value={licensePlate}
                 onChangeText={setLicensePlate}
                 placeholder="例: RAC-8888"
-                placeholderTextColor="#52525b"
+                placeholderTextColor="#8f8f96"
                 autoCapitalize="characters"
-                className="bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-mono text-sm"
+                className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
               />
             </View>
 
             <View className="flex-1">
-              <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider mb-1.5">
+              <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
                 排氣量 DISPLACEMENT (CC)
               </Text>
               <TextInput
                 value={engineDisplacement}
                 onChangeText={setEngineDisplacement}
                 placeholder="例: 3996 / 1103"
-                placeholderTextColor="#52525b"
+                placeholderTextColor="#8f8f96"
                 keyboardType="numeric"
-                className="bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-mono text-sm"
+                className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
               />
             </View>
           </View>
@@ -346,22 +346,22 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
 
           {/* Current Mileage */}
           <View className="mb-4">
-            <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider mb-1.5">
+            <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
               目前里程 ODOMETER (KM)
             </Text>
             <TextInput
               value={currentMileage}
               onChangeText={setCurrentMileage}
               placeholder="例: 12500"
-              placeholderTextColor="#52525b"
+              placeholderTextColor="#8f8f96"
               keyboardType="numeric"
-              className="bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-mono text-sm"
+              className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
             />
           </View>
 
           {/* Fuel Type */}
           <View className="mb-4">
-            <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider mb-2">
+            <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-2">
               預設動力油品 FUEL TYPE
             </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-2">
@@ -374,12 +374,12 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                     className={`py-2 px-3 rounded-lg border ${
                       isSelected
                         ? 'bg-racing-orange/20 border-racing-orange'
-                        : 'bg-zinc-950 border-white/10'
+                        : 'bg-garage-bg border-garage-border'
                     }`}
                   >
                     <Text
                       className={`text-xs font-mono ${
-                        isSelected ? 'text-racing-orange font-bold' : 'text-zinc-400'
+                        isSelected ? 'text-racing-orange font-bold' : 'text-ink-muted'
                       }`}
                     >
                       {ft.label}
@@ -402,16 +402,16 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
             />
 
             <View className="flex-1">
-              <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider mb-1.5">
+              <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
                 購車價格 PRICE ($)
               </Text>
               <TextInput
                 value={purchasePrice}
                 onChangeText={setPurchasePrice}
                 placeholder="例: 1500000"
-                placeholderTextColor="#52525b"
+                placeholderTextColor="#8f8f96"
                 keyboardType="numeric"
-                className="bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-mono text-sm"
+                className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
               />
             </View>
           </View>
@@ -430,9 +430,9 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
             <TouchableOpacity
               onPress={onClose}
               disabled={createVehicleMutation.isPending || isUploadingPhotos}
-              className="flex-1 py-3.5 rounded-full bg-white/[0.06] border border-white/10 items-center justify-center"
+              className="flex-1 py-3.5 rounded-full bg-white/[0.05] border border-garage-border items-center justify-center"
             >
-              <Text className="text-metal-300 font-mono text-xs">{t('common.actions.cancel')}</Text>
+              <Text className="text-ink-secondary font-mono text-xs">{t('common.actions.cancel')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity

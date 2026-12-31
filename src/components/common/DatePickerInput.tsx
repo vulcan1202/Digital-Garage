@@ -216,7 +216,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
     <View className={containerClassName}>
       {/* 標籤 Label */}
       <View className="flex-row items-center justify-between mb-1.5">
-        <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider">
+        <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider">
           {label} {required && <Text className="text-racing-orange">*</Text>}
         </Text>
       </View>
@@ -226,13 +226,13 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
         onPress={openPicker}
         disabled={disabled}
         activeOpacity={0.7}
-        className={`flex-row items-center justify-between bg-zinc-950 border ${
-          value ? 'border-cyan-500/50' : 'border-white/10'
+        className={`flex-row items-center justify-between bg-garage-bg border ${
+          value ? 'border-cyan-500/50' : 'border-garage-border'
         } rounded-xl px-3.5 py-2.5 ${disabled ? 'opacity-40' : ''}`}
       >
         <Text
           className={`font-mono text-sm ${
-            value ? 'text-white font-semibold' : 'text-zinc-500'
+            value ? 'text-ink-primary font-semibold' : 'text-ink-faint'
           }`}
         >
           {value || placeholder || defaultPlaceholder}
@@ -246,7 +246,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
 
       {/* 說明文字 Helper Text */}
       {helperText ? (
-        <Text className="text-[10px] text-zinc-500 font-mono mt-1 px-1">
+        <Text className="text-[10px] text-ink-faint font-mono mt-1 px-1">
           {helperText}
         </Text>
       ) : null}
@@ -256,16 +256,16 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
         <TouchableWithoutFeedback onPress={closePicker}>
           <View className="flex-1 justify-center items-center bg-black/75 px-4">
             <TouchableWithoutFeedback>
-              <View className="w-full max-w-[340px] bg-metal-900 border border-white/15 rounded-2xl p-4 shadow-2xl">
+              <View className="w-full max-w-[340px] bg-garage-card border border-garage-border rounded-2xl p-4 shadow-2xl">
                 {/* 頂部標題列 Header */}
-                <View className="flex-row items-center justify-between pb-3 mb-2 border-b border-white/10">
+                <View className="flex-row items-center justify-between pb-3 mb-2 border-b border-garage-border">
                   <View className="flex-row items-center gap-2">
                     <Ionicons
                       name={isMonthMode ? 'calendar-number' : 'calendar'}
                       size={18}
                       color="#06b6d4"
                     />
-                    <Text className="text-sm font-mono font-bold text-white tracking-wide">
+                    <Text className="text-sm font-mono font-bold text-ink-primary tracking-wide">
                       {isMonthMode ? '選取年月 MONTH PICKER' : '選取日期 DATE PICKER'}
                     </Text>
                   </View>
@@ -279,14 +279,14 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                   <View className="flex-row items-center gap-1">
                     <TouchableOpacity
                       onPress={() => setViewYear((y) => y - 1)}
-                      className="w-7 h-7 rounded-lg bg-white/5 items-center justify-center border border-white/10"
+                      className="w-7 h-7 rounded-lg bg-white/10 items-center justify-center border border-garage-border"
                     >
                       <Ionicons name="play-back" size={12} color="#a1a1aa" />
                     </TouchableOpacity>
                     {!isMonthMode && (
                       <TouchableOpacity
                         onPress={handlePrevMonth}
-                        className="w-7 h-7 rounded-lg bg-white/5 items-center justify-center border border-white/10"
+                        className="w-7 h-7 rounded-lg bg-white/10 items-center justify-center border border-garage-border"
                       >
                         <Ionicons name="chevron-back" size={14} color="#fff" />
                       </TouchableOpacity>
@@ -302,9 +302,9 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                         setPickerMode((prev) => (prev === 'calendar' ? 'yearPicker' : 'calendar'));
                       }
                     }}
-                    className="flex-row items-center bg-white/5 px-3 py-1 rounded-lg border border-white/10"
+                    className="flex-row items-center bg-white/10 px-3 py-1 rounded-lg border border-garage-border"
                   >
-                    <Text className="text-white font-mono font-bold text-sm mr-1">
+                    <Text className="text-ink-primary font-mono font-bold text-sm mr-1">
                       {isMonthMode ? `${viewYear} 年 ${viewMonth} 月` : `${viewYear} 年 ${viewMonth} 月`}
                     </Text>
                     <Ionicons
@@ -326,14 +326,14 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                     {!isMonthMode && (
                       <TouchableOpacity
                         onPress={handleNextMonth}
-                        className="w-7 h-7 rounded-lg bg-white/5 items-center justify-center border border-white/10"
+                        className="w-7 h-7 rounded-lg bg-white/10 items-center justify-center border border-garage-border"
                       >
                         <Ionicons name="chevron-forward" size={14} color="#fff" />
                       </TouchableOpacity>
                     )}
                     <TouchableOpacity
                       onPress={() => setViewYear((y) => y + 1)}
-                      className="w-7 h-7 rounded-lg bg-white/5 items-center justify-center border border-white/10"
+                      className="w-7 h-7 rounded-lg bg-white/10 items-center justify-center border border-garage-border"
                     >
                       <Ionicons name="play-forward" size={12} color="#a1a1aa" />
                     </TouchableOpacity>
@@ -343,7 +343,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                 {/* 模式 1：年份快速挑選 Grid */}
                 {pickerMode === 'yearPicker' && (
                   <View className="h-56">
-                    <Text className="text-metal-400 font-mono text-[11px] mb-2 text-center">
+                    <Text className="text-ink-muted font-mono text-[11px] mb-2 text-center">
                       選擇西元年份
                     </Text>
                     <ScrollView
@@ -367,12 +367,12 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                             className={`w-[68px] py-2 rounded-lg items-center border ${
                               isCurrent
                                 ? 'bg-cyan-500 border-cyan-400'
-                                : 'bg-white/5 border-white/10'
+                                : 'bg-white/10 border-garage-border'
                             }`}
                           >
                             <Text
                               className={`font-mono text-xs font-semibold ${
-                                isCurrent ? 'text-black font-bold' : 'text-white'
+                                isCurrent ? 'text-black font-bold' : 'text-ink-primary'
                               }`}
                             >
                               {y}
@@ -387,7 +387,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                 {/* 模式 2：月份快速挑選 Grid (3 x 4 矩陣) */}
                 {pickerMode === 'monthPicker' && (
                   <View className="h-56 justify-center">
-                    <Text className="text-metal-400 font-mono text-[11px] mb-3 text-center">
+                    <Text className="text-ink-muted font-mono text-[11px] mb-3 text-center">
                       選擇月份 ({`${viewYear} 年`})
                     </Text>
                     <View className="flex-row flex-wrap gap-2 justify-center">
@@ -406,12 +406,12 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                             className={`w-[76px] py-3 rounded-lg items-center border ${
                               isCurrent
                                 ? 'bg-cyan-500 border-cyan-400'
-                                : 'bg-white/5 border-white/10'
+                                : 'bg-white/10 border-garage-border'
                             }`}
                           >
                             <Text
                               className={`font-mono text-xs font-semibold ${
-                                isCurrent ? 'text-black font-bold' : 'text-white'
+                                isCurrent ? 'text-black font-bold' : 'text-ink-primary'
                               }`}
                             >
                               {m} 月
@@ -427,12 +427,12 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                 {pickerMode === 'calendar' && !isMonthMode && (
                   <View>
                     {/* 星期標頭 */}
-                    <View className="flex-row justify-between mb-1 pb-1 border-b border-white/5">
+                    <View className="flex-row justify-between mb-1 pb-1 border-b border-garage-border">
                       {WEEKDAYS.map((w, idx) => (
                         <View key={w} className="w-9 items-center">
                           <Text
                             className={`text-[11px] font-mono font-bold ${
-                              idx === 0 || idx === 6 ? 'text-racing-orange/80' : 'text-metal-400'
+                              idx === 0 || idx === 6 ? 'text-racing-orange/80' : 'text-ink-muted'
                             }`}
                           >
                             {w}
@@ -479,7 +479,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                                 ? 'bg-cyan-500/10 border-cyan-500/40'
                                 : disabledDay
                                 ? 'bg-transparent border-transparent opacity-20'
-                                : 'bg-white/[0.03] border-white/5'
+                                : 'bg-white/[0.05] border-garage-border'
                             }`}
                           >
                             <Text
@@ -489,8 +489,8 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                                   : isToday
                                   ? 'text-cyan-400 font-bold'
                                   : disabledDay
-                                  ? 'text-metal-600'
-                                  : 'text-white'
+                                  ? 'text-ink-faint'
+                                  : 'text-ink-primary'
                               }`}
                             >
                               {day}
@@ -503,13 +503,13 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                 )}
 
                 {/* 底部功能按鈕 Action Footer */}
-                <View className="flex-row items-center justify-between pt-3 mt-3 border-t border-white/10">
+                <View className="flex-row items-center justify-between pt-3 mt-3 border-t border-garage-border">
                   <View className="flex-row gap-2">
                     <TouchableOpacity
                       onPress={handleClear}
-                      className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10"
+                      className="px-3 py-1.5 rounded-lg bg-white/10 border border-garage-border"
                     >
-                      <Text className="text-xs font-mono text-metal-400">清除</Text>
+                      <Text className="text-xs font-mono text-ink-muted">清除</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       onPress={handleSetToday}

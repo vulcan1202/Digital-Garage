@@ -153,17 +153,17 @@ export const AddRecurringExpenseModal: React.FC<AddRecurringExpenseModalProps> =
       >
         <View
           style={{ paddingBottom: Math.max(androidKeyboardInset, 20) }}
-          className="bg-zinc-900 border-t border-white/10 rounded-t-3xl max-h-[90%] overflow-hidden"
+          className="bg-garage-card border-t border-garage-border rounded-t-3xl max-h-[90%] overflow-hidden"
         >
           {/* Header */}
-          <View className="px-5 py-4 border-b border-white/[0.08] flex-row items-center justify-between">
+          <View className="px-5 py-4 border-b border-garage-border flex-row items-center justify-between">
             <View className="flex-row items-center gap-2">
               <View className="w-8 h-8 rounded-lg bg-racing-orange/20 items-center justify-center border border-racing-orange/40">
                 <Ionicons name="calendar-outline" size={18} color="#ff6b00" />
               </View>
               <View>
-                <Text className="text-white font-bold text-base">{t('recurring.addExpense')}</Text>
-                <Text className="text-metal-400 text-xs font-mono">
+                <Text className="text-ink-primary font-bold text-base">{t('recurring.addExpense')}</Text>
+                <Text className="text-ink-muted text-xs font-mono">
                   {vehicle ? `${vehicle.brand} ${vehicle.model}` : ''}
                 </Text>
               </View>
@@ -175,7 +175,7 @@ export const AddRecurringExpenseModal: React.FC<AddRecurringExpenseModalProps> =
 
           <ScrollView className="px-5 py-3" showsVerticalScrollIndicator={false}>
             {/* 類別選擇器 */}
-            <Text className="text-metal-400 text-xs font-mono mb-2 uppercase tracking-wider">
+            <Text className="text-ink-muted text-xs font-mono mb-2 uppercase tracking-wider">
               {t('recurring.fields.categoriesHeader')}
             </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-4">
@@ -189,7 +189,7 @@ export const AddRecurringExpenseModal: React.FC<AddRecurringExpenseModalProps> =
                       className={`px-3 py-2 rounded-xl border flex-row items-center gap-1.5 ${
                         isSelected
                           ? 'bg-racing-orange/20 border-racing-orange'
-                          : 'bg-zinc-800/80 border-white/10'
+                          : 'bg-garage-elevated/80 border-garage-border'
                       }`}
                     >
                       <MaterialCommunityIcons
@@ -199,7 +199,7 @@ export const AddRecurringExpenseModal: React.FC<AddRecurringExpenseModalProps> =
                       />
                       <Text
                         className={`text-xs font-mono font-bold ${
-                          isSelected ? 'text-racing-orange' : 'text-metal-300'
+                          isSelected ? 'text-racing-orange' : 'text-ink-secondary'
                         }`}
                       >
                         {t(`recurring.labels.${c.key}`)}
@@ -222,26 +222,26 @@ export const AddRecurringExpenseModal: React.FC<AddRecurringExpenseModalProps> =
 
             {/* 標題欄位 */}
             <View className="mb-3.5">
-              <Text className="text-metal-400 text-xs font-mono mb-1.5">{t('recurring.fields.title')} *</Text>
+              <Text className="text-ink-muted text-xs font-mono mb-1.5">{t('recurring.fields.title')} *</Text>
               <TextInput
                 value={title}
                 onChangeText={setTitle}
                 placeholder={t('recurring.fields.titlePlaceholder')}
-                placeholderTextColor="#555"
-                className="bg-black/60 border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-mono text-sm"
+                placeholderTextColor="#8f8f96"
+                className="bg-black/60 border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
               />
             </View>
 
             {/* 金額欄位 */}
             <View className="mb-3.5">
-              <Text className="text-metal-400 text-xs font-mono mb-1.5">{t('recurring.fields.amount')} *</Text>
+              <Text className="text-ink-muted text-xs font-mono mb-1.5">{t('recurring.fields.amount')} *</Text>
               <TextInput
                 value={amount}
                 onChangeText={setAmount}
                 placeholder="0"
                 keyboardType="numeric"
-                placeholderTextColor="#555"
-                className="bg-black/60 border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-mono text-sm"
+                placeholderTextColor="#8f8f96"
+                className="bg-black/60 border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
               />
             </View>
 
@@ -273,7 +273,7 @@ export const AddRecurringExpenseModal: React.FC<AddRecurringExpenseModalProps> =
                 <View className="bg-cyan-500/10 border border-cyan-500/30 rounded-xl p-3 mb-3.5 flex-row items-center gap-2.5">
                   <Ionicons name="calendar-outline" size={18} color="#06b6d4" />
                   <View className="flex-1">
-                    <Text className="text-white text-xs font-medium">
+                    <Text className="text-ink-primary text-xs font-medium">
                       {t('recurring.inspectionDetails.gracePeriodHeader')}
                     </Text>
                     <Text className="text-cyan-400 text-[11px] font-mono mt-0.5">
@@ -302,7 +302,7 @@ export const AddRecurringExpenseModal: React.FC<AddRecurringExpenseModalProps> =
                 <View className="bg-cyan-500/10 border border-cyan-500/30 rounded-xl p-3 mb-3.5 flex-row items-center gap-2.5">
                   <Ionicons name="calendar-outline" size={18} color="#06b6d4" />
                   <View className="flex-1">
-                    <Text className="text-white text-xs font-medium">
+                    <Text className="text-ink-primary text-xs font-medium">
                       {t('recurring.annualDetails.coverageHeader')}
                     </Text>
                     <Text className="text-cyan-400 text-[11px] font-mono mt-0.5">
@@ -351,15 +351,15 @@ export const AddRecurringExpenseModal: React.FC<AddRecurringExpenseModalProps> =
 
             {/* 備註 */}
             <View className="mb-6">
-              <Text className="text-metal-400 text-xs font-mono mb-1.5">{t('recurring.fields.notes')}</Text>
+              <Text className="text-ink-muted text-xs font-mono mb-1.5">{t('recurring.fields.notes')}</Text>
               <TextInput
                 value={notes}
                 onChangeText={setNotes}
                 placeholder={t('recurring.fields.notesPlaceholder')}
-                placeholderTextColor="#555"
+                placeholderTextColor="#8f8f96"
                 multiline
                 numberOfLines={2}
-                className="bg-black/60 border border-white/10 rounded-xl px-3.5 py-2 text-white font-mono text-sm min-h-[50px]"
+                className="bg-black/60 border border-garage-border rounded-xl px-3.5 py-2 text-ink-primary font-mono text-sm min-h-[50px]"
               />
             </View>
 

@@ -127,14 +127,14 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
       style={{ paddingBottom: androidKeyboardInset }}
       onLayout={onContainerLayout}
     >
-      <View className="bg-garage-card rounded-t-3xl border-t border-white/10 p-6 max-h-[90%]">
+      <View className="bg-garage-card rounded-t-3xl border-t border-garage-border p-6 max-h-[90%]">
         {/* Modal Header */}
-        <View className="flex-row items-center justify-between pb-4 border-b border-white/[0.08]">
+        <View className="flex-row items-center justify-between pb-4 border-b border-garage-border">
           <View>
             <Text className="text-[10px] font-mono tracking-[0.2em] text-racing-blue uppercase font-bold">
               PROFILE CONFIGURATION
             </Text>
-            <Text className="text-xl font-bold text-white tracking-tight mt-0.5">
+            <Text className="text-xl font-bold text-ink-primary tracking-tight mt-0.5">
               編輯調校版本
             </Text>
           </View>
@@ -149,15 +149,15 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
         <ScrollView showsVerticalScrollIndicator={false} className="mt-4">
           {/* 設定組名稱 */}
           <View className="mb-4">
-            <Text className="text-xs font-mono text-metal-300 mb-1.5 uppercase">
+            <Text className="text-xs font-mono text-ink-secondary mb-1.5 uppercase">
               版本名稱 (Profile Name) *
             </Text>
             <TextInput
               value={name}
               onChangeText={setName}
               placeholder="例：麗寶賽道熱熔胎阻尼設定"
-              placeholderTextColor="#52525b"
-              className="bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white font-mono text-sm"
+              placeholderTextColor="#8f8f96"
+              className="bg-black/50 border border-garage-border rounded-xl px-4 py-3 text-ink-primary font-mono text-sm"
             />
           </View>
 
@@ -173,7 +173,7 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
             />
 
             <View className="flex-1">
-              <Text className="text-xs font-mono text-metal-300 mb-1.5 uppercase">
+              <Text className="text-xs font-mono text-ink-secondary mb-1.5 uppercase">
                 調校時里程 (KM)
               </Text>
               <TextInput
@@ -181,40 +181,40 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
                 onChangeText={setMileage}
                 keyboardType="numeric"
                 placeholder="例：1500"
-                placeholderTextColor="#52525b"
-                className="bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white font-mono text-sm"
+                placeholderTextColor="#8f8f96"
+                className="bg-black/50 border border-garage-border rounded-xl px-4 py-3 text-ink-primary font-mono text-sm"
               />
             </View>
           </View>
 
           {/* 備忘說明 */}
           <View className="mb-5">
-            <Text className="text-xs font-mono text-metal-300 mb-1.5 uppercase">
+            <Text className="text-xs font-mono text-ink-secondary mb-1.5 uppercase">
               備註說明 (Notes)
             </Text>
             <TextInput
               value={note}
               onChangeText={setNote}
               placeholder="例：賽道日專用，氣溫 32°C，前胎壓冷胎 28 PSI"
-              placeholderTextColor="#52525b"
+              placeholderTextColor="#8f8f96"
               multiline
               numberOfLines={2}
-              className="bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white font-mono text-sm h-20 text-top"
+              className="bg-black/50 border border-garage-border rounded-xl px-4 py-3 text-ink-primary font-mono text-sm h-20 text-top"
             />
           </View>
 
           {/* 細項參數清單 */}
           <View className="mb-6">
             <View className="flex-row items-center justify-between mb-2">
-              <Text className="text-xs font-mono tracking-wider text-metal-300 uppercase">
+              <Text className="text-xs font-mono tracking-wider text-ink-secondary uppercase">
                 TUNING PARAMETERS ({params.length})
               </Text>
               <TouchableOpacity
                 onPress={handleAddParam}
-                className="flex-row items-center bg-white/10 px-2.5 py-1 rounded-full border border-white/20"
+                className="flex-row items-center bg-white/10 px-2.5 py-1 rounded-full border border-garage-borderHighlight"
               >
                 <Ionicons name="add" size={13} color="#fff" />
-                <Text className="text-[11px] font-mono text-white ml-1 font-semibold">
+                <Text className="text-[11px] font-mono text-ink-primary ml-1 font-semibold">
                   增加參數
                 </Text>
               </TouchableOpacity>
@@ -223,28 +223,28 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
             {params.map((item, idx) => (
               <View
                 key={idx}
-                className="flex-row items-center gap-2 mb-2 bg-zinc-900/60 p-2.5 rounded-xl border border-white/[0.06]"
+                className="flex-row items-center gap-2 mb-2 bg-garage-card/60 p-2.5 rounded-xl border border-garage-border"
               >
                 <TextInput
                   value={item.name}
                   onChangeText={(v) => handleUpdateParam(idx, 'name', v)}
                   placeholder="參數名稱 (例: 前阻尼)"
-                  placeholderTextColor="#52525b"
-                  className="flex-[2] bg-black/40 border border-white/10 rounded-lg px-2.5 py-2 text-white font-mono text-xs"
+                  placeholderTextColor="#8f8f96"
+                  className="flex-[2] bg-black/40 border border-garage-border rounded-lg px-2.5 py-2 text-ink-primary font-mono text-xs"
                 />
                 <TextInput
                   value={item.value}
                   onChangeText={(v) => handleUpdateParam(idx, 'value', v)}
                   placeholder="數值 (例: 12)"
-                  placeholderTextColor="#52525b"
-                  className="flex-[1.5] bg-black/40 border border-white/10 rounded-lg px-2.5 py-2 text-racing-orange font-mono text-xs font-bold"
+                  placeholderTextColor="#8f8f96"
+                  className="flex-[1.5] bg-black/40 border border-garage-border rounded-lg px-2.5 py-2 text-racing-orange font-mono text-xs font-bold"
                 />
                 <TextInput
                   value={item.unit}
                   onChangeText={(v) => handleUpdateParam(idx, 'unit', v)}
                   placeholder="單位"
-                  placeholderTextColor="#52525b"
-                  className="flex-[1] bg-black/40 border border-white/10 rounded-lg px-2 py-2 text-metal-300 font-mono text-xs"
+                  placeholderTextColor="#8f8f96"
+                  className="flex-[1] bg-black/40 border border-garage-border rounded-lg px-2 py-2 text-ink-secondary font-mono text-xs"
                 />
                 <TouchableOpacity
                   onPress={() => handleRemoveParam(idx)}
@@ -267,7 +267,7 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
             ) : (
               <>
                 <Ionicons name="checkmark-circle-outline" size={18} color="#fff" />
-                <Text className="text-white font-mono font-bold text-sm ml-2">
+                <Text className="text-ink-primary font-mono font-bold text-sm ml-2">
                   儲存修改
                 </Text>
               </>

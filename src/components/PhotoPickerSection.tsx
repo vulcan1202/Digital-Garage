@@ -97,7 +97,7 @@ export const PhotoPickerSection: React.FC<PhotoPickerSectionProps> = ({
   return (
     <View className="mb-4">
       <View className="flex-row items-center justify-between mb-1">
-        <Text className="text-gray-300 text-xs font-bold tracking-wider uppercase">
+        <Text className="text-ink-secondary text-xs font-bold tracking-wider uppercase">
           {title} ({photos.length}/{maxPhotos})
         </Text>
         {isProcessing && (
@@ -107,7 +107,7 @@ export const PhotoPickerSection: React.FC<PhotoPickerSectionProps> = ({
           </View>
         )}
       </View>
-      <Text className="text-gray-500 text-[11px] mb-2.5">{subtitle}</Text>
+      <Text className="text-ink-faint text-[11px] mb-2.5">{subtitle}</Text>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row py-1">
         {/* 操作按鈕 (拍照 / 相簿) */}
@@ -117,10 +117,10 @@ export const PhotoPickerSection: React.FC<PhotoPickerSectionProps> = ({
               <TouchableOpacity
                 onPress={handleTakePhoto}
                 disabled={isProcessing}
-                className="w-20 h-20 rounded-xl border border-dashed border-white/20 bg-white/[0.03] items-center justify-center active:bg-white/[0.08]"
+                className="w-20 h-20 rounded-xl border border-dashed border-garage-borderHighlight bg-white/[0.05] items-center justify-center active:bg-white/[0.10]"
               >
-                <Ionicons name="camera-outline" size={22} color="#9CA3AF" />
-                <Text className="text-gray-400 text-[10px] mt-1 font-bold">拍照</Text>
+                <Ionicons name="camera-outline" size={22} color="#a1a1aa" />
+                <Text className="text-ink-muted text-[10px] mt-1 font-bold">拍照</Text>
               </TouchableOpacity>
             )}
 
@@ -128,10 +128,10 @@ export const PhotoPickerSection: React.FC<PhotoPickerSectionProps> = ({
               <TouchableOpacity
                 onPress={handlePickLibrary}
                 disabled={isProcessing}
-                className="w-20 h-20 rounded-xl border border-dashed border-white/20 bg-white/[0.03] items-center justify-center active:bg-white/[0.08]"
+                className="w-20 h-20 rounded-xl border border-dashed border-garage-borderHighlight bg-white/[0.05] items-center justify-center active:bg-white/[0.10]"
               >
-                <Ionicons name="images-outline" size={22} color="#9CA3AF" />
-                <Text className="text-gray-400 text-[10px] mt-1 font-bold">相簿</Text>
+                <Ionicons name="images-outline" size={22} color="#a1a1aa" />
+                <Text className="text-ink-muted text-[10px] mt-1 font-bold">相簿</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -141,7 +141,7 @@ export const PhotoPickerSection: React.FC<PhotoPickerSectionProps> = ({
         {photos.map((item, index) => (
           <View
             key={index}
-            className="w-20 h-20 rounded-xl overflow-hidden mr-2.5 relative border border-white/10 bg-black/40"
+            className="w-20 h-20 rounded-xl overflow-hidden mr-2.5 relative border border-garage-border bg-black/40"
           >
             <Image
               source={{ uri: item.uri }}
@@ -157,7 +157,7 @@ export const PhotoPickerSection: React.FC<PhotoPickerSectionProps> = ({
             {/* 移除按鈕 */}
             <TouchableOpacity
               onPress={() => handleRemovePhoto(index)}
-              className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/80 items-center justify-center border border-white/20"
+              className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/80 items-center justify-center border border-garage-borderHighlight"
             >
               <Ionicons name="close" size={12} color="#FFFFFF" />
             </TouchableOpacity>

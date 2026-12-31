@@ -50,17 +50,17 @@ export class ErrorBoundary extends Component<Props, State> {
             <Ionicons name="warning-outline" size={32} color="#f59e0b" />
           </View>
 
-          <Text className="text-metal-100 text-xl font-bold tracking-wider mb-2 text-center">
+          <Text className="text-ink-primary text-xl font-bold tracking-wider mb-2 text-center">
             車庫系統暫時異常
           </Text>
 
-          <Text className="text-metal-400 text-sm text-center leading-6 mb-6">
+          <Text className="text-ink-muted text-sm text-center leading-6 mb-6">
             應用程式畫面載入遭遇未預期問題，請嘗試重新載入。若問題持續發生，請聯絡車庫維運團隊。
           </Text>
 
           {this.state.errorCode ? (
-            <View className="bg-metal-900/80 border border-metal-800 rounded-lg px-4 py-2 mb-6">
-              <Text className="text-metal-500 text-xs font-mono text-center">
+            <View className="bg-garage-card/80 border border-garage-border rounded-lg px-4 py-2 mb-6">
+              <Text className="text-ink-faint text-xs font-mono text-center">
                 代碼: {this.state.errorCode}
               </Text>
             </View>
@@ -69,7 +69,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <TouchableOpacity
             onPress={this.handleRetry}
             activeOpacity={0.8}
-            className="w-full max-w-xs py-3.5 rounded-xl bg-metal-800 border border-metal-700 items-center justify-center"
+            className="w-full max-w-xs py-3.5 rounded-xl bg-garage-elevated border border-garage-borderHighlight items-center justify-center"
           >
             <Text className="text-amber-500 font-bold tracking-widest text-sm uppercase">
               重新載入 (Try Again)

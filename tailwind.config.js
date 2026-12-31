@@ -11,11 +11,18 @@ module.exports = {
       colors: {
         garage: {
           bg: "#09090b",
-          card: "#121215",
-          elevated: "#18181b",
-          subtle: "#27272a",
-          border: "rgba(255, 255, 255, 0.08)",
-          borderHighlight: "rgba(255, 255, 255, 0.16)",
+          card: "#18181b",
+          elevated: "#27272a",
+          subtle: "#3f3f46",
+          border: "rgba(255, 255, 255, 0.10)",
+          borderHighlight: "rgba(255, 255, 255, 0.20)",
+        },
+        ink: {
+          primary: "#ffffff",
+          secondary: "#d4d4d8",
+          muted: "#a1a1aa",
+          faint: "#8f8f96",
+          placeholder: "#8f8f96",
         },
         racing: {
           orange: "#ff6b00",

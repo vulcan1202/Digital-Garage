@@ -290,19 +290,19 @@ export const VehicleTimelineScreen: React.FC<VehicleTimelineScreenProps> = ({
               )}
             </View>
 
-            <Text className="text-[11px] font-mono text-metal-400">
+            <Text className="text-[11px] font-mono text-ink-muted">
               {item.event_date}
             </Text>
           </View>
 
           {/* 事件主標題 */}
-          <Text className="text-white font-bold text-base tracking-tight mb-1">
+          <Text className="text-ink-primary font-bold text-base tracking-tight mb-1">
             {item.title}
           </Text>
 
           {/* 改裝品型號或品牌細節 */}
           {modDetail && (modDetail.brand || modDetail.model) ? (
-            <Text className="text-metal-400 text-xs font-mono mb-1.5">
+            <Text className="text-ink-muted text-xs font-mono mb-1.5">
               {[modDetail.brand, modDetail.model].filter(Boolean).join(' · ')}
             </Text>
           ) : null}
@@ -311,7 +311,7 @@ export const VehicleTimelineScreen: React.FC<VehicleTimelineScreenProps> = ({
           {(maintenanceDetail?.shop_name || modDetail?.shop_name) ? (
             <View className="flex-row items-center mb-2">
               <Ionicons name="business-outline" size={12} color="#71717a" />
-              <Text className="text-metal-400 text-xs font-mono ml-1.5">
+              <Text className="text-ink-muted text-xs font-mono ml-1.5">
                 {maintenanceDetail?.shop_name || modDetail?.shop_name}
               </Text>
             </View>
@@ -331,7 +331,7 @@ export const VehicleTimelineScreen: React.FC<VehicleTimelineScreenProps> = ({
 
           {/* 備註與描述 (若有) */}
           {item.description ? (
-            <Text className="text-metal-400 text-xs leading-relaxed mb-2.5">
+            <Text className="text-ink-muted text-xs leading-relaxed mb-2.5">
               {item.description}
             </Text>
           ) : null}
@@ -341,7 +341,7 @@ export const VehicleTimelineScreen: React.FC<VehicleTimelineScreenProps> = ({
             <View className="mb-3">
               <View className="flex-row items-center mb-1.5">
                 <Ionicons name="images-outline" size={12} color="#a1a1aa" />
-                <Text className="text-metal-400 text-[11px] font-mono ml-1">
+                <Text className="text-ink-muted text-[11px] font-mono ml-1">
                   {t('vehicle.timeline.sitePhotos', { count: maintenanceDetail.photos.length })}
                 </Text>
               </View>
@@ -350,12 +350,12 @@ export const VehicleTimelineScreen: React.FC<VehicleTimelineScreenProps> = ({
                   <TouchableOpacity
                     key={photo.id}
                     onPress={() => setSelectedPhoto(photo.url)}
-                    className="mr-2 rounded-lg overflow-hidden border border-white/10"
+                    className="mr-2 rounded-lg overflow-hidden border border-garage-border"
                     activeOpacity={0.8}
                   >
                     <Image
                       source={{ uri: photo.url }}
-                      className="w-16 h-16 bg-metal-900"
+                      className="w-16 h-16 bg-garage-card"
                       resizeMode="cover"
                     />
                   </TouchableOpacity>
@@ -365,26 +365,26 @@ export const VehicleTimelineScreen: React.FC<VehicleTimelineScreenProps> = ({
           ) : null}
 
           {/* 底部數據：里程與花費 (高密度遙測排版) */}
-          <View className="flex-row items-center justify-between pt-2.5 mt-1 border-t border-white/[0.06]">
+          <View className="flex-row items-center justify-between pt-2.5 mt-1 border-t border-garage-border">
             <View className="flex-row items-center">
               <Ionicons name="speedometer-outline" size={14} color="#71717a" />
-              <Text className="text-xs font-mono text-metal-300 ml-1.5">
+              <Text className="text-xs font-mono text-ink-secondary ml-1.5">
                 {item.mileage != null ? `${item.mileage.toLocaleString()} KM` : '未記錄里程'}
               </Text>
             </View>
 
             <View className="flex-row items-center">
-              <Text className="text-[10px] font-mono text-metal-500 mr-1.5 uppercase">
+              <Text className="text-[10px] font-mono text-ink-faint mr-1.5 uppercase">
                 {item.event_type === 'purchase' ? 'PRICE' : 'COST'}
               </Text>
-              <Text className="text-sm font-mono font-bold text-white">
+              <Text className="text-sm font-mono font-bold text-ink-primary">
                 ${Number(item.cost).toLocaleString()}
               </Text>
             </View>
           </View>
 
           {/* 操作按鈕與來源導向 (編輯、調校版本、刪除) */}
-          <View className="flex-row items-center justify-between mt-2.5 pt-2 border-t border-white/[0.04]">
+          <View className="flex-row items-center justify-between mt-2.5 pt-2 border-t border-garage-border">
             {/* 左側：改裝品專屬「調校版本」快速直達 */}
             <View className="flex-row items-center">
               {item.event_type === 'modification' && onNavigateToModDetail && (
@@ -404,10 +404,10 @@ export const VehicleTimelineScreen: React.FC<VehicleTimelineScreenProps> = ({
             <View className="flex-row items-center gap-2">
               <TouchableOpacity
                 onPress={() => handleEditEvent(item)}
-                className="px-2.5 py-1 bg-white/10 rounded-md border border-white/20 flex-row items-center"
+                className="px-2.5 py-1 bg-white/10 rounded-md border border-garage-borderHighlight flex-row items-center"
               >
                 <Ionicons name="pencil" size={11} color="#fff" />
-                <Text className="text-[10px] font-mono text-white ml-1 font-semibold">
+                <Text className="text-[10px] font-mono text-ink-primary ml-1 font-semibold">
                   {item.event_type === 'purchase' ? t('vehicle.timeline.vehicleInfo') : t('common.actions.edit')}
                 </Text>
               </TouchableOpacity>
@@ -430,11 +430,11 @@ export const VehicleTimelineScreen: React.FC<VehicleTimelineScreenProps> = ({
   return (
     <View className="flex-1 bg-garage-bg">
       {/* Header */}
-      <View className="pt-14 px-5 pb-4 flex-row items-center justify-between border-b border-white/[0.06]">
+      <View className="pt-14 px-5 pb-4 flex-row items-center justify-between border-b border-garage-border">
         <View className="flex-row items-center">
           <TouchableOpacity
             onPress={onBack}
-            className="w-9 h-9 rounded-full bg-white/[0.06] items-center justify-center mr-3 border border-white/10"
+            className="w-9 h-9 rounded-full bg-white/[0.05] items-center justify-center mr-3 border border-garage-border"
           >
             <Ionicons name="chevron-back" size={20} color="#fff" />
           </TouchableOpacity>
@@ -442,7 +442,7 @@ export const VehicleTimelineScreen: React.FC<VehicleTimelineScreenProps> = ({
             <Text className="text-[10px] font-mono tracking-[0.2em] text-racing-orange uppercase font-bold">
               {t('vehicle.timeline.subtitle')}
             </Text>
-            <Text className="text-xl font-bold text-white tracking-tight">
+            <Text className="text-xl font-bold text-ink-primary tracking-tight">
               {t('vehicle.timeline.title')}
             </Text>
           </View>
@@ -450,14 +450,14 @@ export const VehicleTimelineScreen: React.FC<VehicleTimelineScreenProps> = ({
 
         <TouchableOpacity
           onPress={() => refetch()}
-          className="w-9 h-9 rounded-full bg-white/[0.06] items-center justify-center border border-white/10"
+          className="w-9 h-9 rounded-full bg-white/[0.05] items-center justify-center border border-garage-border"
         >
           <Ionicons name="refresh-outline" size={18} color="#a1a1aa" />
         </TouchableOpacity>
       </View>
 
       {/* 分類過濾篩選膠囊 (Filter Pills: ALL, refuel, maintenance, repair, modification) */}
-      <View className="border-b border-white/[0.04] py-2.5">
+      <View className="border-b border-garage-border py-2.5">
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -481,12 +481,12 @@ export const VehicleTimelineScreen: React.FC<VehicleTimelineScreenProps> = ({
                 className={`px-3 py-1.5 rounded-full border ${
                   isActive
                     ? 'bg-racing-orange border-racing-orange'
-                    : 'bg-white/[0.03] border-white/10'
+                    : 'bg-white/[0.05] border-garage-border'
                 }`}
               >
                 <Text
                   className={`text-xs font-mono font-medium ${
-                    isActive ? 'text-black font-bold' : 'text-metal-400'
+                    isActive ? 'text-black font-bold' : 'text-ink-muted'
                   }`}
                 >
                   {tab.label}
@@ -501,15 +501,15 @@ export const VehicleTimelineScreen: React.FC<VehicleTimelineScreenProps> = ({
       {isLoading ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color="#ff6b00" />
-          <Text className="text-metal-400 text-xs font-mono mt-3 uppercase tracking-widest">
+          <Text className="text-ink-muted text-xs font-mono mt-3 uppercase tracking-widest">
             Querying Timeline View...
           </Text>
         </View>
       ) : filteredEvents.length === 0 ? (
         <View className="flex-1 items-center justify-center px-10">
-          <MaterialCommunityIcons name="timeline-clock-outline" size={48} color="#3f3f46" />
-          <Text className="text-metal-300 font-semibold text-base mt-4">{t('vehicle.timeline.emptyTitle')}</Text>
-          <Text className="text-metal-500 text-xs text-center mt-1">
+          <MaterialCommunityIcons name="timeline-clock-outline" size={48} color="#71717a" />
+          <Text className="text-ink-secondary font-semibold text-base mt-4">{t('vehicle.timeline.emptyTitle')}</Text>
+          <Text className="text-ink-faint text-xs text-center mt-1">
             {t('vehicle.timeline.emptySubtitle')}
           </Text>
         </View>

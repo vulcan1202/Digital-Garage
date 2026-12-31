@@ -18,7 +18,7 @@ export const CostAnalyticsCard: React.FC<CostAnalyticsCardProps> = ({ vehicleId 
     return (
       <DoubleBezelCard innerClassName="p-4 items-center justify-center min-h-[160px]">
         <ActivityIndicator color="#ff4d00" size="small" />
-        <Text className="text-xs font-mono text-metal-400 mt-2">
+        <Text className="text-xs font-mono text-ink-muted mt-2">
           {t('analytics.loading')}
         </Text>
       </DoubleBezelCard>
@@ -52,14 +52,14 @@ export const CostAnalyticsCard: React.FC<CostAnalyticsCardProps> = ({ vehicleId 
   return (
     <DoubleBezelCard innerClassName="p-4">
       {/* 標題與月份範圍切換 */}
-      <View className="flex-row items-center justify-between mb-3.5 pb-2.5 border-b border-white/[0.06]">
+      <View className="flex-row items-center justify-between mb-3.5 pb-2.5 border-b border-garage-border">
         <View className="flex-row items-center gap-2">
           <View className="w-2 h-2 rounded-full bg-racing-orange" />
-          <Text className="text-xs font-mono font-bold tracking-wider text-metal-200 uppercase">
+          <Text className="text-xs font-mono font-bold tracking-wider text-ink-secondary uppercase">
             {t('analytics.costAnalytics')}
           </Text>
         </View>
-        <View className="flex-row items-center gap-1 bg-white/[0.05] p-0.5 rounded-lg border border-white/[0.08]">
+        <View className="flex-row items-center gap-1 bg-white/[0.05] p-0.5 rounded-lg border border-garage-border">
           {[6, 12, 24].map((m) => {
             const isSelected = selectedMonths === m;
             return (
@@ -71,7 +71,7 @@ export const CostAnalyticsCard: React.FC<CostAnalyticsCardProps> = ({ vehicleId 
               >
                 <Text
                   className={`text-[10px] font-mono font-bold ${
-                    isSelected ? 'text-black' : 'text-metal-400'
+                    isSelected ? 'text-black' : 'text-ink-muted'
                   }`}
                 >
                   {m}M
@@ -85,26 +85,26 @@ export const CostAnalyticsCard: React.FC<CostAnalyticsCardProps> = ({ vehicleId 
       {/* 關鍵指標網格 (營運花費 / 總擁有成本 / 每公里攤提) */}
       <View className="flex-row gap-2 mb-4">
         {/* 營運持有花費 */}
-        <View className="flex-1 bg-white/[0.02] p-2.5 rounded-xl border border-white/[0.04]">
-          <Text className="text-[10px] font-mono text-metal-400 uppercase">
+        <View className="flex-1 bg-white/[0.05] p-2.5 rounded-xl border border-garage-border">
+          <Text className="text-[10px] font-mono text-ink-muted uppercase">
             {t('analytics.totalOperationalCost')}
           </Text>
-          <Text className="text-sm font-bold text-white font-mono mt-0.5" numberOfLines={1}>
+          <Text className="text-sm font-bold text-ink-primary font-mono mt-0.5" numberOfLines={1}>
             ${Math.round(total_operational_cost).toLocaleString()}
           </Text>
-          <Text className="text-[9px] font-mono text-metal-500 mt-0.5">
+          <Text className="text-[9px] font-mono text-ink-faint mt-0.5">
             {t('analytics.operationalCostSubtitle')}
           </Text>
         </View>
 
         {/* 總擁有成本 (TCO) */}
-        <View className="flex-1 bg-white/[0.02] p-2.5 rounded-xl border border-white/[0.04]">
-          <Text className="text-[10px] font-mono text-metal-400 uppercase">
+        <View className="flex-1 bg-white/[0.05] p-2.5 rounded-xl border border-garage-border">
+          <Text className="text-[10px] font-mono text-ink-muted uppercase">
             {t('analytics.totalTco')}
           </Text>
           <Text
             className={`text-sm font-bold font-mono mt-0.5 ${
-              total_ownership_cost !== null ? 'text-racing-blue' : 'text-metal-500'
+              total_ownership_cost !== null ? 'text-racing-blue' : 'text-ink-faint'
             }`}
             numberOfLines={1}
           >
@@ -112,25 +112,25 @@ export const CostAnalyticsCard: React.FC<CostAnalyticsCardProps> = ({ vehicleId 
               ? `$${Math.round(total_ownership_cost).toLocaleString()}`
               : t('vehicle.overview.noPurchasePrice')}
           </Text>
-          <Text className="text-[9px] font-mono text-metal-500 mt-0.5">
+          <Text className="text-[9px] font-mono text-ink-faint mt-0.5">
             {t('analytics.tcoSubtitle')}
           </Text>
         </View>
 
         {/* 每公里成本 */}
-        <View className="flex-1 bg-white/[0.02] p-2.5 rounded-xl border border-white/[0.04]">
-          <Text className="text-[10px] font-mono text-metal-400 uppercase">
+        <View className="flex-1 bg-white/[0.05] p-2.5 rounded-xl border border-garage-border">
+          <Text className="text-[10px] font-mono text-ink-muted uppercase">
             {t('analytics.costPerKm')}
           </Text>
           <Text
             className={`text-sm font-bold font-mono mt-0.5 ${
-              cost_per_km !== null ? 'text-emerald-400' : 'text-metal-500'
+              cost_per_km !== null ? 'text-emerald-400' : 'text-ink-faint'
             }`}
             numberOfLines={1}
           >
             {cost_per_km !== null ? `$${cost_per_km}/km` : '--'}
           </Text>
-          <Text className="text-[9px] font-mono text-metal-500 mt-0.5" numberOfLines={1}>
+          <Text className="text-[9px] font-mono text-ink-faint mt-0.5" numberOfLines={1}>
             {fuel_cost_per_km !== null
               ? `${t('analytics.fuelCostPrefix')} $${fuel_cost_per_km}`
               : t('analytics.noMileageDiff')}
@@ -141,10 +141,10 @@ export const CostAnalyticsCard: React.FC<CostAnalyticsCardProps> = ({ vehicleId 
       {/* 四大維度費用佔比色條 (Stacked Progress Bar) */}
       <View className="mb-4">
         <View className="flex-row items-center justify-between mb-1.5">
-          <Text className="text-[10px] font-mono text-metal-400 uppercase">
+          <Text className="text-[10px] font-mono text-ink-muted uppercase">
             {t('analytics.categoryStructure')}
           </Text>
-          <Text className="text-[10px] font-mono text-metal-500">
+          <Text className="text-[10px] font-mono text-ink-faint">
             {total_distance_km > 0
               ? t('analytics.accumulatedDistance', { distance: total_distance_km.toLocaleString() })
               : t('analytics.baseMileage')}
@@ -152,7 +152,7 @@ export const CostAnalyticsCard: React.FC<CostAnalyticsCardProps> = ({ vehicleId 
         </View>
 
         {/* 堆疊比例條 */}
-        <View className="h-2 w-full bg-zinc-800 rounded-full flex-row overflow-hidden border border-white/10">
+        <View className="h-2 w-full bg-garage-elevated rounded-full flex-row overflow-hidden border border-garage-border">
           {total_operational_cost > 0 ? (
             <>
               {fuelPct > 0 && <View style={{ width: `${fuelPct}%` }} className="h-full bg-amber-400" />}
@@ -170,7 +170,7 @@ export const CostAnalyticsCard: React.FC<CostAnalyticsCardProps> = ({ vehicleId 
           {/* 加油 */}
           <View className="flex-row items-center gap-1.5 min-w-[22%]">
             <View className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-            <Text className="text-[10px] font-mono text-metal-300">
+            <Text className="text-[10px] font-mono text-ink-secondary">
               {t('fuel.title')} ${Math.round(category_breakdown.fuel).toLocaleString()}
             </Text>
           </View>
@@ -178,7 +178,7 @@ export const CostAnalyticsCard: React.FC<CostAnalyticsCardProps> = ({ vehicleId 
           {/* 保養 */}
           <View className="flex-row items-center gap-1.5 min-w-[22%]">
             <View className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-            <Text className="text-[10px] font-mono text-metal-300">
+            <Text className="text-[10px] font-mono text-ink-secondary">
               {t('maintenance.title')} ${Math.round(category_breakdown.maintenance).toLocaleString()}
             </Text>
           </View>
@@ -186,7 +186,7 @@ export const CostAnalyticsCard: React.FC<CostAnalyticsCardProps> = ({ vehicleId 
           {/* 維修 */}
           <View className="flex-row items-center gap-1.5 min-w-[22%]">
             <View className="w-1.5 h-1.5 rounded-full bg-red-500" />
-            <Text className="text-[10px] font-mono text-metal-300">
+            <Text className="text-[10px] font-mono text-ink-secondary">
               {t('maintenance.types.repair')} ${Math.round(category_breakdown.repair).toLocaleString()}
             </Text>
           </View>
@@ -194,7 +194,7 @@ export const CostAnalyticsCard: React.FC<CostAnalyticsCardProps> = ({ vehicleId 
           {/* 改裝 */}
           <View className="flex-row items-center gap-1.5 min-w-[22%]">
             <View className="w-1.5 h-1.5 rounded-full bg-purple-500" />
-            <Text className="text-[10px] font-mono text-metal-300">
+            <Text className="text-[10px] font-mono text-ink-secondary">
               {t('modifications.title')} ${Math.round(category_breakdown.modification).toLocaleString()}
             </Text>
           </View>
@@ -202,12 +202,12 @@ export const CostAnalyticsCard: React.FC<CostAnalyticsCardProps> = ({ vehicleId 
       </View>
 
       {/* 連續月份月度趨勢直方圖 (Zero-Filled Monthly Trend) */}
-      <View className="mt-1 pt-3 border-t border-white/[0.05]">
+      <View className="mt-1 pt-3 border-t border-garage-border">
         <View className="flex-row items-center justify-between mb-2">
-          <Text className="text-[10px] font-mono text-metal-400 uppercase">
+          <Text className="text-[10px] font-mono text-ink-muted uppercase">
             {t('analytics.monthlyTrend')} ({selectedMonths}M)
           </Text>
-          <Text className="text-[9px] font-mono text-metal-500">
+          <Text className="text-[9px] font-mono text-ink-faint">
             {t('analytics.highestMonthly', { cost: Math.round(maxMonthly).toLocaleString() })}
           </Text>
         </View>
@@ -227,10 +227,10 @@ export const CostAnalyticsCard: React.FC<CostAnalyticsCardProps> = ({ vehicleId 
                   className={`w-full rounded-t-sm ${
                     hasExpense
                       ? 'bg-racing-orange/80 border-t border-racing-orange'
-                      : 'bg-white/[0.04]'
+                      : 'bg-white/[0.05]'
                   }`}
                 />
-                <Text className="text-[8px] font-mono text-metal-500 mt-1" numberOfLines={1}>
+                <Text className="text-[8px] font-mono text-ink-faint mt-1" numberOfLines={1}>
                   {monthLabel}
                 </Text>
               </View>

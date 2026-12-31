@@ -82,7 +82,7 @@ function MainNavigator() {
         <StatusBar style={statusBarStyle} />
         <View className="flex-1 bg-garage-bg items-center justify-center">
           <ActivityIndicator size="large" color="#ff6b00" />
-          <Text className="text-metal-400 mt-4 text-xs font-mono tracking-widest uppercase">
+          <Text className="text-ink-muted mt-4 text-xs font-mono tracking-widest uppercase">
             Verifying Garage Security Session...
           </Text>
         </View>
@@ -151,7 +151,7 @@ function AppContent() {
     return (
       <View className="flex-1 bg-garage-bg items-center justify-center">
         <ActivityIndicator size="large" color="#ff6b00" />
-        <Text className="text-metal-400 mt-4 text-xs font-mono tracking-widest uppercase">
+        <Text className="text-ink-muted mt-4 text-xs font-mono tracking-widest uppercase">
           Initializing Language Engine...
         </Text>
       </View>

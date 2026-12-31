@@ -15,7 +15,7 @@ const TRACK_PADDING = 2;
 /**
  * 數位車庫雙態語系切換器 [ 繁中 | EN ]（主題感知）
  * 具備流暢平移膠囊動畫、防溢位圓角設計與 TalkBack / A11y 語音報讀支援
- * - 深色軌道 #121215；淺色軌道白底；邊框與未選取文字依 resolvedScheme 適配
+ * - 深色軌道 #18181b；淺色軌道白底；邊框與未選取文字依 resolvedScheme 適配
  */
 export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ className = '' }) => {
   const { t } = useTranslation();
@@ -61,7 +61,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ className = 
     outputRange: [0, TAB_WIDTH],
   });
 
-  const inactiveTabTextStyle = { color: isDark ? '#71717a' : '#52525b' };
+  const inactiveTabTextStyle = { color: isDark ? '#a1a1aa' : '#52525b' };
 
   return (
     <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
@@ -80,8 +80,8 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ className = 
         style={[
           styles.track,
           {
-            backgroundColor: isDark ? '#121215' : '#ffffff',
-            borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.10)',
+            backgroundColor: isDark ? '#18181b' : '#ffffff',
+            borderColor: isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(0, 0, 0, 0.10)',
           },
           styles.trackShadow,
         ]}

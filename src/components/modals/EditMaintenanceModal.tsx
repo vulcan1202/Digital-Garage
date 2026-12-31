@@ -100,20 +100,20 @@ export const EditMaintenanceModal: React.FC<EditMaintenanceModalProps> = ({
 
   const modalBody = (
     <View className="flex-1 justify-end bg-black/60" style={{ paddingBottom: androidKeyboardInset }} onLayout={onContainerLayout}>
-      <View className="bg-slate-900 border-t border-slate-800 rounded-t-3xl max-h-[88%] flex-1 justify-between p-6">
+      <View className="bg-garage-card border-t border-garage-border rounded-t-3xl max-h-[88%] flex-1 justify-between p-6">
           {/* Header */}
-          <View className="flex-row items-center justify-between pb-4 border-b border-slate-800">
+          <View className="flex-row items-center justify-between pb-4 border-b border-garage-border">
             <View className="flex-row items-center">
               <View className="w-10 h-10 rounded-full bg-blue-500/10 items-center justify-center mr-3">
                 <Ionicons name="construct-outline" size={20} color="#3B82F6" />
               </View>
-              <Text className="text-xl font-bold text-white">{t('maintenance.editRecord')}</Text>
+              <Text className="text-xl font-bold text-ink-primary">{t('maintenance.editRecord')}</Text>
             </View>
             <TouchableOpacity
               onPress={onClose}
-              className="w-8 h-8 rounded-full bg-slate-800 items-center justify-center"
+              className="w-8 h-8 rounded-full bg-white/10 items-center justify-center"
             >
-              <Ionicons name="close" size={20} color="#94A3B8" />
+              <Ionicons name="close" size={20} color="#a1a1aa" />
             </TouchableOpacity>
           </View>
 
@@ -130,17 +130,17 @@ export const EditMaintenanceModal: React.FC<EditMaintenanceModalProps> = ({
                 className={`flex-1 py-2.5 rounded-xl items-center border flex-row justify-center gap-2 ${
                   recordType === 'maintenance'
                     ? 'bg-blue-500/20 border-blue-500'
-                    : 'bg-slate-800/80 border-slate-700'
+                    : 'bg-garage-bg border-garage-border'
                 }`}
               >
                 <Ionicons
                   name="shield-checkmark"
                   size={16}
-                  color={recordType === 'maintenance' ? '#3B82F6' : '#94A3B8'}
+                  color={recordType === 'maintenance' ? '#3B82F6' : '#a1a1aa'}
                 />
                 <Text
                   className={`text-xs font-semibold ${
-                    recordType === 'maintenance' ? 'text-blue-400' : 'text-slate-400'
+                    recordType === 'maintenance' ? 'text-blue-400' : 'text-ink-muted'
                   }`}
                 >
                   {t('maintenance.types.maintenance')}
@@ -151,17 +151,17 @@ export const EditMaintenanceModal: React.FC<EditMaintenanceModalProps> = ({
                 className={`flex-1 py-2.5 rounded-xl items-center border flex-row justify-center gap-2 ${
                   recordType === 'repair'
                     ? 'bg-amber-500/20 border-amber-500'
-                    : 'bg-slate-800/80 border-slate-700'
+                    : 'bg-garage-bg border-garage-border'
                 }`}
               >
                 <Ionicons
                   name="construct"
                   size={16}
-                  color={recordType === 'repair' ? '#F59E0B' : '#94A3B8'}
+                  color={recordType === 'repair' ? '#F59E0B' : '#a1a1aa'}
                 />
                 <Text
                   className={`text-xs font-semibold ${
-                    recordType === 'repair' ? 'text-amber-400' : 'text-slate-400'
+                    recordType === 'repair' ? 'text-amber-400' : 'text-ink-muted'
                   }`}
                 >
                   {t('maintenance.types.repair')}
@@ -171,13 +171,13 @@ export const EditMaintenanceModal: React.FC<EditMaintenanceModalProps> = ({
 
             {/* 項目名稱 */}
             <View className="mb-4">
-              <Text className="text-xs font-semibold text-slate-400 mb-1.5">{t('maintenance.fields.itemName')} *</Text>
+              <Text className="text-xs font-semibold text-ink-muted mb-1.5">{t('maintenance.fields.itemName')} *</Text>
               <TextInput
                 value={itemName}
                 onChangeText={setItemName}
                 placeholder={t('maintenance.fields.itemNamePlaceholder')}
-                placeholderTextColor="#64748B"
-                className="bg-slate-800/80 border border-slate-700 text-white rounded-xl px-3.5 py-2.5 text-sm"
+                placeholderTextColor="#8f8f96"
+                className="bg-garage-bg border border-garage-border text-ink-primary rounded-xl px-3.5 py-2.5 text-sm"
               />
             </View>
 
@@ -192,14 +192,14 @@ export const EditMaintenanceModal: React.FC<EditMaintenanceModalProps> = ({
                 containerClassName="flex-1"
               />
               <View className="flex-1">
-                <Text className="text-xs font-semibold text-slate-400 mb-1.5">{t('maintenance.fields.serviceMileage')} *</Text>
+                <Text className="text-xs font-semibold text-ink-muted mb-1.5">{t('maintenance.fields.serviceMileage')} *</Text>
                 <TextInput
                   value={mileage}
                   onChangeText={setMileage}
                   keyboardType="numeric"
                   placeholder={t('maintenance.fields.serviceMileagePlaceholder')}
-                  placeholderTextColor="#64748B"
-                  className="bg-slate-800/80 border border-slate-700 text-white rounded-xl px-3.5 py-2.5 text-sm"
+                  placeholderTextColor="#8f8f96"
+                  className="bg-garage-bg border border-garage-border text-ink-primary rounded-xl px-3.5 py-2.5 text-sm"
                 />
               </View>
             </View>
@@ -207,39 +207,39 @@ export const EditMaintenanceModal: React.FC<EditMaintenanceModalProps> = ({
             {/* 費用與店家 */}
             <View className="flex-row gap-3 mb-4">
               <View className="flex-1">
-                <Text className="text-xs font-semibold text-slate-400 mb-1.5">{t('maintenance.fields.cost')} *</Text>
+                <Text className="text-xs font-semibold text-ink-muted mb-1.5">{t('maintenance.fields.cost')} *</Text>
                 <TextInput
                   value={cost}
                   onChangeText={setCost}
                   keyboardType="numeric"
                   placeholder="0"
-                  placeholderTextColor="#64748B"
-                  className="bg-slate-800/80 border border-slate-700 text-white rounded-xl px-3.5 py-2.5 text-sm"
+                  placeholderTextColor="#8f8f96"
+                  className="bg-garage-bg border border-garage-border text-ink-primary rounded-xl px-3.5 py-2.5 text-sm"
                 />
               </View>
               <View className="flex-1">
-                <Text className="text-xs font-semibold text-slate-400 mb-1.5">{t('maintenance.fields.shopName')}</Text>
+                <Text className="text-xs font-semibold text-ink-muted mb-1.5">{t('maintenance.fields.shopName')}</Text>
                 <TextInput
                   value={shopName}
                   onChangeText={setShopName}
                   placeholder={t('maintenance.fields.shopNamePlaceholder')}
-                  placeholderTextColor="#64748B"
-                  className="bg-slate-800/80 border border-slate-700 text-white rounded-xl px-3.5 py-2.5 text-sm"
+                  placeholderTextColor="#8f8f96"
+                  className="bg-garage-bg border border-garage-border text-ink-primary rounded-xl px-3.5 py-2.5 text-sm"
                 />
               </View>
             </View>
 
             {/* 備註 */}
             <View className="mb-6">
-              <Text className="text-xs font-semibold text-slate-400 mb-1.5">{t('maintenance.fields.notes')}</Text>
+              <Text className="text-xs font-semibold text-ink-muted mb-1.5">{t('maintenance.fields.notes')}</Text>
               <TextInput
                 value={note}
                 onChangeText={setNote}
                 placeholder={t('maintenance.fields.notesPlaceholder')}
-                placeholderTextColor="#64748B"
+                placeholderTextColor="#8f8f96"
                 multiline
                 numberOfLines={3}
-                className="bg-slate-800/80 border border-slate-700 text-white rounded-xl px-3.5 py-2.5 text-sm min-h-[70px]"
+                className="bg-garage-bg border border-garage-border text-ink-primary rounded-xl px-3.5 py-2.5 text-sm min-h-[70px]"
               />
             </View>
 
@@ -247,9 +247,9 @@ export const EditMaintenanceModal: React.FC<EditMaintenanceModalProps> = ({
             <View className="flex-row gap-3 mb-6">
               <TouchableOpacity
                 onPress={onClose}
-                className="flex-1 py-3.5 rounded-xl bg-slate-800 border border-slate-700 items-center justify-center"
+                className="flex-1 py-3.5 rounded-xl bg-white/10 border border-garage-border items-center justify-center"
               >
-                <Text className="text-slate-300 font-semibold">{t('common.actions.cancel')}</Text>
+                <Text className="text-ink-secondary font-semibold">{t('common.actions.cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleSubmit}
@@ -261,7 +261,7 @@ export const EditMaintenanceModal: React.FC<EditMaintenanceModalProps> = ({
                 ) : (
                   <>
                     <Ionicons name="checkmark-circle-outline" size={18} color="#FFFFFF" />
-                    <Text className="text-white font-bold">{t('maintenance.fields.saveChanges')}</Text>
+                    <Text className="text-ink-primary font-bold">{t('maintenance.fields.saveChanges')}</Text>
                   </>
                 )}
               </TouchableOpacity>

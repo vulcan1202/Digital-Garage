@@ -41,7 +41,7 @@ export const PhotosHubTab: React.FC<PhotosHubTabProps> = ({
         <View className="flex-row items-center justify-between mb-3">
           <View className="flex-row items-center gap-2">
             <Ionicons name="car-sport-outline" size={16} color="#ff4d00" />
-            <Text className="text-xs font-mono tracking-wider text-white uppercase font-bold">
+            <Text className="text-xs font-mono tracking-wider text-ink-primary uppercase font-bold">
               {t('photosHub.vehicleAlbum')}
             </Text>
             <View className="bg-racing-orange/20 px-2 py-0.5 rounded-full border border-racing-orange/40">
@@ -64,8 +64,8 @@ export const PhotosHubTab: React.FC<PhotosHubTabProps> = ({
 
         {vehiclePhotos.length === 0 ? (
           <DoubleBezelCard innerClassName="py-6 items-center">
-            <Ionicons name="images-outline" size={32} color="#52525b" />
-            <Text className="text-metal-400 text-xs mt-2 font-mono">
+            <Ionicons name="images-outline" size={32} color="#71717a" />
+            <Text className="text-ink-muted text-xs mt-2 font-mono">
               {t('photosHub.emptyVehiclePhotos')}
             </Text>
           </DoubleBezelCard>
@@ -81,7 +81,7 @@ export const PhotosHubTab: React.FC<PhotosHubTabProps> = ({
                   }));
                   onPreviewImages(imgs);
                 }}
-                className="w-[31%] h-24 rounded-xl overflow-hidden border border-white/15 relative bg-zinc-900"
+                className="w-[31%] h-24 rounded-xl overflow-hidden border border-garage-border relative bg-garage-card"
               >
                 <Image source={{ uri: vp.url }} className="w-full h-full" resizeMode="cover" />
                 {vp.is_cover && (
@@ -100,7 +100,7 @@ export const PhotosHubTab: React.FC<PhotosHubTabProps> = ({
         <View className="flex-row items-center justify-between mb-3">
           <View className="flex-row items-center gap-2">
             <Ionicons name="construct-outline" size={16} color="#ff6b00" />
-            <Text className="text-xs font-mono tracking-wider text-white uppercase font-bold">
+            <Text className="text-xs font-mono tracking-wider text-ink-primary uppercase font-bold">
               {t('photosHub.maintenancePhotos')}
             </Text>
             <View className="bg-racing-orange/20 px-2 py-0.5 rounded-full border border-racing-orange/40">
@@ -113,8 +113,8 @@ export const PhotosHubTab: React.FC<PhotosHubTabProps> = ({
 
         {maintenancePhotosFlat.length === 0 ? (
           <DoubleBezelCard innerClassName="py-6 items-center">
-            <Ionicons name="camera-outline" size={32} color="#52525b" />
-            <Text className="text-metal-400 text-xs mt-2 font-mono">
+            <Ionicons name="camera-outline" size={32} color="#71717a" />
+            <Text className="text-ink-muted text-xs mt-2 font-mono">
               {t('photosHub.emptyMaintenancePhotos')}
             </Text>
           </DoubleBezelCard>
@@ -130,11 +130,11 @@ export const PhotosHubTab: React.FC<PhotosHubTabProps> = ({
                   }));
                   onPreviewImages(imgs);
                 }}
-                className="w-[31%] h-24 rounded-xl overflow-hidden border border-white/15 relative bg-zinc-900"
+                className="w-[31%] h-24 rounded-xl overflow-hidden border border-garage-border relative bg-garage-card"
               >
                 <Image source={{ uri: photo.url }} className="w-full h-full" resizeMode="cover" />
                 <View className="absolute bottom-0 inset-x-0 bg-black/75 p-1">
-                  <Text className="text-[9px] text-white font-mono truncate" numberOfLines={1}>
+                  <Text className="text-[9px] text-ink-primary font-mono truncate" numberOfLines={1}>
                     {record.item_name}
                   </Text>
                 </View>
@@ -149,7 +149,7 @@ export const PhotosHubTab: React.FC<PhotosHubTabProps> = ({
         <View className="flex-row items-center justify-between mb-3">
           <View className="flex-row items-center gap-2">
             <MaterialCommunityIcons name="car-wrench" size={16} color="#c084fc" />
-            <Text className="text-xs font-mono tracking-wider text-white uppercase font-bold">
+            <Text className="text-xs font-mono tracking-wider text-ink-primary uppercase font-bold">
               {t('photosHub.modificationsPhotos')}
             </Text>
             <View className="bg-purple-500/20 px-2 py-0.5 rounded-full border border-purple-500/40">
@@ -162,8 +162,8 @@ export const PhotosHubTab: React.FC<PhotosHubTabProps> = ({
 
         {modifications.length === 0 ? (
           <DoubleBezelCard innerClassName="py-6 items-center">
-            <MaterialCommunityIcons name="car-wrench" size={32} color="#52525b" />
-            <Text className="text-metal-400 text-xs mt-2 font-mono">
+            <MaterialCommunityIcons name="car-wrench" size={32} color="#71717a" />
+            <Text className="text-ink-muted text-xs mt-2 font-mono">
               {t('photosHub.emptyModifications')}
             </Text>
           </DoubleBezelCard>
@@ -173,7 +173,7 @@ export const PhotosHubTab: React.FC<PhotosHubTabProps> = ({
               <TouchableOpacity
                 key={mod.id}
                 onPress={() => onNavigateToModDetail(mod.id)}
-                className="p-3 rounded-xl border border-white/10 bg-white/[0.02] flex-row items-center justify-between"
+                className="p-3 rounded-xl border border-garage-border bg-white/[0.05] flex-row items-center justify-between"
               >
                 <View className="flex-1 mr-3">
                   <View className="flex-row items-center gap-2 mb-1">
@@ -201,12 +201,12 @@ export const PhotosHubTab: React.FC<PhotosHubTabProps> = ({
                       </Text>
                     </View>
                     {mod.brand ? (
-                      <Text className="text-[11px] text-metal-400 font-mono">
+                      <Text className="text-[11px] text-ink-muted font-mono">
                         {mod.brand}
                       </Text>
                     ) : null}
                   </View>
-                  <Text className="text-white font-semibold text-sm">
+                  <Text className="text-ink-primary font-semibold text-sm">
                     {mod.item_name}
                   </Text>
                 </View>
