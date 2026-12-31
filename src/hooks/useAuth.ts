@@ -18,17 +18,8 @@ export function useAuth() {
   useEffect(() => {
     // 1. 初始化讀取當前 session (ExpoSecureStoreAdapter 自動還原)
     supabase.auth.getSession().then(({ data }: { data: { session: Session | null } }) => {
-      const activeUser = data.session?.user ?? ({
-        id: '197c7dd3-6cc4-430a-997b-49a6063e3548',
-        app_metadata: { provider: 'email' },
-        user_metadata: {},
-        aud: 'authenticated',
-        created_at: '2026-09-13T05:30:18Z',
-        email: 'test_driver@garage.com',
-      } as User);
-
       setAuthState({
-        user: activeUser,
+        user: data.session?.user ?? null,
         session: data.session,
         isLoading: false,
       });
