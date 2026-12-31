@@ -3,6 +3,7 @@ export const queryKeys = {
   vehicle: (id: number) => ['vehicles', id] as const,
   vehiclePhotos: (vehicleId: number) => ['vehicles', vehicleId, 'photos'] as const,
   refuels: (vehicleId: number) => ['refuels', vehicleId] as const,
+  fuelPrices: (date: string) => ['fuelPrices', date] as const,
   maintenance: (vehicleId: number) => ['maintenance', vehicleId] as const,
   reminders: (vehicleId: number) => ['reminders', vehicleId] as const,
   modifications: (vehicleId: number) => ['modifications', vehicleId] as const,

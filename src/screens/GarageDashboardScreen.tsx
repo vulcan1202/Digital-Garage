@@ -958,6 +958,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
             visible={isAddRefuelOpen}
             vehicleId={activeVehicle.id}
             currentVehicleMileage={activeVehicle.current_mileage}
+            vehicleFuelType={activeVehicle.fuel_type}
             onClose={() => setIsAddRefuelOpen(false)}
           />
 

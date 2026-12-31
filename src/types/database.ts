@@ -181,6 +181,21 @@ export type RefuelUpdate = {
   updated_at?: string;
 };
 
+// 油品參考牌價 (中油開放資料快照，GET /fuel-prices)
+export type FuelPriceQuote = {
+  fuel_type: FuelType;
+  price_per_unit: number;
+  effective_date: string; // YYYY-MM-DD
+};
+
+export type FuelPriceResponse = {
+  date: string; // YYYY-MM-DD
+  source: string | null;
+  stale: boolean;
+  fetched_at: string | null;
+  prices: FuelPriceQuote[];
+};
+
 // 保養與維修紀錄 (MaintenanceRecords)
 export type MaintenanceRecordRow = {
   id: number;

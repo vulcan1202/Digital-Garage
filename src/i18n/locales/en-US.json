@@ -186,6 +186,16 @@
     "actions": {
       "saveRefuel": "Save Refuel Record",
       "saveChanges": "Save Changes"
+    },
+    "price": {
+      "officialBadge": "CPC Price",
+      "offlineBadge": "Offline Cache",
+      "effectiveFrom": "Effective {{date}}",
+      "loading": "Checking CPC fuel price…",
+      "unavailable": "No price for this date — enter manually",
+      "manualOverride": "Manually edited",
+      "resetToOfficial": "Reset to CPC price",
+      "disclaimer": "CPC company-operated station reference price (tax incl.); actual price & discounts vary by station · Source: CPC Corporation, Taiwan"
     }
   },
   "maintenance": {

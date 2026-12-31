@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Modal,
   View,
@@ -14,14 +14,19 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useAddRefuel } from '../../hooks/queries/useFuel';
+import { useFuelPrices } from '../../hooks/queries/useFuelPrice';
 import { DatePickerInput } from '../common/DatePickerInput';
 import { FuelType } from '../../types/database';
 import { useKeyboardBottomInset } from '../../hooks/useKeyboardBottomInset';
+import { resolveDefaultFuelType, resolveFuelPriceState } from '../../utils/fuelPrice';
+import { getTaiwanTodayString } from '../../utils/taiwanDate';
 
 interface AddRefuelModalProps {
   visible: boolean;
   vehicleId: number;
   currentVehicleMileage?: number;
+  /** 車輛設定油品，用於決定新增時的預設油品（可加油品才跟隨） */
+  vehicleFuelType?: FuelType | null;
   onClose: () => void;
 }
 
@@ -40,38 +45,94 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
   visible,
   vehicleId,
   currentVehicleMileage,
+  vehicleFuelType,
   onClose,
 }) => {
   const { t } = useTranslation();
-  const today = new Date().toISOString().split('T')[0];
+  const today = getTaiwanTodayString();
   const [refuelDate, setRefuelDate] = useState(today);
   const [mileage, setMileage] = useState(currentVehicleMileage ? String(currentVehicleMileage) : '');
   const [volume, setVolume] = useState('');
   const [totalCost, setTotalCost] = useState('');
   const [pricePerUnit, setPricePerUnit] = useState('');
-  const [selectedFuelType, setSelectedFuelType] = useState<FuelType>('gasoline_98');
+  const [selectedFuelType, setSelectedFuelType] = useState<FuelType>(() => resolveDefaultFuelType(vehicleFuelType));
+  const [priceSource, setPriceSource] = useState<'auto' | 'manual'>('auto');
+  const [totalManuallyEdited, setTotalManuallyEdited] = useState(false);
 
   const addRefuelMutation = useAddRefuel();
+  const { data: fuelPriceData, isFetching: isPriceFetching } = useFuelPrices(refuelDate);
   const rawKeyboardInset = useKeyboardBottomInset();
   const androidKeyboardInset = Platform.OS === 'android' ? rawKeyboardInset : 0;
 
-  // 自動計算單價或總額
-  const handleVolumeChange = (text: string) => {
-    setVolume(text);
-    const v = parseFloat(text);
+  // 每次開啟 Modal：預設油品跟隨車輛設定，並回到自動牌價模式
+  useEffect(() => {
+    if (!visible) return;
+    setSelectedFuelType(resolveDefaultFuelType(vehicleFuelType));
+    setPriceSource('auto');
+    setTotalManuallyEdited(false);
+  }, [visible, vehicleFuelType]);
+
+  // 純函式決定單價欄位狀態（自動牌價／離線快取／載入中／查無油價／手動覆寫）
+  const resolvedPrice = useMemo(
+    () =>
+      resolveFuelPriceState({
+        mode: priceSource,
+        fuelType: selectedFuelType,
+        refuelDate,
+        isFetching: isPriceFetching,
+        quotes: fuelPriceData?.prices,
+        fromCache: fuelPriceData?.fromCache ?? false,
+      }),
+    [priceSource, selectedFuelType, refuelDate, isPriceFetching, fuelPriceData]
+  );
+
+  // 自動／離線牌價帶入單價欄位；查無油價時清空自動欄位（手動模式不動）
+  useEffect(() => {
+    if (!visible) return;
+    if (resolvedPrice.status === 'official' || resolvedPrice.status === 'offline') {
+      if (resolvedPrice.priceText !== null) {
+        setPricePerUnit(resolvedPrice.priceText);
+      }
+    } else if (resolvedPrice.status === 'unavailable' && priceSource === 'auto') {
+      setPricePerUnit('');
+    }
+  }, [resolvedPrice, visible, priceSource]);
+
+  // 單價或加油量變動時自動重算總額（使用者手動編輯總額後不覆蓋，直到再次改動單價／油量）
+  useEffect(() => {
+    if (!visible || totalManuallyEdited) return;
+    const v = parseFloat(volume);
     const p = parseFloat(pricePerUnit);
     if (!isNaN(v) && !isNaN(p) && v > 0 && p > 0) {
       setTotalCost((v * p).toFixed(2));
     }
+  }, [pricePerUnit, volume, totalManuallyEdited, visible]);
+
+  const handleVolumeChange = (text: string) => {
+    setVolume(text);
+    setTotalManuallyEdited(false);
   };
 
   const handlePricePerUnitChange = (text: string) => {
     setPricePerUnit(text);
-    const p = parseFloat(text);
-    const v = parseFloat(volume);
-    if (!isNaN(v) && !isNaN(p) && v > 0 && p > 0) {
-      setTotalCost((v * p).toFixed(2));
-    }
+    setPriceSource('manual');
+    setTotalManuallyEdited(false);
+  };
+
+  const handleTotalCostChange = (text: string) => {
+    setTotalCost(text);
+    setTotalManuallyEdited(true);
+  };
+
+  const handleSelectFuelType = (fType: FuelType) => {
+    setSelectedFuelType(fType);
+    setPriceSource('auto');
+    setTotalManuallyEdited(false);
+  };
+
+  const handleResetToOfficial = () => {
+    setPriceSource('auto');
+    setTotalManuallyEdited(false);
   };
 
   const resetForm = () => {
@@ -80,7 +141,9 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
     setVolume('');
     setTotalCost('');
     setPricePerUnit('');
-    setSelectedFuelType('gasoline_98');
+    setSelectedFuelType(resolveDefaultFuelType(vehicleFuelType));
+    setPriceSource('auto');
+    setTotalManuallyEdited(false);
   };
 
   const handleSubmit = async () => {
@@ -124,6 +187,80 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
     }
   };
 
+  // 單價欄位下方提示列（中油牌價／離線快取／載入中／查無油價／手動修改）
+  const renderPriceHint = () => {
+    if (resolvedPrice.status === 'manual') {
+      return (
+        <View className="flex-row items-center justify-between bg-zinc-950/80 border border-white/10 rounded-lg px-3 py-2">
+          <View className="flex-row items-center flex-1 mr-2">
+            <Ionicons name="create-outline" size={12} color="#a1a1aa" />
+            <Text className="text-[10px] font-mono text-metal-400 ml-1.5">{t('fuel.price.manualOverride')}</Text>
+          </View>
+          <TouchableOpacity onPress={handleResetToOfficial} hitSlop={8} className="flex-row items-center">
+            <Ionicons name="refresh-outline" size={12} color="#007aff" />
+            <Text className="text-[10px] font-mono font-bold text-racing-blue ml-1">
+              {t('fuel.price.resetToOfficial')}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      );
+    }
+
+    if (resolvedPrice.status === 'loading') {
+      return (
+        <View className="flex-row items-center">
+          <ActivityIndicator size="small" color="#71717a" style={{ transform: [{ scale: 0.6 }] }} />
+          <Text className="text-[10px] font-mono text-metal-400 ml-1">{t('fuel.price.loading')}</Text>
+        </View>
+      );
+    }
+
+    if (resolvedPrice.status === 'official' || resolvedPrice.status === 'offline') {
+      const isOffline = resolvedPrice.status === 'offline';
+      return (
+        <View>
+          <View className="flex-row items-center flex-wrap">
+            <View
+              className={`flex-row items-center rounded-md px-2 py-1 border ${
+                isOffline
+                  ? 'bg-racing-amber/10 border-racing-amber/30'
+                  : 'bg-racing-blue/10 border-racing-blue/25'
+              }`}
+            >
+              <Ionicons
+                name={isOffline ? 'cloud-offline-outline' : 'pricetag-outline'}
+                size={11}
+                color={isOffline ? '#f59e0b' : '#007aff'}
+              />
+              <Text
+                className={`text-[10px] font-mono font-bold ml-1 ${
+                  isOffline ? 'text-racing-amber' : 'text-racing-blue'
+                }`}
+              >
+                {t(isOffline ? 'fuel.price.offlineBadge' : 'fuel.price.officialBadge')}
+              </Text>
+            </View>
+            {resolvedPrice.effectiveDate ? (
+              <Text className="text-[10px] font-mono text-metal-400 ml-2">
+                {t('fuel.price.effectiveFrom', { date: resolvedPrice.effectiveDate })}
+              </Text>
+            ) : null}
+          </View>
+          <Text className="text-[9px] leading-4 font-mono text-metal-500 mt-1.5">
+            {t('fuel.price.disclaimer')}
+          </Text>
+        </View>
+      );
+    }
+
+    return (
+      <View className="flex-row items-center">
+        <Ionicons name="information-circle-outline" size={12} color="#71717a" />
+        <Text className="text-[10px] font-mono text-metal-400 ml-1.5">{t('fuel.price.unavailable')}</Text>
+      </View>
+    );
+  };
+
   const modalBody = (
     <View className="flex-1 bg-black/80 justify-end" style={{ paddingBottom: androidKeyboardInset }}>
       <View className="bg-garage-card rounded-t-3xl border-t border-white/10 p-6 max-h-[88%] flex-1 justify-between">
@@ -162,7 +299,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
                     return (
                       <TouchableOpacity
                         key={fType}
-                        onPress={() => setSelectedFuelType(fType)}
+                        onPress={() => handleSelectFuelType(fType)}
                         className={`px-3 py-1.5 rounded-lg border ${
                           isSelected
                             ? 'bg-racing-blue/20 border-racing-blue'
@@ -209,7 +346,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
               </View>
 
               {/* 加油公升數與每公升單價 */}
-              <View className="flex-row gap-3 mb-4">
+              <View className="flex-row gap-3 mb-2">
                 <View className="flex-1">
                   <Text className="text-[11px] font-mono text-metal-400 uppercase tracking-wider mb-1.5">
                     {t('fuel.fields.volume')} *
@@ -234,10 +371,18 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
                     placeholder={t('fuel.fields.pricePerUnitPlaceholder')}
                     placeholderTextColor="#52525b"
                     keyboardType="decimal-pad"
-                    className="bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-white font-mono text-sm"
+                    className={`bg-zinc-950 border rounded-xl px-3.5 py-2.5 text-white font-mono text-sm ${
+                      priceSource === 'auto' &&
+                      (resolvedPrice.status === 'official' || resolvedPrice.status === 'offline')
+                        ? 'border-racing-blue/50'
+                        : 'border-white/10'
+                    }`}
                   />
                 </View>
               </View>
+
+              {/* 中油牌價提示列 */}
+              <View className="mb-4">{renderPriceHint()}</View>
 
               {/* 總費用 */}
               <View className="mb-6">
@@ -246,7 +391,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
                 </Text>
                 <TextInput
                   value={totalCost}
-                  onChangeText={setTotalCost}
+                  onChangeText={handleTotalCostChange}
                   placeholder={t('fuel.fields.totalCostPlaceholder')}
                   placeholderTextColor="#52525b"
                   keyboardType="decimal-pad"

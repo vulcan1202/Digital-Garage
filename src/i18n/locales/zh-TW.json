@@ -186,6 +186,16 @@
     "actions": {
       "saveRefuel": "儲存加油紀錄",
       "saveChanges": "儲存變更"
+    },
+    "price": {
+      "officialBadge": "中油牌價",
+      "offlineBadge": "離線快取",
+      "effectiveFrom": "{{date}} 生效",
+      "loading": "查詢中油油價中…",
+      "unavailable": "查無此日期油價，請手動輸入",
+      "manualOverride": "已手動修改",
+      "resetToOfficial": "重設為牌價",
+      "disclaimer": "中油自營站參考牌價（含稅），實際價格與折扣依各站為準 · 資料來源：台灣中油"
     }
   },
   "maintenance": {
