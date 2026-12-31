@@ -4,7 +4,7 @@
 
 ## 1. 資料模型實體關聯 (Entity Relationship)
 
-系統由 11 張關聯資料表與 1 個唯讀視圖（View）構成，完整對應車輛生命週期各實體：
+系統由 12 張關聯資料表與 1 個唯讀視圖（View）構成，完整對應車輛生命週期各實體（`FuelPrices` 為全域油品參考牌價，不隸屬單一使用者）：
 
 ```text
 auth.users
@@ -32,6 +32,7 @@ auth.users
 | `Vehicles` | 車輛主表 | `user_id -> auth.users`, `current_mileage >= initial_mileage`, 支援出廠年月 `manufacture_date` 與行照原發照日 `registration_date` (皆有 `<= CURRENT_DATE` 約束) |
 | `VehiclePhotos` | 車輛照片表 | `vehicle_id -> Vehicles (CASCADE)`, 單一封面唯一約束 |
 | `Refuels` | 加油紀錄表 | `vehicle_id -> Vehicles (CASCADE)`, `volume > 0`, `total_cost >= 0` |
+| `FuelPrices` | 油品參考牌價快照（全域參考資料，來源：中油開放資料） | `source + fuel_type + effective_date` 唯一約束, `price_per_unit > 0`；RLS 僅允許 `authenticated` 讀取，寫入由後端服務與 Cron 執行 |
 | `MaintenanceRecords` | 保養與維修表 | `vehicle_id -> Vehicles (CASCADE)`, `record_type IN ('maintenance', 'repair')` |
 | `MaintenancePhotos` | 保養維修照片表 | `maintenance_record_id -> MaintenanceRecords (CASCADE)` |
 | `Reminders` | 保養週期提醒表 | `vehicle_id -> Vehicles (CASCADE)`, `last_record_id -> SET NULL` |

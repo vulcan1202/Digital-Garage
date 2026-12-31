@@ -23,6 +23,10 @@
   * 每公升行駛公里數：
     $$\text{km}/\text{L} = \frac{\Delta \text{mileage}}{\text{volume}}$$
   * 具備零里程增量（$\Delta \text{mileage} \le 0$）與極值除以零安全回傳防護。
+* **中油牌價自動帶入**：
+  * 後端 `GET /api/v1/fuel-prices?date=YYYY-MM-DD` 由 Cloudflare Worker 代理抓取中油開放資料（`AbortSignal.timeout(4000)`、4 秒逾時降級），正規化後存入 `FuelPrices` 快照；每週一 00:05／08:05（台灣時間）由 Cron Trigger 預熱，查詢時再以 lazy refresh 補強。
+  * 新增加油 Modal 依「油品＋加油日期」自動填入參考單價並重算總金額；支援離線快取（`DG_CACHE_FUEL_PRICES`，生效日晚於加油日或差距 >= 7 天不套用）、手動改價覆寫（改日期保留、切換油品或按「重設為牌價」回復自動）、預設油品跟隨車輛設定。
+  * 狀態決策抽離為 `src/utils/fuelPrice.ts` 純函式（`resolveFuelPriceState`、`isQuoteApplicable`、`resolveDefaultFuelType`），不阻擋送出，查無油價時退回手動輸入。
 
 ---
 
