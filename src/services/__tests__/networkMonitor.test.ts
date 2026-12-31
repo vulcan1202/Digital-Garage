@@ -61,7 +61,7 @@ describe('networkMonitor service', () => {
 
     const status = networkMonitor.getServerStatus();
     expect(status.latencyMs).toBe(168);
-    expect(status.region).toContain('us-central1');
+    expect(status.region).toContain('Cloudflare Workers');
     expect(status.lastUpdated).toBeInstanceOf(Date);
   });
 
