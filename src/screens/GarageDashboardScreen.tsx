@@ -47,20 +47,19 @@ import { RemindersTab } from '../components/garage/RemindersTab';
 import { networkMonitor, ServerStatusInfo, SERVER_REGION_CODE } from '../services/networkMonitor';
 import { syncQueue } from '../services/syncQueue';
 import { useTranslation } from 'react-i18next';
-import { LanguageSwitcher } from '../components/common/LanguageSwitcher';
 
 export type VehicleHubTab = 'overview' | 'records' | 'modifications' | 'photos' | 'analytics' | 'reminders';
 
 interface GarageDashboardScreenProps {
   onNavigateToTimeline: (vehicleId: number) => void;
   onNavigateToModDetail: (modId: number) => void;
-  onSignOut?: () => void;
+  onNavigateToInfo: () => void;
 }
 
 export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
   onNavigateToTimeline,
   onNavigateToModDetail,
-  onSignOut,
+  onNavigateToInfo,
 }) => {
   const { t } = useTranslation();
   const { data: vehicles = [], isLoading: isLoadingVehicles } = useVehicles();
@@ -487,13 +486,12 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
           </View>
         </View>
 
-        {/* 狀態指示燈、語系切換器與登出按鈕 */}
+        {/* 狀態指示燈與資訊入口（語系切換與登出已移入資訊頁） */}
         <View className="flex-row items-center gap-1.5 flex-shrink-0">
-          <LanguageSwitcher />
-
           <TouchableOpacity
             onPress={handleStatusBadgePress}
             activeOpacity={0.7}
+            accessibilityRole="button"
             className={`flex-row items-center px-2 py-1 rounded-full border ${
               failedSyncItems.length > 0
                 ? 'bg-red-500/15 border-red-500/40'
@@ -536,14 +534,15 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
             </Text>
           </TouchableOpacity>
 
-          {onSignOut && (
-            <TouchableOpacity
-              onPress={onSignOut}
-              className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/10 items-center justify-center"
-            >
-              <Ionicons name="log-out-outline" size={16} color="#a1a1aa" />
-            </TouchableOpacity>
-          )}
+          <TouchableOpacity
+            onPress={onNavigateToInfo}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={t('info.openInfo')}
+            className="h-[31px] w-[31px] rounded-full bg-white/[0.06] border border-white/10 items-center justify-center"
+          >
+            <Ionicons name="information-circle-outline" size={15} color="#a1a1aa" />
+          </TouchableOpacity>
         </View>
       </View>
 

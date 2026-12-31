@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, Pressable, Animated, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../hooks/useLanguage';
+import { useTheme } from '../../hooks/useTheme';
 
 interface LanguageSwitcherProps {
   className?: string;
@@ -12,14 +13,17 @@ const TAB_HEIGHT = 22;
 const TRACK_PADDING = 2;
 
 /**
- * 數位車庫 Dark-Metal 雙態語系切換器 [ 繁中 | EN ]
+ * 數位車庫雙態語系切換器 [ 繁中 | EN ]（主題感知）
  * 具備流暢平移膠囊動畫、防溢位圓角設計與 TalkBack / A11y 語音報讀支援
+ * - 深色軌道 #121215；淺色軌道白底；邊框與未選取文字依 resolvedScheme 適配
  */
 export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ className = '' }) => {
   const { t } = useTranslation();
   const { currentLanguage, toggleLanguage } = useLanguage();
+  const { resolvedScheme } = useTheme();
 
   const isEn = currentLanguage === 'en-US';
+  const isDark = resolvedScheme === 'dark';
 
   // 滑動膠囊平移動畫 (0: 繁中, 1: EN)
   const slideAnim = useRef(new Animated.Value(isEn ? 1 : 0)).current;
@@ -57,6 +61,8 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ className = 
     outputRange: [0, TAB_WIDTH],
   });
 
+  const inactiveTabTextStyle = { color: isDark ? '#71717a' : '#52525b' };
+
   return (
     <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
       <Pressable
@@ -71,7 +77,14 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ className = 
           lang: isEn ? '繁體中文' : 'English',
         })}
         accessibilityState={{ selected: isEn }}
-        style={[styles.track, styles.trackShadow]}
+        style={[
+          styles.track,
+          {
+            backgroundColor: isDark ? '#121215' : '#ffffff',
+            borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.10)',
+          },
+          styles.trackShadow,
+        ]}
         className={className}
       >
         {/* 滑動選擇膠囊 (Smooth Sliding Pill Indicator) */}
@@ -90,7 +103,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ className = 
             <Text
               style={[
                 styles.tabText,
-                !isEn ? styles.activeTabText : styles.inactiveTabText,
+                !isEn ? styles.activeTabText : inactiveTabTextStyle,
               ]}
             >
               繁中
@@ -100,7 +113,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ className = 
             <Text
               style={[
                 styles.tabText,
-                isEn ? styles.activeTabText : styles.inactiveTabText,
+                isEn ? styles.activeTabText : inactiveTabTextStyle,
               ]}
             >
               EN
@@ -117,9 +130,7 @@ const styles = StyleSheet.create({
     width: TAB_WIDTH * 2 + TRACK_PADDING * 2 + 2, // 74px
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#121215',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
     padding: TRACK_PADDING,
     justifyContent: 'center',
     overflow: 'hidden',
@@ -162,8 +173,5 @@ const styles = StyleSheet.create({
   },
   activeTabText: {
     color: '#ff6b00',
-  },
-  inactiveTabText: {
-    color: '#71717a',
   },
 });

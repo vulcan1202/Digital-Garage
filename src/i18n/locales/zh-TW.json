@@ -456,5 +456,44 @@
     "modificationsPhotos": "改裝套件實拍與調校",
     "emptyModifications": "尚未登錄任何改裝品套件",
     "viewModDetails": "檢視實拍與調校"
+  },
+  "info": {
+    "title": "資訊",
+    "subtitle": "GARAGE CONFIG",
+    "back": "返回",
+    "backHint": "返回駕駛座艙",
+    "openInfo": "開啟資訊頁",
+    "account": {
+      "title": "帳號",
+      "email": "電子信箱",
+      "status": "登入狀態",
+      "signedIn": "已登入",
+      "signedOut": "未登入",
+      "verifying": "驗證中...",
+      "notAvailable": "—"
+    },
+    "appearance": {
+      "title": "外觀",
+      "dark": "黑",
+      "light": "白",
+      "system": "系統",
+      "hintDark": "強制深色外觀",
+      "hintLight": "強制淺色外觀",
+      "hintSystem": "跟隨系統自動切換",
+      "hint": "切換後立即生效，偏好自動保存"
+    },
+    "language": {
+      "title": "語系"
+    },
+    "about": {
+      "title": "關於",
+      "version": "版本",
+      "versionCode": "版號",
+      "channel": "發布通道"
+    },
+    "signOut": "登出",
+    "signOutTitle": "登出確認",
+    "signOutConfirm": "確定要登出目前的帳號嗎？",
+    "signOutConfirmWithPending": "確定要登出目前的帳號嗎？仍有 {{count}} 筆離線操作尚未同步至車庫雲端，登出後可能遺失。"
   }
 }

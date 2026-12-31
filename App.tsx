@@ -15,6 +15,9 @@ import { ErrorBoundary } from './src/components/ErrorBoundary';
 import { AppError } from './src/services/errors/AppError';
 import { LanguageProvider } from './src/context/LanguageContext';
 import { useLanguage } from './src/hooks/useLanguage';
+import { ThemeProvider } from './src/context/ThemeContext';
+import { useTheme } from './src/hooks/useTheme';
+import { InfoScreen } from './src/screens/InfoScreen';
 
 import './global.css';
 
@@ -54,10 +57,12 @@ syncQueue.setQueryClient(queryClient);
 type ActiveScreen =
   | { name: 'dashboard' }
   | { name: 'timeline'; vehicleId: number }
-  | { name: 'modificationDetail'; modId: number };
+  | { name: 'modificationDetail'; modId: number }
+  | { name: 'info' };
 
 function MainNavigator() {
   const { user, isLoading, signOut } = useAuth();
+  const { resolvedScheme } = useTheme();
   const [currentScreen, setCurrentScreen] = useState<ActiveScreen>({ name: 'dashboard' });
 
   const handleSignOut = async () => {
@@ -65,24 +70,39 @@ function MainNavigator() {
     await signOut();
   };
 
+  // 全 app 僅此一個 StatusBar 實例（expo-status-bar 多實例會相互覆蓋）：
+  // - info 畫面主題感知：淺色底→深色圖示、深色底→淺色圖示
+  // - 其餘畫面（載入、登入、座艙、歷程、詳情）皆硬編深色背景→固定淺色圖示
+  const statusBarStyle =
+    currentScreen.name === 'info' && resolvedScheme === 'light' ? 'dark' : 'light';
+
   if (isLoading) {
     return (
-      <View className="flex-1 bg-garage-bg items-center justify-center">
-        <ActivityIndicator size="large" color="#ff6b00" />
-        <Text className="text-metal-400 mt-4 text-xs font-mono tracking-widest uppercase">
-          Verifying Garage Security Session...
-        </Text>
-      </View>
+      <>
+        <StatusBar style={statusBarStyle} />
+        <View className="flex-1 bg-garage-bg items-center justify-center">
+          <ActivityIndicator size="large" color="#ff6b00" />
+          <Text className="text-metal-400 mt-4 text-xs font-mono tracking-widest uppercase">
+            Verifying Garage Security Session...
+          </Text>
+        </View>
+      </>
     );
   }
 
   // 若未登入，直接呈現登入/註冊畫面
   if (!user) {
-    return <AuthScreen />;
+    return (
+      <>
+        <StatusBar style={statusBarStyle} />
+        <AuthScreen />
+      </>
+    );
   }
 
   return (
     <>
+      <StatusBar style={statusBarStyle} />
       {currentScreen.name === 'dashboard' && (
         <GarageDashboardScreen
           onNavigateToTimeline={(vehicleId) =>
@@ -91,7 +111,7 @@ function MainNavigator() {
           onNavigateToModDetail={(modId) =>
             setCurrentScreen({ name: 'modificationDetail', modId })
           }
-          onSignOut={handleSignOut}
+          onNavigateToInfo={() => setCurrentScreen({ name: 'info' })}
         />
       )}
 
@@ -112,14 +132,22 @@ function MainNavigator() {
           onBack={() => setCurrentScreen({ name: 'dashboard' })}
         />
       )}
+
+      {currentScreen.name === 'info' && (
+        <InfoScreen
+          onBack={() => setCurrentScreen({ name: 'dashboard' })}
+          onSignOut={handleSignOut}
+        />
+      )}
     </>
   );
 }
 
 function AppContent() {
-  const { isHydrated } = useLanguage();
+  const { isHydrated: isLangHydrated } = useLanguage();
+  const { isHydrated: isThemeHydrated } = useTheme();
 
-  if (!isHydrated) {
+  if (!isLangHydrated || !isThemeHydrated) {
     return (
       <View className="flex-1 bg-garage-bg items-center justify-center">
         <ActivityIndicator size="large" color="#ff6b00" />
@@ -152,10 +180,11 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
         <SafeAreaView className="flex-1 bg-garage-bg" edges={['top', 'left', 'right']}>
-          <StatusBar style="light" />
           <ErrorBoundary>
             <LanguageProvider>
-              <AppContent />
+              <ThemeProvider>
+                <AppContent />
+              </ThemeProvider>
             </LanguageProvider>
           </ErrorBoundary>
         </SafeAreaView>

@@ -18,6 +18,7 @@ export const CACHE_KEYS = {
   FAILED_MUTATIONS: 'DG_FAILED_MUTATIONS',
   USER_LANGUAGE: 'DG_USER_LANGUAGE',
   USER_BILINGUAL: 'DG_USER_BILINGUAL',
+  USER_THEME: 'DG_USER_THEME',
 } as const;
 
 export const cacheStorage = {

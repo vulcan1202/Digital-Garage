@@ -456,5 +456,44 @@
     "modificationsPhotos": "Modification Parts & Tuning",
     "emptyModifications": "No modification parts registered yet",
     "viewModDetails": "View Photos & Tuning"
+  },
+  "info": {
+    "title": "Info",
+    "subtitle": "GARAGE CONFIG",
+    "back": "Back",
+    "backHint": "Return to cockpit",
+    "openInfo": "Open Info",
+    "account": {
+      "title": "Account",
+      "email": "Email",
+      "status": "Sign-in Status",
+      "signedIn": "Signed In",
+      "signedOut": "Not Signed In",
+      "verifying": "Verifying...",
+      "notAvailable": "—"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "dark": "Dark",
+      "light": "Light",
+      "system": "System",
+      "hintDark": "Force dark appearance",
+      "hintLight": "Force light appearance",
+      "hintSystem": "Follow system setting",
+      "hint": "Applies instantly; preference is saved automatically"
+    },
+    "language": {
+      "title": "Language"
+    },
+    "about": {
+      "title": "About",
+      "version": "Version",
+      "versionCode": "Build",
+      "channel": "Release Channel"
+    },
+    "signOut": "Sign Out",
+    "signOutTitle": "Confirm Sign Out",
+    "signOutConfirm": "Sign out of the current account?",
+    "signOutConfirmWithPending": "Sign out of the current account? {{count}} offline operations are still pending sync and may be lost."
   }
 }
