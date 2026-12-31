@@ -18,3 +18,7 @@ id = "5ebd6d10324b47d387f3524f5b83b1a5"
 # 其他建議透過 wrangler secret put 設定的機密變數：
 # - SUPABASE_JWT_SECRET (選填，若使用 HS256 驗證)
 # - SUPABASE_JWKS_URL (選填，預設為 ${SUPABASE_URL}/auth/v1/.well-known/jwks.json)
+
+[triggers]
+# 每週一 00:05 台灣時間（週日 16:05 UTC）預熱中油牌價；週一 08:05 台灣時間重試一次
+crons = ["5 16 * * 0", "5 0 * * 1"]

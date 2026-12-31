@@ -12,6 +12,8 @@ import { modificationHandler, createModificationRoutes } from './handlers/modifi
 import { recurringExpenseHandler, createRecurringExpenseRoutes } from './handlers/recurringExpenseHandler.js';
 import { timelineHandler } from './handlers/timelineHandler.js';
 import { analyticsHandler } from './handlers/analyticsHandler.js';
+import { fuelPriceHandler } from './handlers/fuelPriceHandler.js';
+import { refreshPrices } from './services/fuelPriceService.js';
 
 export function createApp() {
   const app = new Hono();
@@ -89,6 +91,7 @@ export function createApp() {
   protectedApi.route('/maintenance', createMaintenanceRoutes());
   protectedApi.route('/reminders', createReminderRoutes());
   protectedApi.route('/modifications', createModificationRoutes());
+  protectedApi.get('/fuel-prices', fuelPriceHandler.getPrices);
 
   api.route('/', protectedApi);
   app.route('/api/v1', api);
@@ -97,4 +100,18 @@ export function createApp() {
 }
 
 const app = createApp();
-export default app;
+export { app };
+
+/**
+ * Cloudflare Cron Trigger：每週一凌晨預熱中油牌價並累積歷史快照
+ */
+async function scheduled(controller, env) {
+  try {
+    const result = await withPool(env, (pool) => refreshPrices(pool));
+    console.log('[CRON] 中油牌價刷新結果', result);
+  } catch (err) {
+    console.error('[CRON] 中油牌價刷新失敗', err);
+  }
+}
+
+export default { fetch: app.fetch, scheduled };

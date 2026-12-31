@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { SignJWT } from 'jose';
-import app from '../src/index.js';
+import { app } from '../src/index.js';
 
 const TEST_SECRET = 'super-secret-jwt-token-for-testing-only-32bytes';
 
@@ -43,6 +43,37 @@ describe('Digital Garage Cloudflare Worker API', () => {
         method: 'GET',
         headers: { Authorization: `Bearer ${token}` },
       },
+      { SUPABASE_JWT_SECRET: TEST_SECRET }
+    );
+    expect(res.status).toBe(400);
+    const json = await res.json();
+    expect(json.error).toBe('VALIDATION_ERROR');
+  });
+
+  it('GET /api/v1/fuel-prices without Authorization returns 401', async () => {
+    const res = await app.request('/api/v1/fuel-prices', { method: 'GET' }, {});
+    expect(res.status).toBe(401);
+    const json = await res.json();
+    expect(json.error).toBe('AUTH_REQUIRED');
+  });
+
+  it('GET /api/v1/fuel-prices?date=非法格式 with valid JWT returns 400 VALIDATION_ERROR', async () => {
+    const token = await createTestToken();
+    const res = await app.request(
+      '/api/v1/fuel-prices?date=2026-13-99',
+      { method: 'GET', headers: { Authorization: `Bearer ${token}` } },
+      { SUPABASE_JWT_SECRET: TEST_SECRET }
+    );
+    expect(res.status).toBe(400);
+    const json = await res.json();
+    expect(json.error).toBe('VALIDATION_ERROR');
+  });
+
+  it('GET /api/v1/fuel-prices?date=未來日期 with valid JWT returns 400 VALIDATION_ERROR', async () => {
+    const token = await createTestToken();
+    const res = await app.request(
+      '/api/v1/fuel-prices?date=2999-01-01',
+      { method: 'GET', headers: { Authorization: `Bearer ${token}` } },
       { SUPABASE_JWT_SECRET: TEST_SECRET }
     );
     expect(res.status).toBe(400);
