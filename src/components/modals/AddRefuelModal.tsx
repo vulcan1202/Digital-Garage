@@ -61,7 +61,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
 
   const addRefuelMutation = useAddRefuel();
   const { data: fuelPriceData, isFetching: isPriceFetching } = useFuelPrices(refuelDate);
-  const rawKeyboardInset = useKeyboardBottomInset();
+  const { inset: rawKeyboardInset, onContainerLayout } = useKeyboardBottomInset();
   const androidKeyboardInset = Platform.OS === 'android' ? rawKeyboardInset : 0;
 
   // 每次開啟 Modal：預設油品跟隨車輛設定，並回到自動牌價模式
@@ -262,7 +262,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
   };
 
   const modalBody = (
-    <View className="flex-1 bg-black/80 justify-end" style={{ paddingBottom: androidKeyboardInset }}>
+    <View className="flex-1 bg-black/80 justify-end" style={{ paddingBottom: androidKeyboardInset }} onLayout={onContainerLayout}>
       <View className="bg-garage-card rounded-t-3xl border-t border-white/10 p-6 max-h-[88%] flex-1 justify-between">
             {/* Modal Header */}
             <View className="flex-row items-center justify-between pb-4 border-b border-white/[0.08]">

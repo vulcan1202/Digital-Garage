@@ -64,7 +64,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
 
   const createVehicleMutation = useCreateVehicle();
   const queryClient = useQueryClient();
-  const rawKeyboardInset = useKeyboardBottomInset();
+  const { inset: rawKeyboardInset, onContainerLayout } = useKeyboardBottomInset();
   const androidKeyboardInset = Platform.OS === 'android' ? rawKeyboardInset : 0;
 
   const resetForm = () => {
@@ -183,6 +183,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
     <View
       className="flex-1 bg-black/80 justify-end"
       style={{ paddingBottom: androidKeyboardInset }}
+      onLayout={onContainerLayout}
     >
       <View className="bg-garage-card rounded-t-3xl border-t border-white/10 p-6 max-h-[88%]">
         {/* Modal Header */}

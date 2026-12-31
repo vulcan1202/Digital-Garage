@@ -56,7 +56,7 @@ export const EditRecurringExpenseModal: React.FC<EditRecurringExpenseModalProps>
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const rawKeyboardInset = useKeyboardBottomInset();
+  const { inset: rawKeyboardInset, onContainerLayout } = useKeyboardBottomInset();
   const androidKeyboardInset = Platform.OS === 'android' ? rawKeyboardInset : 0;
 
   useEffect(() => {
@@ -164,6 +164,7 @@ export const EditRecurringExpenseModal: React.FC<EditRecurringExpenseModalProps>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1 justify-end bg-black/80"
+        onLayout={onContainerLayout}
       >
         <View
           style={{ paddingBottom: Math.max(androidKeyboardInset, 20) }}

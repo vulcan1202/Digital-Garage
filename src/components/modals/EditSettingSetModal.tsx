@@ -43,7 +43,7 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
   const [params, setParams] = useState<SettingParamInput[]>([]);
 
   const updateMutation = useUpdateSettingSet();
-  const rawKeyboardInset = useKeyboardBottomInset();
+  const { inset: rawKeyboardInset, onContainerLayout } = useKeyboardBottomInset();
   const androidKeyboardInset = Platform.OS === 'android' ? rawKeyboardInset : 0;
 
   useEffect(() => {
@@ -125,6 +125,7 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
     <View
       className="flex-1 bg-black/80 justify-end"
       style={{ paddingBottom: androidKeyboardInset }}
+      onLayout={onContainerLayout}
     >
       <View className="bg-garage-card rounded-t-3xl border-t border-white/10 p-6 max-h-[90%]">
         {/* Modal Header */}

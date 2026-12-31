@@ -44,7 +44,7 @@ export const EditRefuelModal: React.FC<EditRefuelModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const updateRefuel = useUpdateRefuel();
-  const rawKeyboardInset = useKeyboardBottomInset();
+  const { inset: rawKeyboardInset, onContainerLayout } = useKeyboardBottomInset();
   const androidKeyboardInset = Platform.OS === 'android' ? rawKeyboardInset : 0;
 
   const [refuelDate, setRefuelDate] = useState('');
@@ -127,7 +127,7 @@ export const EditRefuelModal: React.FC<EditRefuelModalProps> = ({
   };
 
   const modalBody = (
-    <View className="flex-1 justify-end bg-black/60" style={{ paddingBottom: androidKeyboardInset }}>
+    <View className="flex-1 justify-end bg-black/60" style={{ paddingBottom: androidKeyboardInset }} onLayout={onContainerLayout}>
       <View className="bg-slate-900 border-t border-slate-800 rounded-t-3xl max-h-[88%] flex-1 justify-between p-6">
           {/* Header */}
           <View className="flex-row items-center justify-between pb-4 border-b border-slate-800">

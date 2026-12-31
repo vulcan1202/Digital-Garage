@@ -57,7 +57,7 @@ export const AddRecurringExpenseModal: React.FC<AddRecurringExpenseModalProps> =
   const [notes, setNotes] = useState('');
   const [notice, setNotice] = useState<string | undefined>('');
 
-  const rawKeyboardInset = useKeyboardBottomInset();
+  const { inset: rawKeyboardInset, onContainerLayout } = useKeyboardBottomInset();
   const androidKeyboardInset = Platform.OS === 'android' ? rawKeyboardInset : 0;
 
   // 當開啟或切換類別時，觸發 Smart Pre-fill 自動帶入
@@ -149,6 +149,7 @@ export const AddRecurringExpenseModal: React.FC<AddRecurringExpenseModalProps> =
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1 justify-end bg-black/80"
+        onLayout={onContainerLayout}
       >
         <View
           style={{ paddingBottom: Math.max(androidKeyboardInset, 20) }}

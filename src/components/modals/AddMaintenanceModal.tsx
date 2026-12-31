@@ -77,7 +77,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
   }, [visible, initialRecordType]);
 
   const createMaintenanceMutation = useCreateMaintenanceRecord();
-  const rawKeyboardInset = useKeyboardBottomInset();
+  const { inset: rawKeyboardInset, onContainerLayout } = useKeyboardBottomInset();
   const androidKeyboardInset = Platform.OS === 'android' ? rawKeyboardInset : 0;
 
   // 即時計算有效總計金額
@@ -301,7 +301,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
   const isFormLocked = isSubmitting || createMaintenanceMutation.isPending || isUploadingPhotos;
 
   const modalBody = (
-    <View className="flex-1 bg-black/80 justify-end" style={{ paddingBottom: androidKeyboardInset }}>
+    <View className="flex-1 bg-black/80 justify-end" style={{ paddingBottom: androidKeyboardInset }} onLayout={onContainerLayout}>
       <View className="bg-garage-card rounded-t-3xl border-t border-white/10 p-6 max-h-[88%] flex-1 justify-between">
         {/* Modal Header */}
         <View className="flex-row items-center justify-between pb-4 border-b border-white/[0.08]">

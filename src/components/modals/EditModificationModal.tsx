@@ -54,7 +54,7 @@ export const EditModificationModal: React.FC<EditModificationModalProps> = ({
   const [note, setNote] = useState('');
 
   const updateModMutation = useUpdateModification();
-  const rawKeyboardInset = useKeyboardBottomInset();
+  const { inset: rawKeyboardInset, onContainerLayout } = useKeyboardBottomInset();
   const androidKeyboardInset = Platform.OS === 'android' ? rawKeyboardInset : 0;
 
   useEffect(() => {
@@ -129,7 +129,7 @@ export const EditModificationModal: React.FC<EditModificationModalProps> = ({
   if (!modification) return null;
 
   const modalBody = (
-    <View className="flex-1 bg-black/80 justify-end" style={{ paddingBottom: androidKeyboardInset }}>
+    <View className="flex-1 bg-black/80 justify-end" style={{ paddingBottom: androidKeyboardInset }} onLayout={onContainerLayout}>
       <View className="bg-garage-card rounded-t-3xl border-t border-white/10 p-6 max-h-[88%] flex-1 justify-between">
             {/* Modal Header */}
             <View className="flex-row items-center justify-between pb-4 border-b border-white/[0.08]">
