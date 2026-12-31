@@ -200,7 +200,7 @@ export const VehicleTimelineScreen: React.FC<VehicleTimelineScreenProps> = ({
           id: item.event_id,
           vehicle_id: vehicleId,
           refuel_date: item.event_date,
-          mileage: item.mileage,
+          mileage: item.mileage ?? 0,
           volume: 0,
           price_per_unit: null,
           total_cost: item.cost,
@@ -220,7 +220,7 @@ export const VehicleTimelineScreen: React.FC<VehicleTimelineScreenProps> = ({
           record_type: item.event_type === 'repair' ? 'repair' : 'maintenance',
           item_name: item.title,
           service_date: item.event_date,
-          mileage: item.mileage,
+          mileage: item.mileage ?? 0,
           cost: item.cost,
           shop_name: null,
           note: item.description,
@@ -369,7 +369,7 @@ export const VehicleTimelineScreen: React.FC<VehicleTimelineScreenProps> = ({
             <View className="flex-row items-center">
               <Ionicons name="speedometer-outline" size={14} color="#71717a" />
               <Text className="text-xs font-mono text-metal-300 ml-1.5">
-                {item.mileage.toLocaleString()} KM
+                {item.mileage != null ? `${item.mileage.toLocaleString()} KM` : '未記錄里程'}
               </Text>
             </View>
 

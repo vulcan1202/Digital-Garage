@@ -520,7 +520,7 @@ export type VehicleTimelineRow = {
   event_type: TimelineEventType;
   event_id: number;
   event_date: string;
-  mileage: number;
+  mileage: number | null; // vehicle_timeline view 允許 NULL（例：改裝未填 install_mileage）
   cost: number;
   title: string;
   description: string | null;
