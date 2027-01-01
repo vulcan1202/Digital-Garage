@@ -12,6 +12,7 @@ import {
   Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../hooks/useTheme';
 import { useKeyboardBottomInset } from '../../hooks/useKeyboardBottomInset';
 import { useCreateSettingSet } from '../../hooks/queries/useModifications';
@@ -36,6 +37,7 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
   currentVehicleMileage,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const { resolvedScheme } = useTheme();
   const isDark = resolvedScheme === 'dark';
   const today = new Date().toISOString().split('T')[0];
@@ -47,11 +49,21 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
   const [note, setNote] = useState('');
   const [isCurrent, setIsCurrent] = useState(true);
 
+  const makeDefaultParams = (): SettingParamInput[] => [
+    {
+      name: t('modifications.settingForm.defaultRebound'),
+      value: '9',
+      unit: t('modifications.settingForm.defaultUnit'),
+    },
+    {
+      name: t('modifications.settingForm.defaultCompression'),
+      value: '6',
+      unit: t('modifications.settingForm.defaultUnit'),
+    },
+  ];
+
   // 通用調校參數 (Generic Parameters)
-  const [params, setParams] = useState<SettingParamInput[]>([
-    { name: '前伸側阻尼 (Rebound)', value: '9', unit: '段' },
-    { name: '後壓側阻尼 (Compression)', value: '6', unit: '段' },
-  ]);
+  const [params, setParams] = useState<SettingParamInput[]>(makeDefaultParams);
 
   const createSettingSetMutation = useCreateSettingSet();
   const { inset: rawKeyboardInset, onContainerLayout } = useKeyboardBottomInset();
@@ -77,21 +89,18 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
     setMileage(currentVehicleMileage ? String(currentVehicleMileage) : '');
     setNote('');
     setIsCurrent(true);
-    setParams([
-      { name: '前伸側阻尼 (Rebound)', value: '9', unit: '段' },
-      { name: '後壓側阻尼 (Compression)', value: '6', unit: '段' },
-    ]);
+    setParams(makeDefaultParams());
   };
 
   const handleSubmit = async () => {
     if (!name.trim()) {
-      Alert.alert('資料不齊全', '設定組名稱 (Profile Name) 為必填。');
+      Alert.alert(t('modifications.settingForm.nameRequiredTitle'), t('modifications.settingForm.nameRequiredMsg'));
       return;
     }
 
     const mileageNum = mileage ? parseInt(mileage, 10) : null;
     if (mileage && (isNaN(mileageNum!) || mileageNum! < 0)) {
-      Alert.alert('里程數格式錯誤', '調校里程數必須為大於或等於 0 之整數。');
+      Alert.alert(t('modifications.settingForm.mileageTitle'), t('modifications.settingForm.mileageMsg'));
       return;
     }
 
@@ -116,12 +125,15 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
         settings: validParams,
       });
 
-      Alert.alert('調校設定組已建立', `「${name.trim()}」調校版本已保存！`);
+      Alert.alert(
+        t('modifications.settingForm.addSuccessTitle'),
+        t('modifications.settingForm.addSuccessMsg', { name: name.trim() })
+      );
       resetForm();
       onClose();
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : '調校版本建立失敗';
-      Alert.alert('建立失敗', message);
+      const message = err instanceof Error ? err.message : t('modifications.settingForm.addFailedMsg');
+      Alert.alert(t('modifications.settingForm.addFailedTitle'), message);
     }
   };
 
@@ -135,7 +147,7 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
                   VERSION PROFILE
                 </Text>
                 <Text className="text-xl font-bold text-metal-900 dark:text-ink-primary tracking-tight mt-0.5">
-                  新增調校設定組
+                  {t('modifications.settingForm.addTitle')}
                 </Text>
               </View>
               <TouchableOpacity
@@ -155,12 +167,12 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
               {/* Profile Name */}
               <View className="mb-4">
                 <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                  設定組名稱 PROFILE NAME *
+                  {t('modifications.settingForm.nameLabel')}
                 </Text>
                 <TextInput
                   value={name}
                   onChangeText={setName}
-                  placeholder="例: 大鵬灣賽道設定 Stage 2 / 跑山街道舒適模式"
+                  placeholder={t('modifications.settingForm.namePlaceholderAdd')}
                   placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                   className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
                 />
@@ -169,7 +181,7 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
               {/* Recorded Date & Mileage (嚴格區分 recorded_date 調校記錄日) */}
               <View className="flex-row gap-3 mb-4">
                 <DatePickerInput
-                  label="記錄日期 RECORDED DATE"
+                  label={t('modifications.settingForm.recordedDateLabel')}
                   value={recordedDate}
                   onChange={setRecordedDate}
                   maximumDate={new Date()}
@@ -178,12 +190,12 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
 
                 <View className="flex-1">
                   <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                    調校當下里程 (KM)
+                    {t('modifications.settingForm.mileageLabel')}
                   </Text>
                   <TextInput
                     value={mileage}
                     onChangeText={setMileage}
-                    placeholder="例: 16200"
+                    placeholder={t('modifications.settingForm.mileagePlaceholder')}
                     placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                     keyboardType="numeric"
                     className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
@@ -205,7 +217,7 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
                   {isCurrent && <Ionicons name="checkmark" size={14} color="#000" />}
                 </View>
                 <Text className="text-metal-900 dark:text-ink-primary font-mono text-xs">
-                  設為目前生效版本 (Active Profile)
+                  {t('modifications.settingForm.activeProfile')}
                 </Text>
               </TouchableOpacity>
 
@@ -213,14 +225,14 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
               <View className="mb-4">
                 <View className="flex-row items-center justify-between mb-2">
                   <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider">
-                    自訂細項參數 (DATA-DRIVEN PARAMETERS)
+                    {t('modifications.settingForm.paramsHeader')}
                   </Text>
                   <TouchableOpacity
                     onPress={handleAddParam}
                     className="flex-row items-center px-2 py-0.5 bg-black/[0.05] dark:bg-white/10 rounded"
                   >
                     <Ionicons name="add" size={12} color="#ff6b00" />
-                    <Text className="text-[10px] font-mono text-racing-orange ml-1">加參數</Text>
+                    <Text className="text-[10px] font-mono text-racing-orange ml-1">{t('modifications.settingForm.addParam')}</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -229,21 +241,21 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
                     <TextInput
                       value={p.name}
                       onChangeText={(val) => handleUpdateParam(idx, 'name', val)}
-                      placeholder="參數名稱 (例: 胎壓)"
+                      placeholder={t('modifications.settingForm.paramNamePlaceholder')}
                       placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                       className="flex-3 bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-lg px-2.5 py-2 text-metal-900 dark:text-ink-primary font-mono text-xs"
                     />
                     <TextInput
                       value={p.value}
                       onChangeText={(val) => handleUpdateParam(idx, 'value', val)}
-                      placeholder="數值"
+                      placeholder={t('modifications.settingForm.paramValuePlaceholder')}
                       placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                       className="flex-2 bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-lg px-2.5 py-2 text-racing-orange font-mono text-xs"
                     />
                     <TextInput
                       value={p.unit}
                       onChangeText={(val) => handleUpdateParam(idx, 'unit', val)}
-                      placeholder="單位"
+                      placeholder={t('modifications.settingForm.paramUnitPlaceholder')}
                       placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                       className="flex-1 bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-lg px-2 py-2 text-metal-600 dark:text-ink-muted font-mono text-xs"
                     />
@@ -260,12 +272,12 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
               {/* Note */}
               <View className="mb-6">
                 <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                  調校心得 / 備註 NOTE
+                  {t('modifications.settingForm.noteLabel')}
                 </Text>
                 <TextInput
                   value={note}
                   onChangeText={setNote}
-                  placeholder="胎壓熱胎 32psi，大鵬灣 14 號彎動態非常穩定"
+                  placeholder={t('modifications.settingForm.notePlaceholder')}
                   placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                   multiline
                   numberOfLines={2}
@@ -279,7 +291,7 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
                   onPress={onClose}
                   className="flex-1 py-3.5 rounded-full bg-black/[0.04] dark:bg-white/[0.05] border border-paper-border dark:border-garage-border items-center justify-center"
                 >
-                  <Text className="text-metal-700 dark:text-ink-secondary font-mono text-xs">取消</Text>
+                  <Text className="text-metal-700 dark:text-ink-secondary font-mono text-xs">{t('common.actions.cancel')}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -292,7 +304,7 @@ export const AddSettingSetModal: React.FC<AddSettingSetModalProps> = ({
                   ) : (
                     <>
                       <Text className="text-black font-bold font-mono text-xs mr-2">
-                        建立版本
+                        {t('modifications.settingForm.submitAdd')}
                       </Text>
                       <View className="w-5 h-5 rounded-full bg-black/20 items-center justify-center">
                         <Ionicons name="checkmark" size={12} color="#000" />

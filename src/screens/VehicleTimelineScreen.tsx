@@ -372,7 +372,7 @@ export const VehicleTimelineScreen: React.FC<VehicleTimelineScreenProps> = ({
             <View className="flex-row items-center">
               <Ionicons name="speedometer-outline" size={14} color="#71717a" />
               <Text className="text-xs font-mono text-metal-700 dark:text-ink-secondary ml-1.5">
-                {item.mileage != null ? `${item.mileage.toLocaleString()} KM` : '未記錄里程'}
+                {item.mileage != null ? `${item.mileage.toLocaleString()} KM` : t('vehicle.timeline.mileageNotRecorded')}
               </Text>
             </View>
 

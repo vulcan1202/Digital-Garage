@@ -1,6 +1,7 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import i18n from '../i18n';
 import { errorReporter } from '../services/errorReporter';
 
 interface Props {
@@ -51,17 +52,17 @@ export class ErrorBoundary extends Component<Props, State> {
           </View>
 
           <Text className="text-metal-900 dark:text-ink-primary text-xl font-bold tracking-wider mb-2 text-center">
-            車庫系統暫時異常
+            {i18n.t('errors.title')}
           </Text>
 
           <Text className="text-metal-600 dark:text-ink-muted text-sm text-center leading-6 mb-6">
-            應用程式畫面載入遭遇未預期問題，請嘗試重新載入。若問題持續發生，請聯絡車庫維運團隊。
+            {i18n.t('errors.description')}
           </Text>
 
           {this.state.errorCode ? (
             <View className="bg-paper-card/80 dark:bg-garage-card/80 border border-paper-border dark:border-garage-border rounded-lg px-4 py-2 mb-6">
               <Text className="text-metal-500 dark:text-ink-faint text-xs font-mono text-center">
-                代碼: {this.state.errorCode}
+                {i18n.t('errors.code', { code: this.state.errorCode })}
               </Text>
             </View>
           ) : null}
@@ -72,7 +73,7 @@ export class ErrorBoundary extends Component<Props, State> {
             className="w-full max-w-xs py-3.5 rounded-xl bg-metal-200 dark:bg-garage-elevated border border-black/10 dark:border-garage-borderHighlight items-center justify-center"
           >
             <Text className="text-amber-500 font-bold tracking-widest text-sm uppercase">
-              重新載入 (Try Again)
+              {i18n.t('errors.retry')}
             </Text>
           </TouchableOpacity>
         </View>

@@ -11,6 +11,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../hooks/useTheme';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -41,10 +42,12 @@ export const VehiclePhotoGalleryModal: React.FC<VehiclePhotoGalleryModalProps> =
   visible,
   onClose,
   vehicleId,
-  vehicleName = '車輛相簿',
+  vehicleName,
 }) => {
+  const { t } = useTranslation();
   const { resolvedScheme } = useTheme();
   const isDark = resolvedScheme === 'dark';
+  const displayName = vehicleName ?? t('photosHub.gallery.defaultName');
 
   const { data: photos = [], isLoading, refetch } = useVehiclePhotos(vehicleId);
   const queryClient = useQueryClient();
@@ -83,7 +86,7 @@ export const VehiclePhotoGalleryModal: React.FC<VehiclePhotoGalleryModalProps> =
       await queryClient.invalidateQueries({ queryKey: queryKeys.vehicles });
       await queryClient.invalidateQueries({ queryKey: queryKeys.vehicle(vehicleId) });
     } catch (err: any) {
-      Alert.alert('上傳失敗', err?.message || '相片上傳發生錯誤');
+      Alert.alert(t('photosHub.gallery.uploadFailedTitle'), err?.message || t('photosHub.gallery.uploadFailedMsg'));
     } finally {
       setIsUploading(false);
     }
@@ -96,10 +99,10 @@ export const VehiclePhotoGalleryModal: React.FC<VehiclePhotoGalleryModalProps> =
       {
         onSuccess: () => {
           refetch();
-          Alert.alert('成功', '已更新為愛車封面照');
+          Alert.alert(t('common.status.success'), t('photosHub.gallery.coverUpdatedMsg'));
         },
         onError: (err) => {
-          Alert.alert('設定失敗', err.message);
+          Alert.alert(t('photosHub.gallery.setCoverFailed'), err.message);
         },
       }
     );
@@ -108,14 +111,14 @@ export const VehiclePhotoGalleryModal: React.FC<VehiclePhotoGalleryModalProps> =
   // 處理刪除照片 (含確認提示與自動轉移封面)
   const handleDeletePhoto = (photoId: number, isCover: boolean) => {
     Alert.alert(
-      '刪除相片',
+      t('photosHub.gallery.deletePhotoTitle'),
       isCover
-        ? '此張為當前封面照。刪除後系統將自動將下一張照片設定為新封面，確定要刪除嗎？'
-        : '確定要刪除這張相片嗎？此操作無法復原。',
+        ? t('photosHub.gallery.deleteCoverConfirm')
+        : t('photosHub.gallery.deleteConfirmMsg'),
       [
-        { text: '取消', style: 'cancel' },
+        { text: t('common.actions.cancel'), style: 'cancel' },
         {
-          text: '確認刪除',
+          text: t('common.actions.confirmDelete'),
           style: 'destructive',
           onPress: () => {
             deletePhotoMutation.mutate(
@@ -126,7 +129,7 @@ export const VehiclePhotoGalleryModal: React.FC<VehiclePhotoGalleryModalProps> =
                   if (viewerIndex !== null) setViewerIndex(null);
                 },
                 onError: (err) => {
-                  Alert.alert('刪除失敗', err.message);
+                  Alert.alert(t('photosHub.gallery.deleteFailed'), err.message);
                 },
               }
             );
@@ -139,7 +142,7 @@ export const VehiclePhotoGalleryModal: React.FC<VehiclePhotoGalleryModalProps> =
   const viewerImages = photos.map((p) => ({
     uri: p.url,
     isCover: p.is_cover,
-    title: p.is_cover ? '★ 目前愛車封面' : undefined,
+    title: p.is_cover ? t('photosHub.gallery.coverViewerTitle') : undefined,
   }));
 
   return (
@@ -149,9 +152,9 @@ export const VehiclePhotoGalleryModal: React.FC<VehiclePhotoGalleryModalProps> =
           {/* Header */}
           <View className="flex-row items-center justify-between px-5 pt-5 pb-3 border-b border-paper-border dark:border-garage-border">
             <View>
-              <Text className="text-metal-900 dark:text-ink-primary text-lg font-bold font-sans">{vehicleName}</Text>
+              <Text className="text-metal-900 dark:text-ink-primary text-lg font-bold font-sans">{displayName}</Text>
               <Text className="text-metal-600 dark:text-ink-muted text-xs mt-0.5">
-                共 {photos.length} 張照片，點選可檢視大圖或設為封面
+                {t('photosHub.gallery.countHint', { count: photos.length })}
               </Text>
             </View>
             <TouchableOpacity
@@ -170,7 +173,7 @@ export const VehiclePhotoGalleryModal: React.FC<VehiclePhotoGalleryModalProps> =
               className="flex-1 py-2.5 px-3 rounded-xl bg-racing-orange/15 border border-racing-orange/40 flex-row items-center justify-center active:bg-racing-orange/25"
             >
               <Ionicons name="camera" size={16} color="#FF6B00" />
-              <Text className="text-racing-orange font-bold text-xs ml-1.5">拍照上傳</Text>
+              <Text className="text-racing-orange font-bold text-xs ml-1.5">{t('photosHub.gallery.cameraUpload')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -179,7 +182,7 @@ export const VehiclePhotoGalleryModal: React.FC<VehiclePhotoGalleryModalProps> =
               className="flex-1 py-2.5 px-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.05] border border-paper-border dark:border-garage-border flex-row items-center justify-center active:bg-black/10 dark:active:bg-white/20"
             >
               <Ionicons name="images" size={16} color={isDark ? '#fff' : '#18181b'} />
-              <Text className="text-metal-900 dark:text-ink-primary font-bold text-xs ml-1.5">從相簿選取</Text>
+              <Text className="text-metal-900 dark:text-ink-primary font-bold text-xs ml-1.5">{t('photosHub.gallery.librarySelect')}</Text>
             </TouchableOpacity>
           </View>
 
@@ -188,7 +191,7 @@ export const VehiclePhotoGalleryModal: React.FC<VehiclePhotoGalleryModalProps> =
             <View className="flex-row items-center justify-center py-2 bg-racing-orange/10 border-b border-racing-orange/20">
               <ActivityIndicator size="small" color="#FF6B00" />
               <Text className="text-racing-orange text-xs font-bold ml-2 font-mono">
-                壓縮與上傳相片中...
+                {t('photosHub.gallery.uploading')}
               </Text>
             </View>
           )}
@@ -197,14 +200,14 @@ export const VehiclePhotoGalleryModal: React.FC<VehiclePhotoGalleryModalProps> =
           {isLoading ? (
             <View className="py-20 items-center justify-center">
               <ActivityIndicator size="large" color="#FF6B00" />
-              <Text className="text-metal-600 dark:text-ink-muted text-xs mt-3">載入照片中...</Text>
+              <Text className="text-metal-600 dark:text-ink-muted text-xs mt-3">{t('photosHub.gallery.loadingPhotos')}</Text>
             </View>
           ) : photos.length === 0 ? (
             <View className="py-16 items-center justify-center px-6">
               <Ionicons name="images-outline" size={48} color="#71717a" />
-              <Text className="text-metal-600 dark:text-ink-muted text-sm font-bold mt-3">尚無愛車照片</Text>
+              <Text className="text-metal-600 dark:text-ink-muted text-sm font-bold mt-3">{t('photosHub.gallery.emptyTitle')}</Text>
               <Text className="text-metal-500 dark:text-ink-faint text-xs text-center mt-1">
-                立即拍照或上傳相簿照片，為您的愛車建立第一張帥氣封面！
+                {t('photosHub.gallery.emptyDesc')}
               </Text>
             </View>
           ) : (
@@ -233,14 +236,14 @@ export const VehiclePhotoGalleryModal: React.FC<VehiclePhotoGalleryModalProps> =
                     {item.is_cover ? (
                       <View className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-racing-orange border border-racing-orange/80 flex-row items-center shadow-lg">
                         <Ionicons name="star" size={10} color="#FFFFFF" />
-                        <Text className="text-ink-primary text-[9px] font-bold ml-0.5">封面</Text>
+                        <Text className="text-ink-primary text-[9px] font-bold ml-0.5">{t('photosHub.gallery.coverBadge')}</Text>
                       </View>
                     ) : (
                       <TouchableOpacity
                         onPress={() => handleSetCover(item.id)}
                         className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/60 border border-garage-borderHighlight active:bg-racing-orange/80"
                       >
-                        <Text className="text-ink-secondary text-[9px]">設封面</Text>
+                        <Text className="text-ink-secondary text-[9px]">{t('photosHub.gallery.setCoverShort')}</Text>
                       </TouchableOpacity>
                     )}
 

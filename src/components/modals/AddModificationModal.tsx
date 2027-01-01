@@ -13,9 +13,11 @@ import {
   Platform,
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../hooks/useTheme';
 import { useAddModification } from '../../hooks/queries/useModifications';
 import { ModificationCategory } from '../../types/database';
+import type { TranslationKey } from '../../i18n/types';
 import { storageService } from '../../services/storageService';
 import { modificationService } from '../../services/modificationService';
 import { PhotoPickerSection, SelectedPhoto } from '../PhotoPickerSection';
@@ -28,17 +30,17 @@ interface AddModificationModalProps {
   onClose: () => void;
 }
 
-const MOD_CATEGORIES: { label: string; value: ModificationCategory }[] = [
-  { label: '底盤懸吊', value: 'suspension' },
-  { label: '煞車制動', value: 'braking' },
-  { label: '動力引擎', value: 'engine' },
-  { label: '排氣系統', value: 'exhaust' },
-  { label: '進氣系統', value: 'intake' },
-  { label: '輪圈輪胎', value: 'wheels_tires' },
-  { label: '外觀套件', value: 'exterior' },
-  { label: '內裝部品', value: 'interior' },
-  { label: '電系電裝', value: 'electronics' },
-  { label: '其他配件', value: 'other' },
+const MOD_CATEGORIES: ModificationCategory[] = [
+  'suspension',
+  'braking',
+  'engine',
+  'exhaust',
+  'intake',
+  'wheels_tires',
+  'exterior',
+  'interior',
+  'electronics',
+  'other',
 ];
 
 export const AddModificationModal: React.FC<AddModificationModalProps> = ({
@@ -47,6 +49,7 @@ export const AddModificationModal: React.FC<AddModificationModalProps> = ({
   currentVehicleMileage,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const { resolvedScheme } = useTheme();
   const isDark = resolvedScheme === 'dark';
   const today = new Date().toISOString().split('T')[0];
@@ -89,20 +92,20 @@ export const AddModificationModal: React.FC<AddModificationModalProps> = ({
 
   const handleSubmit = async () => {
     if (!itemName.trim()) {
-      Alert.alert('資料不齊全', '改裝品項目名稱 (Item Name) 為必填。');
+      Alert.alert(t('modifications.addForm.nameRequiredTitle'), t('modifications.addForm.nameRequiredMsg'));
       return;
     }
 
     const installMileageNum = installMileage ? parseInt(installMileage, 10) : null;
     if (installMileage && (isNaN(installMileageNum!) || installMileageNum! < 0)) {
-      Alert.alert('里程數格式錯誤', '安裝里程數必須為大於或等於 0 之整數。');
+      Alert.alert(t('modifications.addForm.mileageTitle'), t('modifications.addForm.mileageMsg'));
       return;
     }
 
     const pPriceNum = purchasePrice ? parseFloat(purchasePrice) : 0;
     const iPriceNum = installPrice ? parseFloat(installPrice) : 0;
     if (isNaN(pPriceNum) || pPriceNum < 0 || isNaN(iPriceNum) || iPriceNum < 0) {
-      Alert.alert('費用格式錯誤', '購買金額與安裝工資必須為大於或等於 0 之數字。');
+      Alert.alert(t('modifications.addForm.priceTitle'), t('modifications.addForm.priceMsg'));
       return;
     }
 
@@ -139,12 +142,15 @@ export const AddModificationModal: React.FC<AddModificationModalProps> = ({
         }
       }
 
-      Alert.alert('改裝品登錄成功', `「${itemName.trim()}」已加入改裝庫！`);
+      Alert.alert(
+        t('modifications.addForm.successTitle'),
+        t('modifications.addForm.successMsg', { name: itemName.trim() })
+      );
       resetForm();
       onClose();
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : '改裝品新增失敗';
-      Alert.alert('新增失敗', message);
+      const message = err instanceof Error ? err.message : t('modifications.addForm.failedMsg');
+      Alert.alert(t('modifications.addForm.failedTitle'), message);
     } finally {
       setIsUploadingPhotos(false);
     }
@@ -160,7 +166,7 @@ export const AddModificationModal: React.FC<AddModificationModalProps> = ({
                   PERFORMANCE UPGRADE
                 </Text>
                 <Text className="text-xl font-bold text-metal-900 dark:text-ink-primary tracking-tight mt-0.5">
-                  登錄改裝套件
+                  {t('modifications.addForm.header')}
                 </Text>
               </View>
               <TouchableOpacity
@@ -180,15 +186,15 @@ export const AddModificationModal: React.FC<AddModificationModalProps> = ({
               {/* 改裝類別選擇器 (Horizontal Pill Selector) */}
               <View className="mb-4">
                 <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-2">
-                  改裝類別 CATEGORY
+                  {t('modifications.addForm.categoryLabel')}
                 </Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                   {MOD_CATEGORIES.map((c) => {
-                    const isSelected = category === c.value;
+                    const isSelected = category === c;
                     return (
                       <TouchableOpacity
-                        key={c.value}
-                        onPress={() => setCategory(c.value)}
+                        key={c}
+                        onPress={() => setCategory(c)}
                         className={`px-3 py-1.5 rounded-lg border ${
                           isSelected
                             ? 'bg-purple-500/20 border-purple-500'
@@ -200,7 +206,7 @@ export const AddModificationModal: React.FC<AddModificationModalProps> = ({
                             isSelected ? 'text-purple-400' : 'text-metal-600 dark:text-ink-muted'
                           }`}
                         >
-                          {c.label}
+                          {t(`modifications.categories.${c}` as TranslationKey)}
                         </Text>
                       </TouchableOpacity>
                     );
@@ -211,12 +217,12 @@ export const AddModificationModal: React.FC<AddModificationModalProps> = ({
               {/* 項目名稱 */}
               <View className="mb-4">
                 <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                  改裝項目 ITEM NAME *
+                  {t('modifications.addForm.itemNameLabel')}
                 </Text>
                 <TextInput
                   value={itemName}
                   onChangeText={setItemName}
-                  placeholder="例: KW V3 雙向阻尼可調避震器"
+                  placeholder={t('modifications.addForm.itemNamePlaceholder')}
                   placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                   className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
                 />
@@ -226,12 +232,12 @@ export const AddModificationModal: React.FC<AddModificationModalProps> = ({
               <View className="flex-row gap-3 mb-4">
                 <View className="flex-1">
                   <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                    廠牌 BRAND
+                    {t('modifications.addForm.brandLabel')}
                   </Text>
                   <TextInput
                     value={brand}
                     onChangeText={setBrand}
-                    placeholder="例: KW Suspensions"
+                    placeholder={t('modifications.addForm.brandPlaceholder')}
                     placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                     className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
                   />
@@ -239,12 +245,12 @@ export const AddModificationModal: React.FC<AddModificationModalProps> = ({
 
                 <View className="flex-1">
                   <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                    型號 MODEL
+                    {t('modifications.addForm.modelLabel')}
                   </Text>
                   <TextInput
                     value={model}
                     onChangeText={setModel}
-                    placeholder="例: Variant 3"
+                    placeholder={t('modifications.addForm.modelPlaceholder')}
                     placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                     className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
                   />
@@ -254,7 +260,7 @@ export const AddModificationModal: React.FC<AddModificationModalProps> = ({
               {/* 購買日與安裝日 */}
               <View className="flex-row gap-3 mb-4">
                 <DatePickerInput
-                  label="購買日期 PURCHASE DATE"
+                  label={t('modifications.addForm.purchaseDateLabel')}
                   value={purchaseDate}
                   onChange={setPurchaseDate}
                   maximumDate={new Date()}
@@ -262,7 +268,7 @@ export const AddModificationModal: React.FC<AddModificationModalProps> = ({
                 />
 
                 <DatePickerInput
-                  label="安裝日期 INSTALL DATE"
+                  label={t('modifications.addForm.installDateLabel')}
                   value={installDate}
                   onChange={setInstallDate}
                   maximumDate={new Date()}
@@ -273,12 +279,12 @@ export const AddModificationModal: React.FC<AddModificationModalProps> = ({
               {/* 安裝里程 */}
               <View className="mb-4">
                 <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                  安裝里程 (KM)
+                  {t('modifications.addForm.installMileageLabel')}
                 </Text>
                 <TextInput
                   value={installMileage}
                   onChangeText={setInstallMileage}
-                  placeholder="例: 15000"
+                  placeholder={t('modifications.addForm.installMileagePlaceholder')}
                   placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                   keyboardType="numeric"
                   className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
@@ -289,7 +295,7 @@ export const AddModificationModal: React.FC<AddModificationModalProps> = ({
               <View className="flex-row gap-3 mb-4">
                 <View className="flex-1">
                   <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                    套件價格 PURCHASE ($)
+                    {t('modifications.addForm.purchasePriceLabel')}
                   </Text>
                   <TextInput
                     value={purchasePrice}
@@ -303,7 +309,7 @@ export const AddModificationModal: React.FC<AddModificationModalProps> = ({
 
                 <View className="flex-1">
                   <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                    安裝工資 INSTALL ($)
+                    {t('modifications.addForm.installPriceLabel')}
                   </Text>
                   <TextInput
                     value={installPrice}
@@ -319,12 +325,12 @@ export const AddModificationModal: React.FC<AddModificationModalProps> = ({
               {/* 施工店家與備註 */}
               <View className="mb-4">
                 <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                  施工改裝廠 SHOP NAME
+                  {t('modifications.addForm.shopLabel')}
                 </Text>
                 <TextInput
                   value={shopName}
                   onChangeText={setShopName}
-                  placeholder="例: 狂暴輪速底盤專業工程"
+                  placeholder={t('modifications.addForm.shopPlaceholder')}
                   placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                   className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
                 />
@@ -332,12 +338,12 @@ export const AddModificationModal: React.FC<AddModificationModalProps> = ({
 
               <View className="mb-6">
                 <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                  備註說明 NOTE
+                  {t('modifications.addForm.noteLabel')}
                 </Text>
                 <TextInput
                   value={note}
                   onChangeText={setNote}
-                  placeholder="包含前後高低配重調整、四輪定位設定完成"
+                  placeholder={t('modifications.addForm.notePlaceholder')}
                   placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                   multiline
                   numberOfLines={2}
@@ -350,8 +356,8 @@ export const AddModificationModal: React.FC<AddModificationModalProps> = ({
                 photos={selectedPhotos}
                 onChangePhotos={setSelectedPhotos}
                 maxPhotos={5}
-                title="改裝實品/安裝相片"
-                subtitle="上傳配件開箱或上車照片（等比壓縮至1920px）"
+                title={t('modifications.addForm.photosTitle')}
+                subtitle={t('modifications.addForm.photosSubtitle')}
               />
 
               {/* Action Buttons */}
@@ -361,7 +367,7 @@ export const AddModificationModal: React.FC<AddModificationModalProps> = ({
                   disabled={addModMutation.isPending || isUploadingPhotos}
                   className="flex-1 py-3.5 rounded-full bg-black/[0.04] dark:bg-white/[0.05] border border-paper-border dark:border-garage-border items-center justify-center"
                 >
-                  <Text className="text-metal-700 dark:text-ink-secondary font-mono text-xs">取消</Text>
+                  <Text className="text-metal-700 dark:text-ink-secondary font-mono text-xs">{t('common.actions.cancel')}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -374,7 +380,7 @@ export const AddModificationModal: React.FC<AddModificationModalProps> = ({
                   ) : (
                     <>
                       <Text className="text-ink-primary font-bold font-mono text-xs mr-2">
-                        入庫改裝套件
+                        {t('modifications.addForm.submitBtn')}
                       </Text>
                       <View className="w-5 h-5 rounded-full bg-white/20 items-center justify-center">
                         <Ionicons name="checkmark" size={12} color="#fff" />

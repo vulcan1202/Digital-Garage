@@ -11,8 +11,8 @@
 測試項目                                    測試規模 / 結果
 ======================================================================
 TypeScript Static Typecheck (tsc)          PASS (0 Errors, 全專案型別零錯誤)
-Frontend Jest Test Suites (npm test)       PASS (27 Suites / 158 Tests 全數通過)
-Backend Go Test Suites (go test)           PASS (100% Passed)
+Frontend Jest Test Suites (npm test)       PASS (35 Suites / 275 Tests 全數通過)
+Backend Vitest Suites (npm test)           PASS (12 Files / 97 Tests 全數通過)
 Android Release APK Build                  PASS (數位車庫_DigitalGarage.apk, 82.08 MB)
 Cloud Run API Health Endpoint              PASS (GET 200 OK / HEAD 204 No Content)
 ======================================================================
@@ -35,7 +35,7 @@ Cloud Run API Health Endpoint              PASS (GET 200 OK / HEAD 204 No Conten
 14. **Recurring Expenses & Month Clamping**：規費生命週期、智慧預填、出廠日交易連動與月末天數防溢位截斷。
 15. **Global DatePicker & Vehicle Date Sync**：Dark-Metal 日期挑選器封裝、出廠年份自動解析、西元前導補零與未來日期防護邊界。
 16. **Server Status & Piggyback Latency**：零輪詢附帶測速、極簡 HEAD 204 探活、即時 RTT 延遲計算與網路中斷離線自適應。
-17. **Global i18n & Dictionary Matrix**：雙向 100% 鍵值對稱、禁止空字串葉節點、動態插值參數對齊、不可變技術標記保留與英文純度校驗。
+17. **Global i18n & Dictionary Matrix**：雙向 100% 鍵值對稱、禁止空字串葉節點、動態插值參數對齊、不可變技術標記保留與英文純度校驗，以及「硬編碼零容忍」原始碼掃描（`src/components`、`src/screens` 不得殘留硬編碼 CJK 字串，唯一 allowlist 為 `LanguageSwitcher` 語言自稱「繁中」標籤）。
 
 ---
 
@@ -71,7 +71,7 @@ Cloud Run API Health Endpoint              PASS (GET 200 OK / HEAD 204 No Conten
 
 ### 前置需求
 * Node.js `>= 18.0.0`
-* Go `>= 1.24`
+* Cloudflare Workers（Wrangler CLI，後端為 Hono Worker）
 * Android Studio 與 Android SDK（用於 Android 實機/模擬器除錯）
 
 ### 行動端前端 (Frontend)
@@ -94,11 +94,14 @@ npm run start
 # 1. 進入後端目錄
 cd backend
 
-# 2. 執行全量 Go 單元測試
-go test -v ./... -count=1
+# 2. 執行全量後端 Vitest 測試
+npm test
 
-# 3. 啟動本地 API 伺服器
-go run cmd/api/main.go
+# 3. 啟動本地 API 開發伺服器
+npm run dev
+
+# 4. 部署至 Cloudflare Workers
+npm run deploy
 ```
 
 ---
@@ -134,7 +137,7 @@ go run cmd/api/main.go
 
 | 階段代號 | 範疇定義 | 驗收狀態 |
 | :--- | :--- | :---: |
-| **P0** | Backend Stability (Go API 服務基礎與 JWT 認證) | ✅ Completed |
+| **P0** | Backend Stability (Hono Workers API 服務基礎與 JWT 認證) | ✅ Completed |
 | **P1-1** | Vehicle Lifecycle (車輛核心模型與入庫里程保護) | ✅ Completed |
 | **P1-2** | Cost Analytics (多維度月度成本分析與 TCO 運算) | ✅ Completed |
 | **P1-3** | UI / UX + Information Architecture (車輛座艙 6 大模組分頁架構) | ✅ Completed |

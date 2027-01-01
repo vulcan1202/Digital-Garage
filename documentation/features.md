@@ -27,6 +27,13 @@
   * 後端 `GET /api/v1/fuel-prices?date=YYYY-MM-DD` 由 Cloudflare Worker 代理抓取中油開放資料（`AbortSignal.timeout(4000)`、4 秒逾時降級），正規化後存入 `FuelPrices` 快照；每週一 00:05／08:05（台灣時間）由 Cron Trigger 預熱，查詢時再以 lazy refresh 補強。
   * 新增加油 Modal 依「油品＋加油日期」自動填入參考單價並重算總金額；支援離線快取（`DG_CACHE_FUEL_PRICES`，生效日晚於加油日或差距 >= 7 天不套用）、手動改價覆寫（改日期保留、切換油品或按「重設為牌價」回復自動）、預設油品跟隨車輛設定。
   * 狀態決策抽離為 `src/utils/fuelPrice.ts` 純函式（`resolveFuelPriceState`、`isQuoteApplicable`、`resolveDefaultFuelType`），不阻擋送出，查無油價時退回手動輸入。
+* **加油量／總金額互補與儲存閘門 (`refuelComplement.ts`)**：
+  * 公升數（V）與總金額（T）至少填其一；儲存時才進行最終互補與驗證（`handleSubmit` 為唯一計算入口，不在輸入途中自動改寫使用者數值）。
+  * 僅填 V＋有效單價（P）→ 自動補 `T = round(V × P)`（四捨五入至整數）；僅填 T＋有效 P → 自動補 `V = round2(T ÷ P)`（保留 2 位小數）；兩者皆填則照原值送出、互不覆蓋。
+  * 逐欄位手動／自動狀態保護：使用者手動輸入過的欄位不被覆寫，主動清空後才回復自動狀態；總金額輸入框採 `number-pad` 並僅保留 0–9 數字，全鏈路維持整數。
+  * 缺值防禦：V 與 T 皆空、僅填其一但 P 缺失／無效（P <= 0 或非數值）、或互補結果非有限數時，以 Alert 明確回報並中止，不觸發 mutation、不樂觀更新、不入離線佇列。
+  * 里程倒退防護：新增／編輯加油紀錄時，新里程不得低於「依日期最新的一筆歷程紀錄（加油、保養、維修、改裝等）」之里程；編輯時排除自身紀錄。最新里程掃描失敗時退化為不阻擋（里程必填檢查仍有效）。
+  * 已知限制：反向計算 V 取 2 位小數，故手動 T 與 `V × P` 可能存在小於 1 元的捨入誤差。
 
 ---
 
@@ -147,7 +154,8 @@
   * 繁體中文：`src/i18n/locales/zh-TW.json`
   * 美式英文：`src/i18n/locales/en-US.json`
   * 雙向結構 100% 鍵值對稱，零空白葉節點，變數插值參數格式統一。
-* **純前端表現層隔離**：完全不更動資料庫與後端 Go API，車主自行輸入之品牌、車型、零件名稱與備註皆原樣保留，不進行機器翻譯污染。
+* **純前端表現層隔離**：完全不更動資料庫與後端 API（Node.js / Hono on Cloudflare Workers + PostgreSQL），車主自行輸入之品牌、車型、零件名稱與備註皆原樣保留，不進行機器翻譯污染。
+* **硬編碼字串零容忍**：`src/components/**` 與 `src/screens/**` 所有 UI 文案（Alert、placeholder、按鈕、空狀態、表單標籤）一律透過 `t()` 取得；`i18n.test.ts` 內建原始碼掃描測試（剝除註解與 `console` 訊息）防止硬編碼 CJK 回歸，唯一 allowlist 為 `LanguageSwitcher` 語言自稱「繁中」標籤（依設計不翻譯）。英文語系亦禁止殘留 CJK 字元。
 * **Zero-Flash 開機水合門禁**：以 `expo-secure-store` 持久化語系與雙語開關，於 App Root 設置 `LanguageProvider` 水合閘門，避免啟動畫面與主介面語系跳轉閃爍。
 * **BilingualText 5 大決策矩陣**：
   1. `zh-TW` 且 `isBilingual: true` -> 繁中主標題＋英文副標題

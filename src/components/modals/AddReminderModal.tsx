@@ -13,6 +13,7 @@ import {
   Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../hooks/useTheme';
 import { useAddReminder } from '../../hooks/queries/useReminders';
 import { DatePickerInput } from '../common/DatePickerInput';
@@ -39,6 +40,7 @@ export const AddReminderModal: React.FC<AddReminderModalProps> = ({
   );
   const [baseDate, setBaseDate] = useState(today);
 
+  const { t } = useTranslation();
   const { resolvedScheme } = useTheme();
   const isDark = resolvedScheme === 'dark';
   const addReminderMutation = useAddReminder();
@@ -55,7 +57,7 @@ export const AddReminderModal: React.FC<AddReminderModalProps> = ({
 
   const handleSubmit = async () => {
     if (!itemName.trim()) {
-      Alert.alert('資料不齊全', '請填寫保養提醒項目名稱 (例: 更換機油、煞車油檢驗)。');
+      Alert.alert(t('maintenance.reminderModal.nameRequiredTitle'), t('maintenance.reminderModal.nameRequiredMsg'));
       return;
     }
 
@@ -68,15 +70,15 @@ export const AddReminderModal: React.FC<AddReminderModalProps> = ({
 
     if (!hasValidKm && !hasValidMonths) {
       Alert.alert(
-        '週期限制不符',
-        '依資料庫約束，至少必須提供一種正整數週期：「週期公里數」或「週期月數」大於 0。'
+        t('maintenance.reminderModal.intervalTitle'),
+        t('maintenance.reminderModal.intervalMsg')
       );
       return;
     }
 
     const baseKmNum = baseMileage ? parseInt(baseMileage, 10) : null;
     if (baseMileage && (isNaN(baseKmNum!) || baseKmNum! < 0)) {
-      Alert.alert('基準里程錯誤', '基準里程必須為大於或等於 0 之整數。');
+      Alert.alert(t('maintenance.reminderModal.baseMileageTitle'), t('maintenance.reminderModal.baseMileageMsg'));
       return;
     }
 
@@ -91,12 +93,15 @@ export const AddReminderModal: React.FC<AddReminderModalProps> = ({
         status: 'active',
       });
 
-      Alert.alert('提醒雷達設定完成', `「${itemName.trim()}」保養雷達已啟動！`);
+      Alert.alert(
+        t('maintenance.reminderModal.successTitle'),
+        t('maintenance.reminderModal.successMsg', { name: itemName.trim() })
+      );
       resetForm();
       onClose();
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : '提醒設定失敗';
-      Alert.alert('設定失敗', message);
+      const message = err instanceof Error ? err.message : t('maintenance.reminderModal.failedMsg');
+      Alert.alert(t('maintenance.reminderModal.failedTitle'), message);
     }
   };
 
@@ -110,7 +115,7 @@ export const AddReminderModal: React.FC<AddReminderModalProps> = ({
                   RADAR CRON MONITOR
                 </Text>
                 <Text className="text-xl font-bold text-metal-900 dark:text-ink-primary tracking-tight mt-0.5">
-                  設定保養週期雷達
+                  {t('maintenance.reminderModal.title')}
                 </Text>
               </View>
               <TouchableOpacity
@@ -130,12 +135,12 @@ export const AddReminderModal: React.FC<AddReminderModalProps> = ({
               {/* 提醒項目名稱 */}
               <View className="mb-4">
                 <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                  保養提醒項目 ITEM NAME *
+                  {t('maintenance.reminderModal.itemNameLabel')}
                 </Text>
                 <TextInput
                   value={itemName}
                   onChangeText={setItemName}
-                  placeholder="例: 機油更換 / 變速箱油 / 火星塞檢測"
+                  placeholder={t('maintenance.reminderModal.itemNamePlaceholder')}
                   placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                   className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
                 />
@@ -145,7 +150,7 @@ export const AddReminderModal: React.FC<AddReminderModalProps> = ({
               <View className="flex-row gap-3 mb-4">
                 <View className="flex-1">
                   <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                    週期公里 INTERVAL (KM)
+                    {t('maintenance.reminderModal.intervalKmLabel')}
                   </Text>
                   <TextInput
                     value={intervalKm}
@@ -159,7 +164,7 @@ export const AddReminderModal: React.FC<AddReminderModalProps> = ({
 
                 <View className="flex-1">
                   <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                    週期月數 INTERVAL (MONTHS)
+                    {t('maintenance.reminderModal.intervalMonthsLabel')}
                   </Text>
                   <TextInput
                     value={intervalMonths}
@@ -176,12 +181,12 @@ export const AddReminderModal: React.FC<AddReminderModalProps> = ({
               <View className="flex-row gap-3 mb-6">
                 <View className="flex-1">
                   <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                    起算基準里程 BASE (KM)
+                    {t('maintenance.reminderModal.baseMileageLabel')}
                   </Text>
                   <TextInput
                     value={baseMileage}
                     onChangeText={setBaseMileage}
-                    placeholder="例: 10000"
+                    placeholder={t('maintenance.reminderModal.baseMileagePlaceholder')}
                     placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                     keyboardType="numeric"
                     className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
@@ -189,11 +194,11 @@ export const AddReminderModal: React.FC<AddReminderModalProps> = ({
                 </View>
 
                 <DatePickerInput
-                  label="起算基準日期 BASE DATE"
+                  label={t('maintenance.reminderModal.baseDateLabel')}
                   value={baseDate}
                   onChange={setBaseDate}
                   maximumDate={new Date()}
-                  placeholder="點擊選取基準日"
+                  placeholder={t('maintenance.reminderModal.baseDatePlaceholder')}
                   containerClassName="flex-1"
                 />
               </View>
@@ -204,7 +209,7 @@ export const AddReminderModal: React.FC<AddReminderModalProps> = ({
                   onPress={onClose}
                   className="flex-1 py-3.5 rounded-full bg-black/[0.04] dark:bg-white/[0.05] border border-paper-border dark:border-garage-border items-center justify-center"
                 >
-                  <Text className="text-metal-700 dark:text-ink-secondary font-mono text-xs">取消</Text>
+                  <Text className="text-metal-700 dark:text-ink-secondary font-mono text-xs">{t('common.actions.cancel')}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -217,7 +222,7 @@ export const AddReminderModal: React.FC<AddReminderModalProps> = ({
                   ) : (
                     <>
                       <Text className="text-black font-bold font-mono text-xs mr-2">
-                        啟動雷達監測
+                        {t('maintenance.reminderModal.submitBtn')}
                       </Text>
                       <View className="w-5 h-5 rounded-full bg-black/20 items-center justify-center">
                         <Ionicons name="pulse-outline" size={12} color="#000" />

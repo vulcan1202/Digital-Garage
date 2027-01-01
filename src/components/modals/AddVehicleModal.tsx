@@ -25,6 +25,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../hooks/useTheme';
 
 import { VehicleType, FuelType } from '../../types/database';
+import type { TranslationKey } from '../../i18n/types';
 
 interface AddVehicleModalProps {
   visible: boolean;
@@ -32,15 +33,15 @@ interface AddVehicleModalProps {
   onCreated?: (newId: number) => void;
 }
 
-const FUEL_TYPES: { label: string; value: FuelType }[] = [
-  { label: '92 無鉛汽油', value: 'gasoline_92' },
-  { label: '95 無鉛汽油', value: 'gasoline_95' },
-  { label: '98 無鉛汽油', value: 'gasoline_98' },
-  { label: '一般柴油', value: 'diesel' },
-  { label: '頂級柴油', value: 'premium_diesel' },
-  { label: '純電 (Electric)', value: 'electric' },
-  { label: '油電混合 (Hybrid)', value: 'hybrid' },
-  { label: '其他動力', value: 'other' },
+const FUEL_TYPES: FuelType[] = [
+  'gasoline_92',
+  'gasoline_95',
+  'gasoline_98',
+  'diesel',
+  'premium_diesel',
+  'electric',
+  'hybrid',
+  'other',
 ];
 
 export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
@@ -92,7 +93,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
     }
 
     if (!vehicleType) {
-      Alert.alert(t('common.status.error'), '請選擇車輛類型');
+      Alert.alert(t('common.status.error'), t('vehicle.form.selectVehicleType'));
       return;
     }
 
@@ -110,13 +111,13 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
 
     const priceNum = purchasePrice ? parseFloat(purchasePrice) : null;
     if (purchasePrice && (isNaN(priceNum!) || priceNum! < 0)) {
-      Alert.alert('購車金額格式錯誤', '購車金額必須為大於或等於 0 之數字。');
+      Alert.alert(t('vehicle.form.addPriceTitle'), t('vehicle.form.addPriceMsg'));
       return;
     }
 
     const ccNum = engineDisplacement ? parseInt(engineDisplacement, 10) : null;
     if (engineDisplacement && (isNaN(ccNum!) || ccNum! <= 0)) {
-      Alert.alert('排氣量格式錯誤', '排氣量 (cc) 必須為大於 0 之正整數。');
+      Alert.alert(t('vehicle.form.displacementTitle'), t('vehicle.form.addDisplacementMsg'));
       return;
     }
 
@@ -163,20 +164,23 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
         await queryClient.invalidateQueries({ queryKey: queryKeys.vehicle(created.id) });
       }
 
-      Alert.alert('車輛登錄成功', `${created.brand} ${created.model} 已加入您的車庫！`);
+      Alert.alert(
+        t('vehicle.form.createSuccessTitle'),
+        t('vehicle.form.createSuccessMsg', { brand: created.brand, model: created.model })
+      );
       resetForm();
       onClose();
       if (onCreated) {
         onCreated(created.id);
       }
     } catch (err: unknown) {
-      let message = err instanceof Error ? err.message : '車輛新增失敗';
+      let message = err instanceof Error ? err.message : t('vehicle.form.createFailedMsg');
       if (message.includes('vehicle_type') || message.includes('not-null') || message.includes('not null')) {
-        message = '請選擇車輛類型（汽車、機車或其他）';
+        message = t('vehicle.form.typeRequiredMsg');
       } else if (message.includes('failed to') || message.includes('SQLSTATE') || message.includes('ERROR:')) {
-        message = '系統處理資料時發生異常，請稍後再試';
+        message = t('vehicle.form.systemErrorMsg');
       }
-      Alert.alert('新增失敗', message);
+      Alert.alert(t('vehicle.form.createFailedTitle'), message);
     } finally {
       setIsUploadingPhotos(false);
     }
@@ -196,7 +200,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
               FLEET ONBOARDING
             </Text>
             <Text className="text-xl font-bold text-metal-900 dark:text-ink-primary tracking-tight mt-0.5">
-              新增愛車入庫
+              {t('vehicle.form.addHeader')}
             </Text>
           </View>
           <TouchableOpacity
@@ -216,14 +220,14 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
           {/* Vehicle Type Selector (必填，無預設值) */}
           <View className="mb-4">
             <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-2">
-              車輛類型 VEHICLE TYPE *
+              {t('vehicle.form.vehicleTypeLabel')}
             </Text>
             <View className="flex-row gap-2">
               {(
                 [
-                  { type: 'car', label: '汽車 Car', icon: 'car-sport' },
-                  { type: 'motorcycle', label: '機車 Moto', icon: 'bicycle' },
-                  { type: 'other', label: '其他 Other', icon: 'grid' },
+                  { type: 'car', labelKey: 'vehicle.form.typeCar', icon: 'car-sport' },
+                  { type: 'motorcycle', labelKey: 'vehicle.form.typeMotorcycle', icon: 'bicycle' },
+                  { type: 'other', labelKey: 'vehicle.form.typeOther', icon: 'grid' },
                 ] as const
               ).map((item) => {
                 const isSelected = vehicleType === item.type;
@@ -247,7 +251,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                         isSelected ? 'text-racing-orange' : 'text-metal-600 dark:text-ink-muted'
                       }`}
                     >
-                      {item.label}
+                      {t(item.labelKey)}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -259,12 +263,12 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
           <View className="flex-row gap-3 mb-4">
             <View className="flex-1">
               <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                廠牌 BRAND *
+                {t('vehicle.form.brandLabel')}
               </Text>
               <TextInput
                 value={brand}
                 onChangeText={setBrand}
-                placeholder="例: Porsche / Ducati"
+                placeholder={t('vehicle.form.brandPlaceholder')}
                 placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                 className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
               />
@@ -272,12 +276,12 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
 
             <View className="flex-1">
               <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                車型 MODEL *
+                {t('vehicle.form.modelLabel')}
               </Text>
               <TextInput
                 value={model}
                 onChangeText={setModel}
-                placeholder="例: 911 GT3 / Panigale V4"
+                placeholder={t('vehicle.form.modelPlaceholder')}
                 placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                 className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
               />
@@ -288,12 +292,12 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
           <View className="flex-row gap-3 mb-4">
             <View className="flex-1">
               <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                車牌號碼 PLATE
+                {t('vehicle.form.plateLabel')}
               </Text>
               <TextInput
                 value={licensePlate}
                 onChangeText={setLicensePlate}
-                placeholder="例: RAC-8888"
+                placeholder={t('vehicle.form.platePlaceholder')}
                 placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                 autoCapitalize="characters"
                 className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
@@ -302,12 +306,12 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
 
             <View className="flex-1">
               <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                排氣量 DISPLACEMENT (CC)
+                {t('vehicle.form.displacementLabel')}
               </Text>
               <TextInput
                 value={engineDisplacement}
                 onChangeText={setEngineDisplacement}
-                placeholder="例: 3996 / 1103"
+                placeholder={t('vehicle.form.displacementPlaceholder')}
                 placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                 keyboardType="numeric"
                 className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
@@ -317,32 +321,35 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
 
           {/* Manufacture Date (出廠年月，自動解析年份) */}
           <DatePickerInput
-            label="行照出廠年月 MANUFACTURE YEAR/MONTH"
+            label={t('vehicle.form.manufactureLabel')}
             mode="month"
             value={manufactureDate}
             onChange={setManufactureDate}
             maximumDate={new Date()}
-            placeholder="YYYY-MM (點擊選取出廠年月)"
+            placeholder={t('vehicle.form.manufacturePlaceholder')}
             helperText={
               manufactureDate
-                ? `已自動解析出廠年份：${manufactureDate.split('-')[0]} 年（用於計算車齡與定檢頻率）`
-                : '選填，用於推算車齡與定檢頻率（未滿 5 年免檢、5~10 年每年 1 次、10 年以上每年 2 次）'
+                ? t('vehicle.form.manufactureHelperFilled', { year: manufactureDate.split('-')[0] })
+                : t('vehicle.form.manufactureHelperEmpty')
             }
             containerClassName="mb-4"
           />
 
           {/* Registration Date (行照原發照日，推算定檢視窗) */}
           <DatePickerInput
-            label="行照原發照日 REGISTRATION DATE"
+            label={t('vehicle.form.registrationLabel')}
             mode="date"
             value={registrationDate}
             onChange={setRegistrationDate}
             maximumDate={new Date()}
-            placeholder="YYYY-MM-DD (點擊選取原發照日期)"
+            placeholder={t('vehicle.form.registrationPlaceholder')}
             helperText={
               registrationDate
-                ? `法定定檢基準日：每年 ${registrationDate.split('-')[1]} 月 ${registrationDate.split('-')[2]} 日（前後各 1 個月為檢驗視窗）`
-                : '選填，法定定檢基準日，定期檢驗視窗將以此日期的月日為基準（前後各 1 個月有效）'
+                ? t('vehicle.form.registrationHelperFilled', {
+                    month: registrationDate.split('-')[1],
+                    day: registrationDate.split('-')[2],
+                  })
+                : t('vehicle.form.registrationHelperEmpty')
             }
             containerClassName="mb-4"
           />
@@ -350,12 +357,12 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
           {/* Current Mileage */}
           <View className="mb-4">
             <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-              目前里程 ODOMETER (KM)
+              {t('vehicle.form.odometerLabel')}
             </Text>
             <TextInput
               value={currentMileage}
               onChangeText={setCurrentMileage}
-              placeholder="例: 12500"
+              placeholder={t('vehicle.form.odometerPlaceholder')}
               placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
               keyboardType="numeric"
               className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
@@ -365,15 +372,15 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
           {/* Fuel Type */}
           <View className="mb-4">
             <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-2">
-              預設動力油品 FUEL TYPE
+              {t('vehicle.form.fuelTypeLabel')}
             </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-2">
               {FUEL_TYPES.map((ft) => {
-                const isSelected = fuelType === ft.value;
+                const isSelected = fuelType === ft;
                 return (
                   <TouchableOpacity
-                    key={ft.value}
-                    onPress={() => setFuelType(isSelected ? null : ft.value)}
+                    key={ft}
+                    onPress={() => setFuelType(isSelected ? null : ft)}
                     className={`py-2 px-3 rounded-lg border ${
                       isSelected
                         ? 'bg-racing-orange/20 border-racing-orange'
@@ -385,7 +392,7 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                         isSelected ? 'text-racing-orange font-bold' : 'text-metal-600 dark:text-ink-muted'
                       }`}
                     >
-                      {ft.label}
+                      {t(`fuel.types.${ft}` as TranslationKey)}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -396,22 +403,22 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
           {/* Purchase Date & Price */}
           <View className="flex-row gap-3 mb-4">
             <DatePickerInput
-              label="購入入庫日期 PURCHASE DATE"
+              label={t('vehicle.form.purchaseDateLabel')}
               value={purchaseDate}
               onChange={setPurchaseDate}
               maximumDate={new Date()}
-              placeholder="點擊選取購入日期"
+              placeholder={t('vehicle.form.purchaseDatePlaceholder')}
               containerClassName="flex-1"
             />
 
             <View className="flex-1">
               <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                購車價格 PRICE ($)
+                {t('vehicle.form.purchasePriceLabel')}
               </Text>
               <TextInput
                 value={purchasePrice}
                 onChangeText={setPurchasePrice}
-                placeholder="例: 1500000"
+                placeholder={t('vehicle.form.purchasePricePlaceholder')}
                 placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                 keyboardType="numeric"
                 className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
@@ -424,8 +431,8 @@ export const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
             photos={selectedPhotos}
             onChangePhotos={setSelectedPhotos}
             maxPhotos={5}
-            title="愛車相片 (第一張將作為封面)"
-            subtitle="支援即時拍照或相簿多選（客戶端等比壓縮最佳化）"
+            title={t('vehicle.form.photosTitle')}
+            subtitle={t('vehicle.form.photosSubtitle')}
           />
 
           {/* Action Buttons */}

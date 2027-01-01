@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 interface ImageViewerModalProps {
   visible: boolean;
@@ -31,6 +32,7 @@ export const ImageViewerModal: React.FC<ImageViewerModalProps> = ({
   onDeletePhoto,
   onSetCover,
 }) => {
+  const { t } = useTranslation();
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
 
   // 當 modal 彈出時重置 index
@@ -65,7 +67,7 @@ export const ImageViewerModal: React.FC<ImageViewerModalProps> = ({
               {currentItem.isCover && (
                 <View className="flex-row items-center mt-0.5 px-2 py-0.5 rounded bg-racing-orange/20 border border-racing-orange/40">
                   <Ionicons name="star" size={10} color="#FF6B00" />
-                  <Text className="text-[10px] text-racing-orange font-bold ml-1">封面照</Text>
+                  <Text className="text-[10px] text-racing-orange font-bold ml-1">{t('photosHub.coverBadge')}</Text>
                 </View>
               )}
             </View>
@@ -78,7 +80,7 @@ export const ImageViewerModal: React.FC<ImageViewerModalProps> = ({
                   className="px-2.5 py-1.5 rounded-lg bg-racing-orange/20 border border-racing-orange/40 flex-row items-center active:bg-racing-orange/30"
                 >
                   <Ionicons name="star-outline" size={14} color="#FF6B00" />
-                  <Text className="text-racing-orange text-xs font-bold ml-1">設為封面</Text>
+                  <Text className="text-racing-orange text-xs font-bold ml-1">{t('photosHub.setCover')}</Text>
                 </TouchableOpacity>
               )}
               {onDeletePhoto && (

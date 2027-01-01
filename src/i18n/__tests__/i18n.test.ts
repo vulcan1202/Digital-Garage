@@ -1,9 +1,72 @@
+import { readdirSync, readFileSync, statSync } from 'fs';
+import { join, relative, resolve } from 'path';
 import i18n, { getEnglishText } from '../index';
 import zhTW from '../locales/zh-TW.json';
 import enUS from '../locales/en-US.json';
 import type { TranslationKey } from '../types';
 
 const IMMUTABLE_TOKENS = ['us-central1', 'km', 'L', 'km/L'];
+
+const CJK_REGEX = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/;
+const ALLOWED_CJK_LINES: Record<string, string[]> = {
+  // 語言自稱標籤（繁體中文）依設計故意不翻譯
+  'src/components/common/LanguageSwitcher.tsx': ['繁中'],
+};
+
+function walkSourceFiles(dir: string, acc: string[] = []): string[] {
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) {
+      walkSourceFiles(full, acc);
+    } else if (
+      /\.(ts|tsx)$/.test(name) &&
+      !name.endsWith('.test.ts') &&
+      !name.endsWith('.test.tsx')
+    ) {
+      acc.push(full);
+    }
+  }
+  return acc;
+}
+
+function stripCommentsAndConsole(src: string): string {
+  let out = src.replace(/\/\*[\s\S]*?\*\//g, (m) => ' '.repeat(m.length));
+  out = out
+    .split('\n')
+    .map((line) => {
+      let result = '';
+      let i = 0;
+      let inStr: string | null = null;
+      while (i < line.length) {
+        const c = line[i];
+        if (inStr) {
+          if (c === '\\') {
+            result += line.slice(i, i + 2);
+            i += 2;
+            continue;
+          }
+          if (c === inStr) inStr = null;
+          result += c;
+          i++;
+          continue;
+        }
+        if (c === "'" || c === '"' || c === '`') {
+          inStr = c;
+          result += c;
+          i++;
+          continue;
+        }
+        if (c === '/' && line[i + 1] === '/') {
+          if (line[i - 1] !== ':') break;
+        }
+        result += c;
+        i++;
+      }
+      return result;
+    })
+    .join('\n');
+  return out.replace(/console\.\w+\([^)]*\)/g, (m) => ' '.repeat(m.length));
+}
 
 describe('i18n Core & Dictionary Quality Matrix', () => {
   beforeAll(async () => {
@@ -108,5 +171,28 @@ describe('i18n Core & Dictionary Quality Matrix', () => {
     // 不存在的 key 或空 key 回傳 ''
     const emptyResult = getEnglishText('non.existing.key' as any);
     expect(emptyResult).toBe('');
+  });
+
+  it('7. 元件與畫面不得殘留硬編碼 CJK 字串 (Allowlist 除外)', () => {
+    const projectRoot = resolve(__dirname, '../../..');
+    const roots = ['src/components', 'src/screens'];
+    const violations: string[] = [];
+
+    for (const root of roots) {
+      const files = walkSourceFiles(join(projectRoot, root));
+      for (const file of files) {
+        const rel = relative(projectRoot, file).replace(/\\/g, '/');
+        const allowlist = ALLOWED_CJK_LINES[rel] || [];
+        const stripped = stripCommentsAndConsole(readFileSync(file, 'utf8'));
+
+        stripped.split('\n').forEach((line, idx) => {
+          if (!CJK_REGEX.test(line)) return;
+          if (allowlist.includes(line.trim())) return;
+          violations.push(`${rel}:${idx + 1}: ${line.trim()}`);
+        });
+      }
+    }
+
+    expect(violations).toEqual([]);
   });
 });

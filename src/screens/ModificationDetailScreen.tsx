@@ -9,6 +9,7 @@ import {
   Image,
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { DoubleBezelCard } from '../components/DoubleBezelCard';
 import {
   useModificationDetail,
@@ -37,6 +38,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
   modificationId,
   onBack,
 }) => {
+  const { t } = useTranslation();
   const { resolvedScheme } = useTheme();
   const isDark = resolvedScheme === 'dark';
   const { data: mod, isLoading, error } = useModificationDetail(modificationId);
@@ -88,10 +90,13 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
           modificationId: mod.id,
           photos: photoPayload,
         });
-        Alert.alert('上傳成功', `已成功新增 ${photoPayload.length} 張改裝相片！`);
+        Alert.alert(
+          t('modifications.detail.uploadSuccessTitle'),
+          t('modifications.detail.uploadSuccessMsg', { count: photoPayload.length })
+        );
       }
     } catch (err: any) {
-      Alert.alert('上傳失敗', err?.message || '相片處理發生錯誤');
+      Alert.alert(t('modifications.detail.uploadFailedTitle'), err?.message || t('modifications.detail.uploadFailedDefault'));
     } finally {
       setIsUploadingPhotos(false);
     }
@@ -99,10 +104,10 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
 
   const handleDeletePhoto = (photoId: number) => {
     if (!mod) return;
-    Alert.alert('刪除相片', '確定要刪除這張改裝相片嗎？此操作無法復原。', [
-      { text: '取消', style: 'cancel' },
+    Alert.alert(t('modifications.detail.deletePhotoTitle'), t('modifications.detail.deletePhotoConfirm'), [
+      { text: t('common.actions.cancel'), style: 'cancel' },
       {
-        text: '確定刪除',
+        text: t('common.actions.confirmDelete'),
         style: 'destructive',
         onPress: async () => {
           try {
@@ -112,7 +117,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
             });
             if (viewerIndex !== null) setViewerIndex(null);
           } catch (err: any) {
-            Alert.alert('刪除失敗', err?.message || '刪除照片失敗');
+            Alert.alert(t('modifications.detail.deleteFailedTitle'), err?.message || t('modifications.detail.deletePhotoFailed'));
           }
         },
       },
@@ -123,13 +128,13 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
   const handleDeleteSettingSet = (setId: number, setName: string, isCurrent: boolean) => {
     if (!mod) return;
     const confirmMessage = isCurrent
-      ? `版本「${setName}」為目前生效中的版本。刪除後系統將自動將剩餘最新版本設為生效中，確定刪除嗎？`
-      : `確定要刪除調校版本「${setName}」嗎？此操作無法復原。`;
+      ? t('modifications.detail.deleteSetCurrentConfirm', { name: setName })
+      : t('modifications.detail.deleteSetConfirm', { name: setName });
 
-    Alert.alert('刪除調校版本', confirmMessage, [
-      { text: '取消', style: 'cancel' },
+    Alert.alert(t('modifications.detail.deleteSetTitle'), confirmMessage, [
+      { text: t('common.actions.cancel'), style: 'cancel' },
       {
-        text: '確定刪除',
+        text: t('common.actions.confirmDelete'),
         style: 'destructive',
         onPress: async () => {
           try {
@@ -140,9 +145,12 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
             if (selectedSetId === setId) {
               setSelectedSetId(null);
             }
-            Alert.alert('刪除成功', `版本「${setName}」已成功移除。`);
+            Alert.alert(
+              t('modifications.detail.deleteSuccessTitle'),
+              t('modifications.detail.deleteSetSuccess', { name: setName })
+            );
           } catch (err: any) {
-            Alert.alert('刪除失敗', err?.message || '刪除調校版本失敗');
+            Alert.alert(t('modifications.detail.deleteFailedTitle'), err?.message || t('modifications.detail.deleteSetFailed'));
           }
         },
       },
@@ -157,9 +165,12 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
         setId,
       });
       setSelectedSetId(cloned.id);
-      Alert.alert('複製成功', `已成功建立「${cloned.name}」獨立 Snapshot 副本！`);
+      Alert.alert(
+        t('modifications.detail.cloneSuccessTitle'),
+        t('modifications.detail.cloneSuccessMsg', { name: cloned.name })
+      );
     } catch (err: any) {
-      Alert.alert('複製失敗', err?.message || '複製調校版本失敗');
+      Alert.alert(t('modifications.detail.cloneFailedTitle'), err?.message || t('modifications.detail.cloneFailedMsg'));
     }
   };
 
@@ -174,13 +185,13 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
             modificationId: modId,
             setId: targetSetId,
           });
-          Alert.alert('設定啟用成功', '已切換為目前生效之調校參數版本。');
+          Alert.alert(t('modifications.detail.setCurrentSuccessTitle'), t('modifications.detail.setCurrentSuccessMsg'));
         } catch (err) {
           const appErr = AppError.fromSupabaseError(err);
           if (appErr.code === 'CONFLICT') {
-            Alert.alert('設定衝突', '同一時間僅能有一組設定處於生效狀態，請重新整理後再試。');
+            Alert.alert(t('modifications.detail.setConflictTitle'), t('modifications.detail.setConflictMsg'));
           } else {
-            Alert.alert('操作失敗', appErr.message);
+            Alert.alert(t('modifications.detail.opFailedTitle'), appErr.message);
           }
         }
       },
@@ -202,15 +213,15 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
     return (
       <View className="flex-1 bg-paper-bg dark:bg-garage-bg items-center justify-center px-6">
         <Ionicons name="alert-circle-outline" size={48} color="#ef4444" />
-        <Text className="text-metal-900 dark:text-ink-primary text-base font-bold mt-3">無法讀取改裝品調校資料</Text>
+        <Text className="text-metal-900 dark:text-ink-primary text-base font-bold mt-3">{t('modifications.detail.loadFailedTitle')}</Text>
         <Text className="text-metal-600 dark:text-ink-muted text-xs text-center mt-1">
-          {error ? (error as Error).message : '查無此改裝品'}
+          {error ? (error as Error).message : t('modifications.detail.notFound')}
         </Text>
         <TouchableOpacity
           onPress={onBack}
           className="mt-6 px-6 py-2.5 rounded-full bg-black/[0.05] dark:bg-white/10 border border-black/10 dark:border-garage-borderHighlight"
         >
-          <Text className="text-metal-900 dark:text-ink-primary font-mono text-xs">返回上一頁</Text>
+          <Text className="text-metal-900 dark:text-ink-primary font-mono text-xs">{t('modifications.detail.back')}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -253,12 +264,12 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
           <TouchableOpacity
             onPress={() => {
               Alert.alert(
-                '確認移除改裝品？',
-                `此操作將永久刪除「${mod.item_name}」及其所有調校設定與通用參數（SQL 級聯刪除），無法還原！`,
+                t('modifications.detail.removeModTitle'),
+                t('modifications.detail.removeModMsg', { name: mod.item_name }),
                 [
-                  { text: '取消', style: 'cancel' },
+                  { text: t('common.actions.cancel'), style: 'cancel' },
                   {
-                    text: '確認刪除',
+                    text: t('common.actions.confirmDelete'),
                     style: 'destructive',
                     onPress: async () => {
                       try {
@@ -266,11 +277,11 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
                           id: mod.id,
                           vehicleId: mod.vehicle_id,
                         });
-                        Alert.alert('已刪除', '改裝品已自車庫中移除。');
+                        Alert.alert(t('modifications.detail.removedTitle'), t('modifications.detail.removedMsg'));
                         onBack();
                       } catch (err: unknown) {
-                        const msg = err instanceof Error ? err.message : '刪除失敗';
-                        Alert.alert('刪除失敗', msg);
+                        const msg = err instanceof Error ? err.message : t('modifications.detail.removeFailed');
+                        Alert.alert(t('modifications.detail.deleteFailedTitle'), msg);
                       }
                     },
                   },
@@ -292,14 +303,14 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
             HARDWARE SPECIFICATION
           </Text>
           <Text className="text-lg font-bold text-metal-900 dark:text-ink-primary mt-1">
-            {mod.brand || '無品牌標示'} · {mod.model || '標準型號'}
+            {mod.brand || t('modifications.detail.noBrand')} · {mod.model || t('modifications.detail.noModel')}
           </Text>
 
           {mod.shop_name && (
             <View className="flex-row items-center mt-2">
               <Ionicons name="business-outline" size={13} color="#a1a1aa" />
               <Text className="text-xs text-metal-700 dark:text-ink-secondary ml-1.5 font-mono">
-                安裝改裝廠: {mod.shop_name}
+                {t('modifications.detail.shopPrefix', { name: mod.shop_name })}
               </Text>
             </View>
           )}
@@ -308,10 +319,10 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
           <View className="mt-4 pt-3 border-t border-paper-border dark:border-garage-border flex-row justify-between">
             <View className="flex-1">
               <Text className="text-[10px] font-mono text-metal-500 dark:text-ink-faint uppercase">
-                INSTALL DATE (安裝日)
+                {t('modifications.detail.installDateLabel')}
               </Text>
               <Text className="text-xs font-mono font-semibold text-racing-orange mt-0.5">
-                {mod.install_date || '未記錄安裝日'}
+                {mod.install_date || t('modifications.detail.noInstallDate')}
               </Text>
               {mod.install_mileage !== null && (
                 <Text className="text-[10px] font-mono text-metal-600 dark:text-ink-muted mt-0.5">
@@ -322,13 +333,16 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
 
             <View className="flex-1 border-l border-paper-border dark:border-garage-border pl-3">
               <Text className="text-[10px] font-mono text-metal-500 dark:text-ink-faint uppercase">
-                PURCHASE (購買日/費用)
+                {t('modifications.detail.purchaseLabel')}
               </Text>
               <Text className="text-xs font-mono text-metal-700 dark:text-ink-secondary mt-0.5">
                 {mod.purchase_date || '--'}
               </Text>
               <Text className="text-[10px] font-mono text-metal-600 dark:text-ink-muted mt-0.5">
-                料資 ${Number(mod.purchase_price).toLocaleString()} + 工資 ${Number(mod.install_price).toLocaleString()}
+                {t('modifications.detail.partsLabor', {
+                  parts: Number(mod.purchase_price).toLocaleString(),
+                  labor: Number(mod.install_price).toLocaleString(),
+                })}
               </Text>
             </View>
           </View>
@@ -354,7 +368,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
               <View className="flex-row items-center bg-racing-orange/10 px-2 py-0.5 rounded border border-racing-orange/30">
                 <ActivityIndicator size="small" color="#FF6B00" />
                 <Text className="text-[10px] font-mono text-racing-orange font-bold ml-1">
-                  上傳中...
+                  {t('modifications.detail.uploading')}
                 </Text>
               </View>
             )}
@@ -367,7 +381,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
               className="flex-row items-center bg-black/[0.05] dark:bg-white/10 px-2.5 py-1 rounded-full border border-black/10 dark:border-garage-borderHighlight active:bg-black/10 dark:active:bg-white/20"
             >
               <Ionicons name="camera-outline" size={12} color={isDark ? '#fff' : '#18181b'} />
-              <Text className="text-[10px] font-mono text-metal-900 dark:text-ink-primary font-bold ml-1">拍照</Text>
+              <Text className="text-[10px] font-mono text-metal-900 dark:text-ink-primary font-bold ml-1">{t('modifications.detail.camera')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -376,7 +390,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
               className="flex-row items-center bg-purple-500/15 px-2.5 py-1 rounded-full border border-purple-500/30 active:bg-purple-500/25 ml-2"
             >
               <Ionicons name="images-outline" size={12} color="#c084fc" />
-              <Text className="text-[10px] font-mono text-purple-300 font-bold ml-1">相簿</Text>
+              <Text className="text-[10px] font-mono text-purple-300 font-bold ml-1">{t('modifications.detail.gallery')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -385,14 +399,14 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
           <DoubleBezelCard innerClassName="py-5 items-center">
             <Ionicons name="images-outline" size={28} color="#71717a" />
             <Text className="text-metal-600 dark:text-ink-muted text-xs mt-1.5 font-mono">
-              尚未上傳此改裝品的開箱或安裝實照
+              {t('modifications.detail.noPhotos')}
             </Text>
             <TouchableOpacity
               onPress={() => handleUploadPhoto('library')}
               disabled={isUploadingPhotos}
               className="mt-2.5 px-3 py-1 bg-black/[0.05] dark:bg-white/10 rounded-full border border-black/10 dark:border-garage-border"
             >
-              <Text className="text-[11px] text-metal-900 dark:text-ink-primary font-bold">點此選取照片</Text>
+              <Text className="text-[11px] text-metal-900 dark:text-ink-primary font-bold">{t('modifications.detail.pickPhoto')}</Text>
             </TouchableOpacity>
           </DoubleBezelCard>
         ) : (
@@ -442,7 +456,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
               >
                 <Ionicons name="git-compare-outline" size={13} color="#007aff" />
                 <Text className="text-[11px] font-mono text-racing-blue font-bold ml-1">
-                  版本比較
+                  {t('modifications.detail.compareBtn')}
                 </Text>
               </TouchableOpacity>
             )}
@@ -453,7 +467,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
             >
               <Ionicons name="add" size={13} color="#ff6b00" />
               <Text className="text-[11px] font-mono text-racing-orange font-bold ml-1">
-                新增版本
+                {t('modifications.detail.addVersion')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -545,7 +559,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
                   className="px-3.5 py-1.5 rounded-full bg-racing-orange flex-row items-center"
                 >
                   <Text className="text-black font-bold text-xs font-mono mr-1">
-                    {setCurrentMutation.isPending ? '套用中...' : '啟用此調校'}
+                    {setCurrentMutation.isPending ? t('modifications.detail.applyPending') : t('modifications.detail.applyBtn')}
                   </Text>
                   <View className="w-4 h-4 rounded-full bg-black/20 items-center justify-center">
                     <Ionicons name="checkmark" size={10} color="#000" />
@@ -555,7 +569,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
                 <View className="flex-row items-center bg-racing-green/15 px-3 py-1 rounded-full border border-racing-green/30">
                   <View className="w-1.5 h-1.5 rounded-full bg-racing-green mr-1.5" />
                   <Text className="text-racing-green text-xs font-mono font-bold">
-                    目前生效中
+                    {t('modifications.detail.activeNow')}
                   </Text>
                 </View>
               )}
@@ -577,7 +591,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
                   >
                     <Ionicons name="pencil-outline" size={11} color={isDark ? '#fff' : '#18181b'} />
                     <Text className="text-[10px] font-mono text-metal-900 dark:text-ink-primary ml-1 font-semibold">
-                      編輯
+                      {t('modifications.detail.edit')}
                     </Text>
                   </TouchableOpacity>
 
@@ -589,7 +603,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
                   >
                     <Ionicons name="copy-outline" size={11} color="#c084fc" />
                     <Text className="text-[10px] font-mono text-purple-300 ml-1 font-semibold">
-                      {cloneSettingSetMutation.isPending ? '複製中...' : '複製'}
+                      {cloneSettingSetMutation.isPending ? t('modifications.detail.cloning') : t('modifications.detail.clone')}
                     </Text>
                   </TouchableOpacity>
 
@@ -601,7 +615,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
                   >
                     <Ionicons name="trash-outline" size={11} color="#ef4444" />
                     <Text className="text-[10px] font-mono text-racing-red ml-1 font-semibold">
-                      刪除
+                      {t('modifications.detail.delete')}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -611,7 +625,7 @@ export const ModificationDetailScreen: React.FC<ModificationDetailScreenProps> =
                 <View className="py-6 items-center">
                   <MaterialCommunityIcons name="tune-vertical-variant" size={32} color="#71717a" />
                   <Text className="text-metal-500 dark:text-ink-faint text-xs font-mono mt-2">
-                    此設定組尚未建立細項參數
+                    {t('modifications.detail.noParams')}
                   </Text>
                 </View>
               ) : (

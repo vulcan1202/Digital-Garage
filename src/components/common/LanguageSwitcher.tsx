@@ -74,7 +74,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ className = 
         accessibilityRole="button"
         accessibilityLabel={t('common.a11y.languageSwitcher')}
         accessibilityHint={t('common.a11y.languageSwitcherHint', {
-          lang: isEn ? '繁體中文' : 'English',
+          lang: isEn ? t('common.languageNames.zhTW') : t('common.languageNames.enUS'),
         })}
         accessibilityState={{ selected: isEn }}
         style={[
@@ -106,6 +106,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ className = 
                 !isEn ? styles.activeTabText : inactiveTabTextStyle,
               ]}
             >
+              {/* 語言自稱標籤（故意不翻譯，見 i18n 測試 allowlist） */}
               繁中
             </Text>
           </View>

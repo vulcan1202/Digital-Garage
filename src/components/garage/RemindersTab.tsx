@@ -139,7 +139,7 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
           <DoubleBezelCard innerClassName="py-6 items-center">
             <Ionicons name="calendar-outline" size={32} color="#06b6d4" />
             <Text className="text-metal-600 dark:text-ink-muted text-xs mt-2 font-mono text-center">
-              尚無週期規費紀錄，點擊右上角登記牌照稅、公路養管費或定檢
+              {t('recurring.emptyCompliance')}
             </Text>
           </DoubleBezelCard>
         ) : (
@@ -287,7 +287,7 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
               const iconName = CATEGORY_ICONS[item.category] || 'receipt-outline';
               const label = t(`recurring.labels.${item.category}` as any, { defaultValue: item.title });
 
-              let unsetDescription = '尚未登記最新繳納與覆蓋期';
+              let unsetDescription = t('recurring.unsetCoverage');
               if (isInspection) {
                 if (!vehicle?.registration_date) {
                   unsetDescription = t('recurring.inspectionDetails.incompletePrompt');
@@ -324,7 +324,7 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
                         </Text>
                       ) : item.coverage_end_date ? (
                         <Text className="text-[11px] text-metal-600 dark:text-ink-muted font-mono mt-0.5">
-                          有效至 {item.coverage_end_date}
+                          {t('recurring.validUntil', { date: item.coverage_end_date })}
                           {item.days_remaining !== null && item.days_remaining !== undefined && (
                             <Text
                               className={
@@ -336,8 +336,8 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
                               }
                             >
                               {item.days_remaining < 0
-                                ? ` · 逾期 ${Math.abs(item.days_remaining)} 天`
-                                : ` · 剩餘 ${item.days_remaining} 天`}
+                                ? t('recurring.overdueDays', { count: Math.abs(item.days_remaining) })
+                                : t('recurring.remainingDaysSuffix', { count: item.days_remaining })}
                             </Text>
                           )}
                         </Text>
@@ -441,7 +441,7 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
         <DoubleBezelCard innerClassName="py-8 items-center">
           <Ionicons name="shield-checkmark-outline" size={36} color="#10b981" />
           <Text className="text-metal-600 dark:text-ink-muted text-xs mt-2 font-mono">
-            尚未設定任何週期性保養提醒，點擊右上角新增
+            {t('recurring.emptyMaintenance')}
           </Text>
         </DoubleBezelCard>
       ) : (
@@ -472,18 +472,23 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
                   </Text>
                   <Text className="text-[11px] text-metal-600 dark:text-ink-muted font-mono mt-0.5">
                     {evaluation.remainingMileage !== null
-                      ? `剩餘 ${evaluation.remainingMileage.toLocaleString()} km`
+                      ? t('recurring.remainingKm', { km: evaluation.remainingMileage.toLocaleString() })
                       : ''}
                     {evaluation.remainingMileage !== null && evaluation.remainingDays !== null ? ' · ' : ''}
                     {evaluation.remainingDays !== null
-                      ? `剩餘 ${evaluation.remainingDays} 天`
+                      ? t('recurring.remainingDays', { count: evaluation.remainingDays })
                       : ''}
                   </Text>
                   {(reminder.interval_km || reminder.interval_months) && (
                     <Text className="text-[10px] text-metal-500 dark:text-ink-faint font-mono mt-1">
-                      設定週期: {reminder.interval_km ? `${reminder.interval_km.toLocaleString()} km` : ''}
-                      {reminder.interval_km && reminder.interval_months ? ' / ' : ''}
-                      {reminder.interval_months ? `${reminder.interval_months} 個月` : ''}
+                      {t('recurring.configuredInterval', {
+                        interval: [
+                          reminder.interval_km ? `${reminder.interval_km.toLocaleString()} km` : '',
+                          reminder.interval_months ? t('recurring.monthsCount', { count: reminder.interval_months }) : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' / '),
+                      })}
                     </Text>
                   )}
                 </View>
@@ -493,7 +498,7 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
                     onPress={() => onCompleteReminder(reminder.id, reminder.item_name)}
                     className="px-2.5 py-1.5 bg-black/[0.05] dark:bg-white/10 rounded-lg border border-black/10 dark:border-garage-borderHighlight"
                   >
-                    <Text className="text-[11px] font-mono text-metal-900 dark:text-ink-primary font-semibold">完成保養</Text>
+                    <Text className="text-[11px] font-mono text-metal-900 dark:text-ink-primary font-semibold">{t('recurring.completeMaintenance')}</Text>
                   </TouchableOpacity>
 
                   <View className={`px-2 py-1 rounded-md border ${badgeBg}`}>

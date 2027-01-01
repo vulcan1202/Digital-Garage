@@ -12,12 +12,14 @@ import {
   Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import { DoubleBezelCard } from '../components/DoubleBezelCard';
 import { isEmailAlreadyRegistered } from '../utils/authHelpers';
 import { useTheme } from '../hooks/useTheme';
 
 export const AuthScreen: React.FC = () => {
+  const { t } = useTranslation();
   const { resolvedScheme } = useTheme();
   const isDark = resolvedScheme === 'dark';
   const [mode, setMode] = useState<'login' | 'register'>('login');
@@ -30,7 +32,7 @@ export const AuthScreen: React.FC = () => {
 
   const handleSubmit = async () => {
     if (!email.trim() || !password.trim()) {
-      Alert.alert('輸入不完整', '請輸入電子信箱與密碼。');
+      Alert.alert(t('auth.requiredTitle'), t('auth.requiredMsg'));
       return;
     }
 
@@ -45,12 +47,12 @@ export const AuthScreen: React.FC = () => {
           // 精確使用 error.code 判斷信箱未驗證，提供重新寄發驗證信按鈕
           if (error.code === 'email_not_confirmed') {
             Alert.alert(
-              '電子信箱尚未驗證',
-              '此帳號尚未完成信箱啟用驗證。請至您的電子信箱點擊確認信中的連結後再進行登入。\n\n若未收到驗證信，可點擊下方按鈕重新發送。',
+              t('auth.emailUnverifiedTitle'),
+              t('auth.emailUnverifiedMsg'),
               [
-                { text: '稍後再試', style: 'cancel' },
+                { text: t('auth.tryLater'), style: 'cancel' },
                 {
-                  text: '重新發送驗證信',
+                  text: t('auth.resendVerification'),
                   onPress: async () => {
                     setIsLoading(true);
                     try {
@@ -63,12 +65,12 @@ export const AuthScreen: React.FC = () => {
                       });
                       if (resendErr) {
                         if (resendErr.code === 'over_email_send_rate_limit') {
-                          Alert.alert('發送頻率過高', '系統已在短時間內發送過驗證信件。為防止郵件濫用，請稍候約 1~2 分鐘後再試。');
+                          Alert.alert(t('auth.rateLimitTitle'), t('auth.rateLimitResendMsg'));
                         } else {
-                          Alert.alert('發送失敗', resendErr.message);
+                          Alert.alert(t('auth.resendFailedTitle'), resendErr.message);
                         }
                       } else {
-                        Alert.alert('已重新發送', '新的驗證信已寄出，請前往信箱查收。');
+                        Alert.alert(t('auth.resentTitle'), t('auth.resentMsg'));
                       }
                     } finally {
                       setIsLoading(false);
@@ -80,20 +82,20 @@ export const AuthScreen: React.FC = () => {
             return;
           }
 
-          let errorTitle = '登入失敗';
-          let errorMessage = '帳號或密碼不正確，請重新檢查後再試。';
+          let errorTitle = t('auth.loginFailedTitle');
+          let errorMessage = t('auth.loginFailedDefault');
 
           const msg = (error.message || '').toLowerCase();
           if (msg.includes('invalid login credentials') || msg.includes('invalid_grant')) {
-            errorMessage = '帳號或密碼輸入錯誤，請確認後重新輸入。';
+            errorMessage = t('auth.invalidCredentials');
           } else if (msg.includes('user not found')) {
-            errorMessage = '找不到此車主帳號，請確認信箱是否正確或先切換至「註冊新車主」。';
+            errorMessage = t('auth.userNotFound');
           } else if (msg.includes('network') || msg.includes('fetch') || msg.includes('failed to fetch')) {
-            errorTitle = '連線異常';
-            errorMessage = '無法連線至車庫雲端伺服器，請檢查您的網路連線狀態。';
+            errorTitle = t('auth.networkErrorTitle');
+            errorMessage = t('auth.networkErrorMsg');
           } else if (msg.includes('too many requests')) {
-            errorTitle = '嘗試次數過多';
-            errorMessage = '登入嘗試次數過於頻繁，為保護帳號安全，請稍後幾分鐘後再試。';
+            errorTitle = t('auth.tooManyAttemptsTitle');
+            errorMessage = t('auth.tooManyAttemptsMsg');
           } else {
             errorMessage = error.message || errorMessage;
           }
@@ -111,11 +113,11 @@ export const AuthScreen: React.FC = () => {
         // 優先檢查是否為「信箱已被註冊」情境
         if (isEmailAlreadyRegistered(error, data)) {
           Alert.alert(
-            '此信箱已被註冊',
-            `電子信箱「${email.trim()}」已經註冊過數位車庫帳號。\n\n請直接使用密碼登入；若尚未完成信箱驗證，可在登入畫面點擊「重新發送驗證信」。`,
+            t('auth.emailRegisteredTitle'),
+            t('auth.emailRegisteredMsg', { email: email.trim() }),
             [
-              { text: '稍後', style: 'cancel' },
-              { text: '前往登入', onPress: () => setMode('login') },
+              { text: t('auth.later'), style: 'cancel' },
+              { text: t('auth.goToLogin'), onPress: () => setMode('login') },
             ]
           );
           return;
@@ -124,19 +126,19 @@ export const AuthScreen: React.FC = () => {
         if (error) {
           if (error.code === 'over_email_send_rate_limit') {
             Alert.alert(
-              '發送頻率過高',
-              '系統已在短時間內發送過驗證信件。為防止郵件濫用，請稍候約 1~2 分鐘後再試，或先檢查您的垃圾郵件信匣。'
+              t('auth.rateLimitTitle'),
+              t('auth.rateLimitSignupMsg')
             );
           } else {
-            Alert.alert('註冊失敗', error.message || '請確認輸入資訊。');
+            Alert.alert(t('auth.signupFailedTitle'), error.message || t('auth.signupFailedFallback'));
           }
         } else if (data.session) {
-          Alert.alert('註冊成功', '已自動登入數位車庫。');
+          Alert.alert(t('auth.signupSuccessTitle'), t('auth.signupSuccessMsg'));
         } else {
           Alert.alert(
-            '驗證信已寄出',
-            `系統已發送驗證信至 ${email.trim()}。\n\n請至信箱點擊連結完成驗證後，返回此畫面輸入帳號密碼登入。`,
-            [{ text: '我知道了', onPress: () => setMode('login') }]
+            t('auth.verifySentTitle'),
+            t('auth.verifySentMsg', { email: email.trim() }),
+            [{ text: t('auth.gotIt'), onPress: () => setMode('login') }]
           );
         }
       }
@@ -144,11 +146,11 @@ export const AuthScreen: React.FC = () => {
       const rawMsg = err instanceof Error ? err.message : String(err);
       if (rawMsg.includes('Unable to resolve host') || rawMsg.includes('placeholder.supabase.co')) {
         Alert.alert(
-          '未設定 Supabase 連線資訊',
-          '偵測到網路連線失敗或目前仍使用預設的 placeholder 連線主機。\n\n請在專案根目錄建立 `.env` 檔案並填入您的真實 `EXPO_PUBLIC_SUPABASE_URL` 與 `EXPO_PUBLIC_SUPABASE_ANON_KEY`。'
+          t('auth.supabaseMissingTitle'),
+          t('auth.supabaseMissingMsg')
         );
       } else {
-        Alert.alert('連線異常', rawMsg);
+        Alert.alert(t('auth.networkErrorTitle'), rawMsg);
       }
     } finally {
       setIsLoading(false);
@@ -178,7 +180,7 @@ export const AuthScreen: React.FC = () => {
             </Text>
           </View>
           <Text className="text-3xl font-black text-metal-900 dark:text-ink-primary tracking-tight">
-            數位車庫
+            {t('common.appName')}
           </Text>
           <Text className="text-xs text-metal-600 dark:text-ink-muted font-mono mt-1">
             DIGITAL GARAGE LIFECYCLE PLATFORM
@@ -200,7 +202,7 @@ export const AuthScreen: React.FC = () => {
                   mode === 'login' ? 'text-racing-orange' : 'text-metal-600 dark:text-ink-muted'
                 }`}
               >
-                登入帳號
+                {t('auth.loginTab')}
               </Text>
             </TouchableOpacity>
 
@@ -215,7 +217,7 @@ export const AuthScreen: React.FC = () => {
                   mode === 'register' ? 'text-racing-orange' : 'text-metal-600 dark:text-ink-muted'
                 }`}
               >
-                註冊新車主
+                {t('auth.registerTab')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -223,7 +225,7 @@ export const AuthScreen: React.FC = () => {
           {/* Email Input */}
           <View className="mb-4">
             <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-              電子郵件 (EMAIL)
+              {t('auth.emailLabel')}
             </Text>
             <View className="flex-row items-center bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-3 focus:border-racing-orange">
               <Ionicons name="mail-outline" size={18} color="#71717a" />
@@ -242,7 +244,7 @@ export const AuthScreen: React.FC = () => {
           {/* Password Input */}
           <View className="mb-6">
             <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-              通行密碼 (PASSWORD)
+              {t('auth.passwordLabel')}
             </Text>
             <View className="flex-row items-center bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-3 focus:border-racing-orange">
               <Ionicons name="lock-closed-outline" size={18} color="#71717a" />
@@ -274,10 +276,10 @@ export const AuthScreen: React.FC = () => {
           >
             <Text className="text-black font-black text-sm font-mono tracking-wide">
               {isLoading
-                ? '處理驗證中...'
+                ? t('auth.verifying')
                 : mode === 'login'
-                ? '立即進入車庫座艙'
-                : '建立專屬數位車庫'}
+                ? t('auth.enterGarage')
+                : t('auth.createGarage')}
             </Text>
 
             <View className="w-8 h-8 rounded-full bg-black/15 items-center justify-center">

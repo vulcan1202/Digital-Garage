@@ -12,6 +12,7 @@ import {
   Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../hooks/useTheme';
 import { useKeyboardBottomInset } from '../../hooks/useKeyboardBottomInset';
 import { useUpdateSettingSet } from '../../hooks/queries/useModifications';
@@ -37,6 +38,7 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
   settingSet,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const { resolvedScheme } = useTheme();
   const isDark = resolvedScheme === 'dark';
   const [name, setName] = useState('');
@@ -83,13 +85,13 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
     if (!settingSet) return;
 
     if (!name.trim()) {
-      Alert.alert('資料不齊全', '設定組名稱 (Profile Name) 為必填。');
+      Alert.alert(t('modifications.settingForm.nameRequiredTitle'), t('modifications.settingForm.nameRequiredMsg'));
       return;
     }
 
     const mileageNum = mileage.trim() ? parseInt(mileage.trim(), 10) : null;
     if (mileage.trim() && (isNaN(mileageNum!) || mileageNum! < 0)) {
-      Alert.alert('里程數格式錯誤', '調校里程數必須為大於或等於 0 之整數。');
+      Alert.alert(t('modifications.settingForm.mileageTitle'), t('modifications.settingForm.mileageMsg'));
       return;
     }
 
@@ -114,11 +116,14 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
         settings: validParams,
       });
 
-      Alert.alert('更新成功', `調校設定組「${name.trim()}」已儲存！`);
+      Alert.alert(
+        t('modifications.settingForm.updateSuccessTitle'),
+        t('modifications.settingForm.updateSuccessMsg', { name: name.trim() })
+      );
       onClose();
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : '更新失敗';
-      Alert.alert('更新失敗', message);
+      const message = err instanceof Error ? err.message : t('modifications.settingForm.updateFailedMsg');
+      Alert.alert(t('modifications.settingForm.updateFailedTitle'), message);
     }
   };
 
@@ -138,7 +143,7 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
               PROFILE CONFIGURATION
             </Text>
             <Text className="text-xl font-bold text-metal-900 dark:text-ink-primary tracking-tight mt-0.5">
-              編輯調校版本
+              {t('modifications.settingForm.editTitle')}
             </Text>
           </View>
           <TouchableOpacity
@@ -153,12 +158,12 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
           {/* 設定組名稱 */}
           <View className="mb-4">
             <Text className="text-xs font-mono text-metal-700 dark:text-ink-secondary mb-1.5 uppercase">
-              版本名稱 (Profile Name) *
+              {t('modifications.settingForm.nameLabelEdit')}
             </Text>
             <TextInput
               value={name}
               onChangeText={setName}
-              placeholder="例：麗寶賽道熱熔胎阻尼設定"
+              placeholder={t('modifications.settingForm.namePlaceholderEdit')}
               placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
               className="bg-metal-100 dark:bg-black/50 border border-paper-border dark:border-garage-border rounded-xl px-4 py-3 text-metal-900 dark:text-ink-primary font-mono text-sm"
             />
@@ -167,7 +172,7 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
           {/* 紀錄日期與里程 */}
           <View className="flex-row gap-3 mb-4">
             <DatePickerInput
-              label="紀錄日期 (YYYY-MM-DD)"
+              label={t('modifications.settingForm.recordedDateLabelEdit')}
               required
               value={recordedDate}
               onChange={setRecordedDate}
@@ -177,13 +182,13 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
 
             <View className="flex-1">
               <Text className="text-xs font-mono text-metal-700 dark:text-ink-secondary mb-1.5 uppercase">
-                調校時里程 (KM)
+                {t('modifications.settingForm.mileageLabelEdit')}
               </Text>
               <TextInput
                 value={mileage}
                 onChangeText={setMileage}
                 keyboardType="numeric"
-                placeholder="例：1500"
+                placeholder={t('modifications.settingForm.mileagePlaceholderEdit')}
                 placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                 className="bg-metal-100 dark:bg-black/50 border border-paper-border dark:border-garage-border rounded-xl px-4 py-3 text-metal-900 dark:text-ink-primary font-mono text-sm"
               />
@@ -193,12 +198,12 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
           {/* 備忘說明 */}
           <View className="mb-5">
             <Text className="text-xs font-mono text-metal-700 dark:text-ink-secondary mb-1.5 uppercase">
-              備註說明 (Notes)
+              {t('modifications.settingForm.noteLabelEdit')}
             </Text>
             <TextInput
               value={note}
               onChangeText={setNote}
-              placeholder="例：賽道日專用，氣溫 32°C，前胎壓冷胎 28 PSI"
+              placeholder={t('modifications.settingForm.notePlaceholderEdit')}
               placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
               multiline
               numberOfLines={2}
@@ -210,7 +215,7 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
           <View className="mb-6">
             <View className="flex-row items-center justify-between mb-2">
               <Text className="text-xs font-mono tracking-wider text-metal-700 dark:text-ink-secondary uppercase">
-                TUNING PARAMETERS ({params.length})
+                {t('modifications.settingForm.paramsHeaderEdit', { count: params.length })}
               </Text>
               <TouchableOpacity
                 onPress={handleAddParam}
@@ -218,7 +223,7 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
               >
                 <Ionicons name="add" size={13} color={isDark ? '#fff' : '#52525b'} />
                 <Text className="text-[11px] font-mono text-metal-900 dark:text-ink-primary ml-1 font-semibold">
-                  增加參數
+                  {t('modifications.settingForm.addParamEdit')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -231,21 +236,21 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
                 <TextInput
                   value={item.name}
                   onChangeText={(v) => handleUpdateParam(idx, 'name', v)}
-                  placeholder="參數名稱 (例: 前阻尼)"
+                  placeholder={t('modifications.settingForm.paramNamePlaceholderEdit')}
                   placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                   className="flex-[2] bg-white dark:bg-black/40 border border-paper-border dark:border-garage-border rounded-lg px-2.5 py-2 text-metal-900 dark:text-ink-primary font-mono text-xs"
                 />
                 <TextInput
                   value={item.value}
                   onChangeText={(v) => handleUpdateParam(idx, 'value', v)}
-                  placeholder="數值 (例: 12)"
+                  placeholder={t('modifications.settingForm.paramValuePlaceholderEdit')}
                   placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                   className="flex-[1.5] bg-white dark:bg-black/40 border border-paper-border dark:border-garage-border rounded-lg px-2.5 py-2 text-racing-orange font-mono text-xs font-bold"
                 />
                 <TextInput
                   value={item.unit}
                   onChangeText={(v) => handleUpdateParam(idx, 'unit', v)}
-                  placeholder="單位"
+                  placeholder={t('modifications.settingForm.paramUnitPlaceholder')}
                   placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                   className="flex-[1] bg-white dark:bg-black/40 border border-paper-border dark:border-garage-border rounded-lg px-2 py-2 text-metal-700 dark:text-ink-secondary font-mono text-xs"
                 />
@@ -271,7 +276,7 @@ export const EditSettingSetModal: React.FC<EditSettingSetModalProps> = ({
               <>
                 <Ionicons name="checkmark-circle-outline" size={18} color="#fff" />
                 <Text className="text-ink-primary font-mono font-bold text-sm ml-2">
-                  儲存修改
+                  {t('modifications.settingForm.submitEdit')}
                 </Text>
               </>
             )}

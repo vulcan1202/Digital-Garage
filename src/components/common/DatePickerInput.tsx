@@ -8,6 +8,7 @@ import {
   TouchableWithoutFeedback,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../hooks/useTheme';
 
 export interface DatePickerInputProps {
@@ -23,8 +24,6 @@ export interface DatePickerInputProps {
   containerClassName?: string;
   helperText?: string;
 }
-
-const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 
 function padZero(n: number): string {
   return n < 10 ? '0' + n : '' + n;
@@ -77,13 +76,15 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
   containerClassName = '',
   helperText,
 }) => {
+  const { t } = useTranslation();
   const { resolvedScheme } = useTheme();
   const isDark = resolvedScheme === 'dark';
+  const weekdays = t('common.datePicker.weekdays').split(',');
 
   const isMonthMode = mode === 'month';
   const defaultPlaceholder = isMonthMode
-    ? 'YYYY-MM (點擊選取年月)'
-    : 'YYYY-MM-DD (點擊選取日期)';
+    ? t('common.datePicker.monthPlaceholder')
+    : t('common.datePicker.datePlaceholder');
 
   const [isOpen, setIsOpen] = useState(false);
 
@@ -270,7 +271,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                       color="#06b6d4"
                     />
                     <Text className="text-sm font-mono font-bold text-metal-900 dark:text-ink-primary tracking-wide">
-                      {isMonthMode ? '選取年月 MONTH PICKER' : '選取日期 DATE PICKER'}
+                      {isMonthMode ? t('common.datePicker.monthPickerTitle') : t('common.datePicker.datePickerTitle')}
                     </Text>
                   </View>
                   <TouchableOpacity onPress={closePicker} className="p-1">
@@ -309,7 +310,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                     className="flex-row items-center bg-metal-100 dark:bg-white/10 px-3 py-1 rounded-lg border border-paper-border dark:border-garage-border"
                   >
                     <Text className="text-metal-900 dark:text-ink-primary font-mono font-bold text-sm mr-1">
-                      {isMonthMode ? `${viewYear} 年 ${viewMonth} 月` : `${viewYear} 年 ${viewMonth} 月`}
+                      {t('common.datePicker.headerYearMonth', { year: viewYear, month: viewMonth })}
                     </Text>
                     <Ionicons
                       name={
@@ -348,7 +349,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                 {pickerMode === 'yearPicker' && (
                   <View className="h-56">
                     <Text className="text-metal-600 dark:text-ink-muted font-mono text-[11px] mb-2 text-center">
-                      選擇西元年份
+                      {t('common.datePicker.selectYear')}
                     </Text>
                     <ScrollView
                       showsVerticalScrollIndicator={true}
@@ -392,7 +393,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                 {pickerMode === 'monthPicker' && (
                   <View className="h-56 justify-center">
                     <Text className="text-metal-600 dark:text-ink-muted font-mono text-[11px] mb-3 text-center">
-                      選擇月份 ({`${viewYear} 年`})
+                      {t('common.datePicker.selectMonth', { year: viewYear })}
                     </Text>
                     <View className="flex-row flex-wrap gap-2 justify-center">
                       {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((m) => {
@@ -418,7 +419,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                                 isCurrent ? 'text-black font-bold' : 'text-metal-900 dark:text-ink-primary'
                               }`}
                             >
-                              {m} 月
+                              {t('common.datePicker.monthLabel', { month: m })}
                             </Text>
                           </TouchableOpacity>
                         );
@@ -432,8 +433,8 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                   <View>
                     {/* 星期標頭 */}
                     <View className="flex-row justify-between mb-1 pb-1 border-b border-paper-border dark:border-garage-border">
-                      {WEEKDAYS.map((w, idx) => (
-                        <View key={w} className="w-9 items-center">
+                      {weekdays.map((w, idx) => (
+                        <View key={idx} className="w-9 items-center">
                           <Text
                             className={`text-[11px] font-mono font-bold ${
                               idx === 0 || idx === 6 ? 'text-racing-orange/80' : 'text-metal-600 dark:text-ink-muted'
@@ -513,14 +514,14 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                       onPress={handleClear}
                       className="px-3 py-1.5 rounded-lg bg-metal-100 dark:bg-white/10 border border-paper-border dark:border-garage-border"
                     >
-                      <Text className="text-xs font-mono text-metal-600 dark:text-ink-muted">清除</Text>
+                      <Text className="text-xs font-mono text-metal-600 dark:text-ink-muted">{t('common.actions.clear')}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       onPress={handleSetToday}
                       className="px-3 py-1.5 rounded-lg bg-cyan-500/10 border border-cyan-500/30"
                     >
                       <Text className="text-xs font-mono text-cyan-400 font-semibold">
-                        {isMonthMode ? '本月' : '今天'}
+                        {isMonthMode ? t('common.datePicker.thisMonth') : t('common.datePicker.today')}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -529,7 +530,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                     onPress={handleConfirm}
                     className="px-5 py-2 rounded-xl bg-cyan-500 items-center justify-center"
                   >
-                    <Text className="text-xs font-mono text-black font-bold">確認</Text>
+                    <Text className="text-xs font-mono text-black font-bold">{t('common.actions.confirm')}</Text>
                   </TouchableOpacity>
                 </View>
               </View>

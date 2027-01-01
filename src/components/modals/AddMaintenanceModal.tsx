@@ -211,7 +211,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
           try {
             await reminderService.createMaintenanceReminder({
               vehicleId,
-              itemName: `下次${validItemList[0].validated.name}`,
+              itemName: t('maintenance.reminderSettings.nextItemName', { name: validItemList[0].validated.name }),
               baseMileage: mileageNum,
               baseDate: serviceDate.trim() || today,
               intervalKm: kmNum && kmNum > 0 ? kmNum : null,
@@ -262,7 +262,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
 
         const failCount = totalAttempted - successCount;
         Alert.alert(
-          '部分儲存完成',
+          t('maintenance.validation.batchPartialTitle'),
           t('maintenance.validation.batchPartialSuccess', {
             successCount,
             failCount,
@@ -285,12 +285,12 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
     // 離線方案 A 檢查 (TC-13)
     if (!isOnline && selectedPhotos.length > 0) {
       Alert.alert(
-        '離線照片上傳提示',
+        t('maintenance.validation.offlinePhotoTitle'),
         t('maintenance.validation.offlinePhotoWarning'),
         [
           { text: t('common.actions.cancel'), style: 'cancel' },
           {
-            text: '僅儲存文字',
+            text: t('maintenance.validation.saveTextOnly'),
             onPress: () => executeSubmission(false),
           },
         ]
@@ -411,7 +411,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
                   placeholder={
                     recordType === 'maintenance'
                       ? t('maintenance.fields.itemNamePlaceholder')
-                      : '例: 前三角架襯套異音更換'
+                      : t('maintenance.fields.repairItemPlaceholder')
                   }
                   placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                   editable={!isFormLocked}
@@ -598,7 +598,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
                             intervalMonths === m ? 'text-amber-400 font-bold' : 'text-metal-600 dark:text-ink-muted'
                           }`}
                         >
-                          +{m} 個月
+                          {t('maintenance.reminderSettings.monthsChip', { count: m })}
                         </Text>
                       </TouchableOpacity>
                     ))}

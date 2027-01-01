@@ -119,14 +119,16 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
     if (failedSyncItems.length > 0) {
       const details = failedSyncItems
         .slice(0, 5)
-        .map((item, idx) => `${idx + 1}. [${item.type}] ${item.errorMessage || '伺服器驗證未通過'}`)
+        .map((item, idx) => `${idx + 1}. [${item.type}] ${item.errorMessage || t('dashboard.syncFailedDefault')}`)
         .join('\n');
 
       Alert.alert(
         t('serverStatus.retryFailedAlert'),
-        `偵測到 ${failedSyncItems.length} 筆操作同步失敗（已隔離避免卡死）：\n\n${details}${
-          failedSyncItems.length > 5 ? '\n...及其他項目' : ''
-        }`,
+        t('dashboard.syncFailedDetail', {
+          count: failedSyncItems.length,
+          details,
+          more: failedSyncItems.length > 5 ? t('dashboard.syncFailedMore') : '',
+        }),
         [
           {
             text: t('common.actions.retry'),
@@ -154,7 +156,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
               if (updated.isOnline) {
                 Alert.alert(t('serverStatus.online'), `${t('serverStatus.nodeRegion')}：${updated.region}\n${t('serverStatus.pingLatency')}：${updated.latencyMs ?? '--'} ms`);
               } else {
-                Alert.alert(t('serverStatus.error'), '伺服器仍未回應，請檢查網路環境');
+                Alert.alert(t('serverStatus.error'), t('dashboard.probeNoResponse'));
               }
             },
           },
@@ -269,8 +271,8 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
               await deleteVehicleMutation.mutateAsync(activeVehicle.id);
               setSelectedVehicleId(null);
             } catch (err: unknown) {
-              const msg = err instanceof Error ? err.message : '刪除車輛失敗';
-              Alert.alert('刪除失敗', msg);
+              const msg = err instanceof Error ? err.message : t('dashboard.deleteVehicleFailed');
+              Alert.alert(t('dashboard.deleteFailedTitle'), msg);
             }
           },
         },
@@ -282,12 +284,15 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
     if (!activeVehicle) return;
     const today = new Date().toISOString().split('T')[0];
     Alert.alert(
-      '標記保養完成',
-      `確認已完成「${itemName}」？此操作將基準里程更新為目前車輛里程 (${activeVehicle.current_mileage} km)，起算下一週期。`,
+      t('dashboard.completeReminderTitle'),
+      t('dashboard.completeReminderMsg', {
+        name: itemName,
+        mileage: activeVehicle.current_mileage,
+      }),
       [
-        { text: '取消', style: 'cancel' },
+        { text: t('common.actions.cancel'), style: 'cancel' },
         {
-          text: '確認完成',
+          text: t('dashboard.confirmComplete'),
           onPress: async () => {
             try {
               await completeReminderMutation.mutateAsync({
@@ -296,10 +301,10 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
                 completedMileage: activeVehicle.current_mileage,
                 completedDate: today,
               });
-              Alert.alert('已更新', '保養基準已成功前移！');
+              Alert.alert(t('dashboard.updatedTitle'), t('dashboard.reminderUpdatedMsg'));
             } catch (err: unknown) {
-              const msg = err instanceof Error ? err.message : '更新失敗';
-              Alert.alert('更新失敗', msg);
+              const msg = err instanceof Error ? err.message : t('dashboard.updateFailedMsg');
+              Alert.alert(t('dashboard.updateFailedTitle'), msg);
             }
           },
         },
@@ -309,10 +314,10 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
 
   const handleDeleteReminder = (reminderId: number, itemName: string) => {
     if (!activeVehicle) return;
-    Alert.alert('刪除提醒', `確定要刪除「${itemName}」提醒雷達？`, [
-      { text: '取消', style: 'cancel' },
+    Alert.alert(t('dashboard.deleteReminderTitle'), t('dashboard.deleteReminderMsg', { name: itemName }), [
+      { text: t('common.actions.cancel'), style: 'cancel' },
       {
-        text: '刪除',
+        text: t('common.actions.delete'),
         style: 'destructive',
         onPress: async () => {
           try {
@@ -321,8 +326,8 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
               vehicleId: activeVehicle.id,
             });
           } catch (err: unknown) {
-            const msg = err instanceof Error ? err.message : '刪除失敗';
-            Alert.alert('刪除失敗', msg);
+            const msg = err instanceof Error ? err.message : t('dashboard.deleteFailedMsg');
+            Alert.alert(t('dashboard.deleteFailedTitle'), msg);
           }
         },
       },

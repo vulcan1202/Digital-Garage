@@ -7,6 +7,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../hooks/useTheme';
 import { ModificationSettingSetRow, ModificationSettingRow } from '../../types/database';
 import { compareSettingSets, DiffStatus } from '../../utils/calculators/settingComparator';
@@ -26,6 +27,7 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
   initialSetBId,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const { resolvedScheme } = useTheme();
   const isDark = resolvedScheme === 'dark';
 
@@ -69,28 +71,28 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
           bg: 'bg-metal-200 dark:bg-garage-elevated/80',
           border: 'border-paper-border dark:border-garage-border',
           text: 'text-metal-600 dark:text-ink-muted',
-          label: '相同',
+          label: t('modifications.compareModal.unchanged'),
         };
       case 'CHANGED':
         return {
           bg: 'bg-racing-orange/15',
           border: 'border-racing-orange/40',
           text: 'text-racing-orange',
-          label: '已變更',
+          label: t('modifications.compareModal.changedTag'),
         };
       case 'ADDED':
         return {
           bg: 'bg-racing-green/15',
           border: 'border-racing-green/40',
           text: 'text-racing-green',
-          label: '新增',
+          label: t('modifications.compareModal.addedTag'),
         };
       case 'REMOVED':
         return {
           bg: 'bg-racing-red/15',
           border: 'border-racing-red/40',
           text: 'text-racing-red',
-          label: '移除',
+          label: t('modifications.compareModal.removedTag'),
         };
     }
   };
@@ -111,7 +113,7 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
                 TELEMETRY COMPARATOR
               </Text>
               <Text className="text-xl font-bold text-metal-900 dark:text-ink-primary tracking-tight mt-0.5">
-                版本設定比較 (Diff)
+                {t('modifications.compareModal.title')}
               </Text>
             </View>
             <TouchableOpacity
@@ -128,7 +130,7 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
               {/* Version A 選擇 */}
               <View className="flex-1">
                 <Text className="text-[10px] font-mono text-metal-600 dark:text-ink-muted mb-1 uppercase font-bold">
-                  基準版本 (A)
+                  {t('modifications.compareModal.baseline')}
                 </Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
                   {settingSets.map((s) => {
@@ -164,7 +166,7 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
               {/* Version B 選擇 */}
               <View className="flex-1">
                 <Text className="text-[10px] font-mono text-metal-600 dark:text-ink-muted mb-1 uppercase font-bold">
-                  比較版本 (B)
+                  {t('modifications.compareModal.comparison')}
                 </Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
                   {settingSets.map((s) => {
@@ -200,28 +202,28 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
             <View className="flex-row items-center gap-2">
               <View className="flex-row items-center bg-metal-200 dark:bg-garage-elevated/80 px-2 py-0.5 rounded border border-paper-border dark:border-garage-border">
                 <Text className="text-[10px] font-mono text-metal-600 dark:text-ink-muted">
-                  相同: {compareResult.stats.unchangedCount}
+                  {t('modifications.compareModal.statUnchanged', { count: compareResult.stats.unchangedCount })}
                 </Text>
               </View>
               <View className="flex-row items-center bg-racing-orange/15 px-2 py-0.5 rounded border border-racing-orange/30">
                 <Text className="text-[10px] font-mono text-racing-orange font-bold">
-                  變更: {compareResult.stats.changedCount}
+                  {t('modifications.compareModal.statChanged', { count: compareResult.stats.changedCount })}
                 </Text>
               </View>
               <View className="flex-row items-center bg-racing-green/15 px-2 py-0.5 rounded border border-racing-green/30">
                 <Text className="text-[10px] font-mono text-racing-green font-bold">
-                  新增: {compareResult.stats.addedCount}
+                  {t('modifications.compareModal.statAdded', { count: compareResult.stats.addedCount })}
                 </Text>
               </View>
               <View className="flex-row items-center bg-racing-red/15 px-2 py-0.5 rounded border border-racing-red/30">
                 <Text className="text-[10px] font-mono text-racing-red font-bold">
-                  移除: {compareResult.stats.removedCount}
+                  {t('modifications.compareModal.statRemoved', { count: compareResult.stats.removedCount })}
                 </Text>
               </View>
             </View>
 
             <Text className="text-[10px] font-mono text-metal-500 dark:text-ink-faint">
-              共 {compareResult.stats.totalParams} 項參數
+              {t('modifications.compareModal.totalParams', { count: compareResult.stats.totalParams })}
             </Text>
           </View>
 
@@ -230,7 +232,7 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
             <View className="mt-3 bg-racing-green/10 border border-racing-green/30 p-3 rounded-xl flex-row items-center justify-center">
               <Ionicons name="checkmark-circle" size={16} color="#10b981" />
               <Text className="text-racing-green font-mono font-bold text-xs ml-1.5">
-                兩個版本設定完全相同
+                {t('modifications.compareModal.identical')}
               </Text>
             </View>
           )}
@@ -241,7 +243,7 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
               <View className="py-12 items-center justify-center">
                 <MaterialCommunityIcons name="tune-vertical-variant" size={36} color="#71717a" />
                 <Text className="text-metal-500 dark:text-ink-faint font-mono text-xs mt-2">
-                  所選版本皆無設定參數
+                  {t('modifications.compareModal.empty')}
                 </Text>
               </View>
             ) : (
@@ -269,10 +271,10 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
                         {/* A 數值 */}
                         <View className="flex-1">
                           <Text className="text-[10px] font-mono text-metal-500 dark:text-ink-faint mb-0.5">
-                            {setA?.name || '版本 A'}
+                            {setA?.name || t('modifications.compareModal.versionA')}
                           </Text>
                           <Text className="text-metal-700 dark:text-ink-secondary font-mono text-xs">
-                            {diff.valueA !== null ? `${diff.valueA} ${diff.unitA || ''}` : '— (無)'}
+                            {diff.valueA !== null ? `${diff.valueA} ${diff.unitA || ''}` : t('modifications.compareModal.noneValue')}
                           </Text>
                         </View>
 
@@ -281,7 +283,7 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
                         {/* B 數值 */}
                         <View className="flex-1 items-end">
                           <Text className="text-[10px] font-mono text-metal-500 dark:text-ink-faint mb-0.5">
-                            {setB?.name || '版本 B'}
+                            {setB?.name || t('modifications.compareModal.versionB')}
                           </Text>
                           <Text
                             className={`font-mono text-xs font-bold ${
@@ -294,7 +296,7 @@ export const CompareSettingSetsModal: React.FC<CompareSettingSetsModalProps> = (
                                 : 'text-metal-700 dark:text-ink-secondary'
                             }`}
                           >
-                            {diff.valueB !== null ? `${diff.valueB} ${diff.unitB || ''}` : '— (已移除)'}
+                            {diff.valueB !== null ? `${diff.valueB} ${diff.unitB || ''}` : t('modifications.compareModal.removedValue')}
                           </Text>
                         </View>
                       </View>
