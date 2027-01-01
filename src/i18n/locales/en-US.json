@@ -175,7 +175,7 @@
     },
     "validation": {
       "mileageRequired": "Please enter a valid odometer reading",
-      "mileageGteCurrent": "Refuel mileage cannot be less than current odometer ({{current}} km)",
+      "mileageBelowLatest": "Mileage cannot be lower than the previous record ({{date}}: {{mileage}} km)",
       "volumePositive": "Fuel volume must be greater than 0 L",
       "costPositive": "Total cost must be greater than or equal to $0",
       "saveSuccess": "Successfully logged {{volume}}L refueling telemetry data!",
@@ -184,10 +184,8 @@
       "updateFailed": "Failed to update refuel record",
       "needVolumeOrTotal": "Enter fuel volume or total cost (at least one is required)",
       "autofillNoPrice": "Price per liter is missing — cannot auto-calculate volume or total cost",
-      "autofillInvalidResult": "Auto-calculated result is invalid — please enter manually"
-    },
-    "hint": {
-      "autoCalculated": "Auto-calculated"
+      "autofillInvalidResult": "Auto-calculated result is invalid — please enter manually",
+      "priceRequired": "Please enter the price per liter"
     },
     "actions": {
       "saveRefuel": "Save Refuel Record",

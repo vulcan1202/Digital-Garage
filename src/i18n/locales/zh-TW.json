@@ -175,7 +175,7 @@
     },
     "validation": {
       "mileageRequired": "請輸入合理的里程數",
-      "mileageGteCurrent": "加油里程不能小於當前車輛里程 ({{current}} km)",
+      "mileageBelowLatest": "里程不得低於上一筆記錄（{{date}}：{{mileage}} km）",
       "volumePositive": "加油量必須大於 0 公升",
       "costPositive": "總金額必須大於或等於 0 元",
       "saveSuccess": "已成功建立 {{volume}}L 加油遙測數據！",
@@ -184,10 +184,8 @@
       "updateFailed": "無法更新加油紀錄",
       "needVolumeOrTotal": "請輸入加油量或總金額（至少填其一）",
       "autofillNoPrice": "缺少每公升單價，無法自動計算加油量／總金額",
-      "autofillInvalidResult": "自動計算結果不合理，請手動填入"
-    },
-    "hint": {
-      "autoCalculated": "系統自動計算"
+      "autofillInvalidResult": "自動計算結果不合理，請手動填入",
+      "priceRequired": "請輸入每公升油價"
     },
     "actions": {
       "saveRefuel": "儲存加油紀錄",

@@ -21,6 +21,8 @@ import { FuelType } from '../../types/database';
 import { useKeyboardBottomInset } from '../../hooks/useKeyboardBottomInset';
 import { resolveDefaultFuelType, resolveFuelPriceState } from '../../utils/fuelPrice';
 import { computeRefuelFields, sanitizeTotalInput } from '../../utils/calculators/refuelComplement';
+import { findLatestMileageRef } from '../../utils/validators/mileageRegression';
+import { useTimelineMileageScan } from '../../hooks/useTimelineMileageScan';
 import { getTaiwanTodayString } from '../../utils/taiwanDate';
 
 interface AddRefuelModalProps {
@@ -105,23 +107,8 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
     }
   }, [resolvedPrice, visible, priceSource]);
 
-  // V／T／P 變動時即時互算（共用純函式）：僅寫回「非手動」欄位，手動值一律不覆蓋
-  useEffect(() => {
-    if (!visible) return;
-    const vNum = parseFloat(volume);
-    const tNum = parseFloat(totalCost);
-    const pNum = parseFloat(pricePerUnit);
-    const res = computeRefuelFields({
-      volume: vNum,
-      total: tNum,
-      price: pNum,
-      volumeIsManual,
-      totalIsManual,
-    });
-    if (!res.ok) return;
-    if (!volumeIsManual && vNum !== res.volume) setVolume(String(res.volume));
-    if (!totalIsManual && tNum !== res.total) setTotalCost(String(res.total));
-  }, [volume, totalCost, pricePerUnit, volumeIsManual, totalIsManual, visible]);
+  // 里程倒退檢查資料源：Modal 開啟時單次抓取該車時間軸（抓取失敗時降級為不阻擋）
+  const timelineRows = useTimelineMileageScan(vehicleId, visible);
 
   const handleVolumeChange = (text: string) => {
     setVolume(text);
@@ -165,10 +152,20 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
     const mileageNum = parseInt(mileage, 10);
     const volumeNum = parseFloat(volume);
     const totalCostNum = parseFloat(totalCost);
-    const unitPriceNum = pricePerUnit ? parseFloat(pricePerUnit) : null;
+    const unitPriceNum = pricePerUnit.trim() ? parseFloat(pricePerUnit) : null;
 
     if (isNaN(mileageNum) || mileageNum < 0) {
       Alert.alert(t('common.status.error'), t('fuel.validation.mileageRequired'));
+      return;
+    }
+
+    // 里程倒退檢查：新里程不得低於時間軸上日期最近的一筆有效里程記錄（加油／維修／保養／改裝／購買）
+    const latestMileage = findLatestMileageRef(timelineRows);
+    if (latestMileage !== null && mileageNum < latestMileage.mileage) {
+      Alert.alert(
+        t('common.status.error'),
+        t('fuel.validation.mileageBelowLatest', { date: latestMileage.eventDate, mileage: latestMileage.mileage })
+      );
       return;
     }
 
@@ -182,7 +179,13 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
       return;
     }
 
-    // 送出前最終閘門：與即時互算共用同一純函式；失敗 → 提示並中止（不寫入、不入隊）
+    // 遺失值檢查：每公升油價為必填（無效單價會阻擋互算與資料完整性）
+    if (unitPriceNum === null || !Number.isFinite(unitPriceNum) || unitPriceNum <= 0) {
+      Alert.alert(t('common.status.error'), t('fuel.validation.priceRequired'));
+      return;
+    }
+
+    // 送出前最終閘門（僅按下儲存時計算 V／T 互補）；失敗 → 提示並中止（不寫入、不入隊）
     const complement = computeRefuelFields({
       volume: volumeNum,
       total: totalCostNum,
@@ -391,7 +394,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
 
                 <View className="flex-1">
                   <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
-                    {t('fuel.fields.pricePerUnit')}
+                    {t('fuel.fields.pricePerUnit')} *
                   </Text>
                   <TextInput
                     value={pricePerUnit}
@@ -425,14 +428,6 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
                   keyboardType="number-pad"
                   className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-racing-blue font-mono font-bold text-base"
                 />
-                {!totalIsManual && totalCost !== '' && (
-                  <View className="flex-row items-center self-start bg-metal-100 dark:bg-garage-bg/80 border border-paper-border dark:border-garage-border rounded-md px-2 py-1 mt-1.5">
-                    <Ionicons name="calculator-outline" size={11} color="#007aff" />
-                    <Text className="text-[10px] font-mono text-metal-600 dark:text-ink-muted ml-1">
-                      {t('fuel.hint.autoCalculated')}
-                    </Text>
-                  </View>
-                )}
               </View>
 
               {/* Action Buttons */}

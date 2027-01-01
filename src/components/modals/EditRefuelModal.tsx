@@ -17,6 +17,8 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../hooks/useTheme';
 import { useUpdateRefuel } from '../../hooks/queries/useFuel';
 import { computeRefuelFields, sanitizeTotalInput } from '../../utils/calculators/refuelComplement';
+import { findLatestMileageRef } from '../../utils/validators/mileageRegression';
+import { useTimelineMileageScan } from '../../hooks/useTimelineMileageScan';
 import { RefuelRow, FuelType } from '../../types/database';
 import { DatePickerInput } from '../common/DatePickerInput';
 
@@ -60,24 +62,8 @@ export const EditRefuelModal: React.FC<EditRefuelModalProps> = ({
   const [volumeIsManual, setVolumeIsManual] = useState(false);
   const [totalIsManual, setTotalIsManual] = useState(false);
 
-  // V／T／P 變動時即時互算（共用純函式）：僅寫回「非手動」欄位，手動值一律不覆蓋。
-  // 宣告順序在記錄載入 effect 之前：開啟時兩者依序執行，記錄值（後排入 setState）最終胜出。
-  useEffect(() => {
-    if (!visible) return;
-    const vNum = parseFloat(volume);
-    const tNum = parseFloat(totalCost);
-    const pNum = parseFloat(pricePerUnit);
-    const res = computeRefuelFields({
-      volume: vNum,
-      total: tNum,
-      price: pNum,
-      volumeIsManual,
-      totalIsManual,
-    });
-    if (!res.ok) return;
-    if (!volumeIsManual && vNum !== res.volume) setVolume(String(res.volume));
-    if (!totalIsManual && tNum !== res.total) setTotalCost(String(res.total));
-  }, [volume, totalCost, pricePerUnit, volumeIsManual, totalIsManual, visible]);
+  // 里程倒退檢查資料源：Modal 開啟時單次抓取該車時間軸（送出時排除自身記錄後比對）
+  const timelineRows = useTimelineMileageScan(record?.vehicle_id, visible);
 
   // 開啟時載入記錄：記錄值為權威（旗標均為 manual），清空欄位後才恢復自動互算
   useEffect(() => {
@@ -116,11 +102,24 @@ export const EditRefuelModal: React.FC<EditRefuelModalProps> = ({
 
     const parsedMileage = parseInt(mileage, 10);
     const parsedVolume = parseFloat(volume);
-    const parsedPrice = parseFloat(pricePerUnit);
+    const parsedPrice = pricePerUnit.trim() ? parseFloat(pricePerUnit) : null;
     const parsedTotal = parseFloat(totalCost);
 
     if (isNaN(parsedMileage) || parsedMileage < 0) {
       Alert.alert(t('common.status.error'), t('fuel.validation.mileageRequired'));
+      return;
+    }
+
+    // 里程倒退檢查：排除自身記錄後，新里程不得低於日期最近的一筆有效里程記錄
+    const latestMileage = findLatestMileageRef(timelineRows, {
+      excludeEventType: 'refuel',
+      excludeEventId: record.id,
+    });
+    if (latestMileage !== null && parsedMileage < latestMileage.mileage) {
+      Alert.alert(
+        t('common.status.error'),
+        t('fuel.validation.mileageBelowLatest', { date: latestMileage.eventDate, mileage: latestMileage.mileage })
+      );
       return;
     }
 
@@ -134,11 +133,17 @@ export const EditRefuelModal: React.FC<EditRefuelModalProps> = ({
       return;
     }
 
-    // 送出前最終閘門：與即時互算共用同一純函式；失敗 → 提示並中止（不寫入）
+    // 遺失值檢查：每公升油價為必填
+    if (parsedPrice === null || !Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+      Alert.alert(t('common.status.error'), t('fuel.validation.priceRequired'));
+      return;
+    }
+
+    // 送出前最終閘門（僅按下儲存時計算 V／T 互補）；失敗 → 提示並中止（不寫入）
     const complement = computeRefuelFields({
       volume: parsedVolume,
       total: parsedTotal,
-      price: isNaN(parsedPrice) ? null : parsedPrice,
+      price: parsedPrice,
       volumeIsManual,
       totalIsManual,
     });
@@ -154,7 +159,7 @@ export const EditRefuelModal: React.FC<EditRefuelModalProps> = ({
           refuel_date: refuelDate || new Date().toISOString().substring(0, 10),
           mileage: parsedMileage,
           volume: complement.volume,
-          price_per_unit: isNaN(parsedPrice) ? null : parsedPrice,
+          price_per_unit: parsedPrice,
           total_cost: complement.total,
           fuel_type: fuelType,
         },
@@ -256,7 +261,7 @@ export const EditRefuelModal: React.FC<EditRefuelModalProps> = ({
                 />
               </View>
               <View className="flex-1">
-                <Text className="text-xs font-semibold text-metal-600 dark:text-ink-muted mb-1.5">{t('fuel.fields.pricePerUnit')}</Text>
+                <Text className="text-xs font-semibold text-metal-600 dark:text-ink-muted mb-1.5">{t('fuel.fields.pricePerUnit')} *</Text>
                 <TextInput
                   value={pricePerUnit}
                   onChangeText={handlePriceChange}
@@ -279,14 +284,6 @@ export const EditRefuelModal: React.FC<EditRefuelModalProps> = ({
                 placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                 className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border text-metal-900 dark:text-ink-primary rounded-xl px-3.5 py-2.5 text-sm"
               />
-              {!totalIsManual && totalCost !== '' && (
-                <View className="flex-row items-center self-start bg-metal-100 dark:bg-garage-bg/80 border border-paper-border dark:border-garage-border rounded-md px-2 py-1 mt-1.5">
-                  <Ionicons name="calculator-outline" size={11} color="#007aff" />
-                  <Text className="text-[10px] font-mono text-metal-600 dark:text-ink-muted ml-1">
-                    {t('fuel.hint.autoCalculated')}
-                  </Text>
-                </View>
-              )}
             </View>
 
             {/* Actions */}
