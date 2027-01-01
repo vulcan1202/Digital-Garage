@@ -181,7 +181,13 @@
       "saveSuccess": "已成功建立 {{volume}}L 加油遙測數據！",
       "saveFailed": "加油紀錄新增失敗",
       "updateSuccess": "加油紀錄更新成功",
-      "updateFailed": "無法更新加油紀錄"
+      "updateFailed": "無法更新加油紀錄",
+      "needVolumeOrTotal": "請輸入加油量或總金額（至少填其一）",
+      "autofillNoPrice": "缺少每公升單價，無法自動計算加油量／總金額",
+      "autofillInvalidResult": "自動計算結果不合理，請手動填入"
+    },
+    "hint": {
+      "autoCalculated": "系統自動計算"
     },
     "actions": {
       "saveRefuel": "儲存加油紀錄",

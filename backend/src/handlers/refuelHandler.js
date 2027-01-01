@@ -58,6 +58,19 @@ export function createRefuelRoutes() {
     if (body.refuel_date !== undefined && !isValidDateStr(body.refuel_date)) {
       return jsonError(c, 400, 'VALIDATION_ERROR', 'refuel_date 格式必須為 YYYY-MM-DD');
     }
+    // 數值欄位驗證（PATCH 僅提供需驗證的欄位；自動補算屬前端職責，後端只驗證）
+    if (body.mileage !== undefined && (typeof body.mileage !== 'number' || body.mileage < 0)) {
+      return jsonError(c, 400, 'VALIDATION_ERROR', 'mileage 不可為負數');
+    }
+    if (body.volume !== undefined && (typeof body.volume !== 'number' || body.volume <= 0)) {
+      return jsonError(c, 400, 'VALIDATION_ERROR', 'volume 必須大於 0');
+    }
+    if (body.total_cost !== undefined && (typeof body.total_cost !== 'number' || body.total_cost < 0)) {
+      return jsonError(c, 400, 'VALIDATION_ERROR', 'total_cost 不可為負數');
+    }
+    if (body.price_per_unit !== undefined && body.price_per_unit !== null && typeof body.price_per_unit !== 'number') {
+      return jsonError(c, 400, 'VALIDATION_ERROR', 'price_per_unit 必須為數字或 null');
+    }
     try {
       const data = await withPool(c.env, (pool) => refuelRepository.updateRefuel(pool, userId, id, body));
       return jsonSuccess(c, 200, data);

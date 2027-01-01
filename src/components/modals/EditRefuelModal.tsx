@@ -16,6 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../hooks/useTheme';
 import { useUpdateRefuel } from '../../hooks/queries/useFuel';
+import { computeRefuelFields, sanitizeTotalInput } from '../../utils/calculators/refuelComplement';
 import { RefuelRow, FuelType } from '../../types/database';
 import { DatePickerInput } from '../common/DatePickerInput';
 
@@ -56,35 +57,58 @@ export const EditRefuelModal: React.FC<EditRefuelModalProps> = ({
   const [pricePerUnit, setPricePerUnit] = useState('');
   const [totalCost, setTotalCost] = useState('');
   const [fuelType, setFuelType] = useState<FuelType>('gasoline_95');
+  const [volumeIsManual, setVolumeIsManual] = useState(false);
+  const [totalIsManual, setTotalIsManual] = useState(false);
 
+  // V／T／P 變動時即時互算（共用純函式）：僅寫回「非手動」欄位，手動值一律不覆蓋。
+  // 宣告順序在記錄載入 effect 之前：開啟時兩者依序執行，記錄值（後排入 setState）最終胜出。
+  useEffect(() => {
+    if (!visible) return;
+    const vNum = parseFloat(volume);
+    const tNum = parseFloat(totalCost);
+    const pNum = parseFloat(pricePerUnit);
+    const res = computeRefuelFields({
+      volume: vNum,
+      total: tNum,
+      price: pNum,
+      volumeIsManual,
+      totalIsManual,
+    });
+    if (!res.ok) return;
+    if (!volumeIsManual && vNum !== res.volume) setVolume(String(res.volume));
+    if (!totalIsManual && tNum !== res.total) setTotalCost(String(res.total));
+  }, [volume, totalCost, pricePerUnit, volumeIsManual, totalIsManual, visible]);
+
+  // 開啟時載入記錄：記錄值為權威（旗標均為 manual），清空欄位後才恢復自動互算
   useEffect(() => {
     if (record && visible) {
       setRefuelDate(record.refuel_date ? record.refuel_date.substring(0, 10) : new Date().toISOString().substring(0, 10));
       setMileage(record.mileage != null ? String(record.mileage) : '');
-      setVolume(record.volume != null ? String(record.volume) : '');
+      const volText = record.volume != null ? String(record.volume) : '';
+      const totalText = record.total_cost != null ? String(record.total_cost) : '';
+      setVolume(volText);
       setPricePerUnit(record.price_per_unit != null ? String(record.price_per_unit) : '');
-      setTotalCost(record.total_cost != null ? String(record.total_cost) : '');
+      setTotalCost(totalText);
+      setVolumeIsManual(volText !== '');
+      setTotalIsManual(totalText !== '');
       setFuelType(record.fuel_type || 'gasoline_95');
     }
   }, [record, visible]);
 
-  // 自動計算總金額
   const handleVolumeChange = (val: string) => {
     setVolume(val);
-    const v = parseFloat(val);
-    const p = parseFloat(pricePerUnit);
-    if (!isNaN(v) && !isNaN(p) && v > 0 && p > 0) {
-      setTotalCost((v * p).toFixed(2));
-    }
+    setVolumeIsManual(val !== '');
   };
 
   const handlePriceChange = (val: string) => {
     setPricePerUnit(val);
-    const v = parseFloat(volume);
-    const p = parseFloat(val);
-    if (!isNaN(v) && !isNaN(p) && v > 0 && p > 0) {
-      setTotalCost((v * p).toFixed(2));
-    }
+  };
+
+  // 總金額僅整數（TWD 最小單位 1 元）：輸入層剝除所有非 0–9 字元；清空時回到自動狀態
+  const handleTotalCostChange = (raw: string) => {
+    const text = sanitizeTotalInput(raw);
+    setTotalCost(text);
+    setTotalIsManual(text !== '');
   };
 
   const handleSubmit = async () => {
@@ -99,12 +123,27 @@ export const EditRefuelModal: React.FC<EditRefuelModalProps> = ({
       Alert.alert(t('common.status.error'), t('fuel.validation.mileageRequired'));
       return;
     }
-    if (isNaN(parsedVolume) || parsedVolume <= 0) {
+
+    // 手動輸入的無效值：沿用既有訊息（手動欄位不被互算掩蓋）
+    if (volumeIsManual && (!Number.isFinite(parsedVolume) || parsedVolume <= 0)) {
       Alert.alert(t('common.status.error'), t('fuel.validation.volumePositive'));
       return;
     }
-    if (isNaN(parsedTotal) || parsedTotal < 0) {
+    if (totalIsManual && (!Number.isFinite(parsedTotal) || parsedTotal < 0)) {
       Alert.alert(t('common.status.error'), t('fuel.validation.costPositive'));
+      return;
+    }
+
+    // 送出前最終閘門：與即時互算共用同一純函式；失敗 → 提示並中止（不寫入）
+    const complement = computeRefuelFields({
+      volume: parsedVolume,
+      total: parsedTotal,
+      price: isNaN(parsedPrice) ? null : parsedPrice,
+      volumeIsManual,
+      totalIsManual,
+    });
+    if (!complement.ok) {
+      Alert.alert(t('common.status.error'), t(`fuel.validation.${complement.error}`));
       return;
     }
 
@@ -114,9 +153,9 @@ export const EditRefuelModal: React.FC<EditRefuelModalProps> = ({
         data: {
           refuel_date: refuelDate || new Date().toISOString().substring(0, 10),
           mileage: parsedMileage,
-          volume: parsedVolume,
+          volume: complement.volume,
           price_per_unit: isNaN(parsedPrice) ? null : parsedPrice,
-          total_cost: parsedTotal,
+          total_cost: complement.total,
           fuel_type: fuelType,
         },
       });
@@ -234,12 +273,20 @@ export const EditRefuelModal: React.FC<EditRefuelModalProps> = ({
               <Text className="text-xs font-semibold text-metal-600 dark:text-ink-muted mb-1.5">{t('fuel.fields.totalCost')} *</Text>
               <TextInput
                 value={totalCost}
-                onChangeText={setTotalCost}
-                keyboardType="numeric"
+                onChangeText={handleTotalCostChange}
+                keyboardType="number-pad"
                 placeholder={t('fuel.fields.totalCostPlaceholder')}
                 placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                 className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border text-metal-900 dark:text-ink-primary rounded-xl px-3.5 py-2.5 text-sm"
               />
+              {!totalIsManual && totalCost !== '' && (
+                <View className="flex-row items-center self-start bg-metal-100 dark:bg-garage-bg/80 border border-paper-border dark:border-garage-border rounded-md px-2 py-1 mt-1.5">
+                  <Ionicons name="calculator-outline" size={11} color="#007aff" />
+                  <Text className="text-[10px] font-mono text-metal-600 dark:text-ink-muted ml-1">
+                    {t('fuel.hint.autoCalculated')}
+                  </Text>
+                </View>
+              )}
             </View>
 
             {/* Actions */}

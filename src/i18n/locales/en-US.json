@@ -181,7 +181,13 @@
       "saveSuccess": "Successfully logged {{volume}}L refueling telemetry data!",
       "saveFailed": "Failed to add refuel record",
       "updateSuccess": "Refuel record updated successfully",
-      "updateFailed": "Failed to update refuel record"
+      "updateFailed": "Failed to update refuel record",
+      "needVolumeOrTotal": "Enter fuel volume or total cost (at least one is required)",
+      "autofillNoPrice": "Price per liter is missing — cannot auto-calculate volume or total cost",
+      "autofillInvalidResult": "Auto-calculated result is invalid — please enter manually"
+    },
+    "hint": {
+      "autoCalculated": "Auto-calculated"
     },
     "actions": {
       "saveRefuel": "Save Refuel Record",

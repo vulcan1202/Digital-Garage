@@ -20,6 +20,7 @@ import { DatePickerInput } from '../common/DatePickerInput';
 import { FuelType } from '../../types/database';
 import { useKeyboardBottomInset } from '../../hooks/useKeyboardBottomInset';
 import { resolveDefaultFuelType, resolveFuelPriceState } from '../../utils/fuelPrice';
+import { computeRefuelFields, sanitizeTotalInput } from '../../utils/calculators/refuelComplement';
 import { getTaiwanTodayString } from '../../utils/taiwanDate';
 
 interface AddRefuelModalProps {
@@ -60,19 +61,22 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
   const [pricePerUnit, setPricePerUnit] = useState('');
   const [selectedFuelType, setSelectedFuelType] = useState<FuelType>(() => resolveDefaultFuelType(vehicleFuelType));
   const [priceSource, setPriceSource] = useState<'auto' | 'manual'>('auto');
-  const [totalManuallyEdited, setTotalManuallyEdited] = useState(false);
+  const [volumeIsManual, setVolumeIsManual] = useState(false);
+  const [totalIsManual, setTotalIsManual] = useState(false);
 
   const addRefuelMutation = useAddRefuel();
   const { data: fuelPriceData, isFetching: isPriceFetching } = useFuelPrices(refuelDate);
   const { inset: rawKeyboardInset, onContainerLayout } = useKeyboardBottomInset();
   const androidKeyboardInset = Platform.OS === 'android' ? rawKeyboardInset : 0;
 
-  // 每次開啟 Modal：預設油品跟隨車輛設定，並回到自動牌價模式
+  // 每次開啟 Modal：預設油品跟隨車輛設定，回到自動牌價模式；
+  // 旗標對齊欄位殘留值（取消後未清空的數值視為手動／權威值，不被互算覆蓋）
   useEffect(() => {
     if (!visible) return;
     setSelectedFuelType(resolveDefaultFuelType(vehicleFuelType));
     setPriceSource('auto');
-    setTotalManuallyEdited(false);
+    setVolumeIsManual(volume !== '');
+    setTotalIsManual(totalCost !== '');
   }, [visible, vehicleFuelType]);
 
   // 純函式決定單價欄位狀態（自動牌價／離線快取／載入中／查無油價／手動覆寫）
@@ -101,41 +105,48 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
     }
   }, [resolvedPrice, visible, priceSource]);
 
-  // 單價或加油量變動時自動重算總額（使用者手動編輯總額後不覆蓋，直到再次改動單價／油量）
+  // V／T／P 變動時即時互算（共用純函式）：僅寫回「非手動」欄位，手動值一律不覆蓋
   useEffect(() => {
-    if (!visible || totalManuallyEdited) return;
-    const v = parseFloat(volume);
-    const p = parseFloat(pricePerUnit);
-    if (!isNaN(v) && !isNaN(p) && v > 0 && p > 0) {
-      setTotalCost((v * p).toFixed(2));
-    }
-  }, [pricePerUnit, volume, totalManuallyEdited, visible]);
+    if (!visible) return;
+    const vNum = parseFloat(volume);
+    const tNum = parseFloat(totalCost);
+    const pNum = parseFloat(pricePerUnit);
+    const res = computeRefuelFields({
+      volume: vNum,
+      total: tNum,
+      price: pNum,
+      volumeIsManual,
+      totalIsManual,
+    });
+    if (!res.ok) return;
+    if (!volumeIsManual && vNum !== res.volume) setVolume(String(res.volume));
+    if (!totalIsManual && tNum !== res.total) setTotalCost(String(res.total));
+  }, [volume, totalCost, pricePerUnit, volumeIsManual, totalIsManual, visible]);
 
   const handleVolumeChange = (text: string) => {
     setVolume(text);
-    setTotalManuallyEdited(false);
+    setVolumeIsManual(text !== '');
   };
 
   const handlePricePerUnitChange = (text: string) => {
     setPricePerUnit(text);
     setPriceSource('manual');
-    setTotalManuallyEdited(false);
   };
 
-  const handleTotalCostChange = (text: string) => {
+  // 總金額僅整數（TWD 最小單位 1 元）：輸入層剝除所有非 0–9 字元；清空時回到自動狀態
+  const handleTotalCostChange = (raw: string) => {
+    const text = sanitizeTotalInput(raw);
     setTotalCost(text);
-    setTotalManuallyEdited(true);
+    setTotalIsManual(text !== '');
   };
 
   const handleSelectFuelType = (fType: FuelType) => {
     setSelectedFuelType(fType);
     setPriceSource('auto');
-    setTotalManuallyEdited(false);
   };
 
   const handleResetToOfficial = () => {
     setPriceSource('auto');
-    setTotalManuallyEdited(false);
   };
 
   const resetForm = () => {
@@ -146,7 +157,8 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
     setPricePerUnit('');
     setSelectedFuelType(resolveDefaultFuelType(vehicleFuelType));
     setPriceSource('auto');
-    setTotalManuallyEdited(false);
+    setVolumeIsManual(false);
+    setTotalIsManual(false);
   };
 
   const handleSubmit = async () => {
@@ -160,13 +172,26 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
       return;
     }
 
-    if (isNaN(volumeNum) || volumeNum <= 0) {
+    // 手動輸入的無效值：沿用既有訊息（手動欄位不被互算掩蓋）
+    if (volumeIsManual && (!Number.isFinite(volumeNum) || volumeNum <= 0)) {
       Alert.alert(t('common.status.error'), t('fuel.validation.volumePositive'));
       return;
     }
-
-    if (isNaN(totalCostNum) || totalCostNum < 0) {
+    if (totalIsManual && (!Number.isFinite(totalCostNum) || totalCostNum < 0)) {
       Alert.alert(t('common.status.error'), t('fuel.validation.costPositive'));
+      return;
+    }
+
+    // 送出前最終閘門：與即時互算共用同一純函式；失敗 → 提示並中止（不寫入、不入隊）
+    const complement = computeRefuelFields({
+      volume: volumeNum,
+      total: totalCostNum,
+      price: unitPriceNum,
+      volumeIsManual,
+      totalIsManual,
+    });
+    if (!complement.ok) {
+      Alert.alert(t('common.status.error'), t(`fuel.validation.${complement.error}`));
       return;
     }
 
@@ -175,13 +200,13 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
         vehicle_id: vehicleId,
         refuel_date: refuelDate.trim() || today,
         mileage: mileageNum,
-        volume: volumeNum,
-        total_cost: totalCostNum,
+        volume: complement.volume,
+        total_cost: complement.total,
         price_per_unit: unitPriceNum,
         fuel_type: selectedFuelType,
       });
 
-      Alert.alert(t('common.status.success'), t('fuel.validation.saveSuccess', { volume: volumeNum }));
+      Alert.alert(t('common.status.success'), t('fuel.validation.saveSuccess', { volume: complement.volume }));
       resetForm();
       onClose();
     } catch (err: unknown) {
@@ -397,9 +422,17 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
                   onChangeText={handleTotalCostChange}
                   placeholder={t('fuel.fields.totalCostPlaceholder')}
                   placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
-                  keyboardType="decimal-pad"
+                  keyboardType="number-pad"
                   className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-racing-blue font-mono font-bold text-base"
                 />
+                {!totalIsManual && totalCost !== '' && (
+                  <View className="flex-row items-center self-start bg-metal-100 dark:bg-garage-bg/80 border border-paper-border dark:border-garage-border rounded-md px-2 py-1 mt-1.5">
+                    <Ionicons name="calculator-outline" size={11} color="#007aff" />
+                    <Text className="text-[10px] font-mono text-metal-600 dark:text-ink-muted ml-1">
+                      {t('fuel.hint.autoCalculated')}
+                    </Text>
+                  </View>
+                )}
               </View>
 
               {/* Action Buttons */}
