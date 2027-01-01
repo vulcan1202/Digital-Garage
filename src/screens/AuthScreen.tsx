@@ -15,8 +15,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../lib/supabase';
 import { DoubleBezelCard } from '../components/DoubleBezelCard';
 import { isEmailAlreadyRegistered } from '../utils/authHelpers';
+import { useTheme } from '../hooks/useTheme';
 
 export const AuthScreen: React.FC = () => {
+  const { resolvedScheme } = useTheme();
+  const isDark = resolvedScheme === 'dark';
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -156,7 +159,7 @@ export const AuthScreen: React.FC = () => {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-garage-bg"
+      className="flex-1 bg-paper-bg dark:bg-garage-bg"
     >
       <ScrollView
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }}
@@ -174,10 +177,10 @@ export const AuthScreen: React.FC = () => {
               HIGH-PERFORMANCE TELEMETRY
             </Text>
           </View>
-          <Text className="text-3xl font-black text-ink-primary tracking-tight">
+          <Text className="text-3xl font-black text-metal-900 dark:text-ink-primary tracking-tight">
             數位車庫
           </Text>
-          <Text className="text-xs text-ink-muted font-mono mt-1">
+          <Text className="text-xs text-metal-600 dark:text-ink-muted font-mono mt-1">
             DIGITAL GARAGE LIFECYCLE PLATFORM
           </Text>
         </View>
@@ -185,16 +188,16 @@ export const AuthScreen: React.FC = () => {
         {/* Auth Form (Doppelrand Card) */}
         <DoubleBezelCard innerClassName="p-6">
           {/* Mode Switcher Tabs */}
-          <View className="flex-row bg-garage-bg p-1 rounded-xl border border-garage-border mb-6">
+          <View className="flex-row bg-metal-100 dark:bg-garage-bg p-1 rounded-xl border border-paper-border dark:border-garage-border mb-6">
             <TouchableOpacity
               onPress={() => setMode('login')}
               className={`flex-1 py-2.5 rounded-lg items-center ${
-                mode === 'login' ? 'bg-garage-elevated border border-garage-border' : ''
+                mode === 'login' ? 'bg-metal-200 border border-black/10 dark:bg-garage-elevated dark:border-garage-border' : ''
               }`}
             >
               <Text
                 className={`text-xs font-mono font-bold ${
-                  mode === 'login' ? 'text-racing-orange' : 'text-ink-muted'
+                  mode === 'login' ? 'text-racing-orange' : 'text-metal-600 dark:text-ink-muted'
                 }`}
               >
                 登入帳號
@@ -204,12 +207,12 @@ export const AuthScreen: React.FC = () => {
             <TouchableOpacity
               onPress={() => setMode('register')}
               className={`flex-1 py-2.5 rounded-lg items-center ${
-                mode === 'register' ? 'bg-garage-elevated border border-garage-border' : ''
+                mode === 'register' ? 'bg-metal-200 border border-black/10 dark:bg-garage-elevated dark:border-garage-border' : ''
               }`}
             >
               <Text
                 className={`text-xs font-mono font-bold ${
-                  mode === 'register' ? 'text-racing-orange' : 'text-ink-muted'
+                  mode === 'register' ? 'text-racing-orange' : 'text-metal-600 dark:text-ink-muted'
                 }`}
               >
                 註冊新車主
@@ -219,38 +222,38 @@ export const AuthScreen: React.FC = () => {
 
           {/* Email Input */}
           <View className="mb-4">
-            <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
+            <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
               電子郵件 (EMAIL)
             </Text>
-            <View className="flex-row items-center bg-garage-bg border border-garage-border rounded-xl px-3.5 py-3 focus:border-racing-orange">
+            <View className="flex-row items-center bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-3 focus:border-racing-orange">
               <Ionicons name="mail-outline" size={18} color="#71717a" />
               <TextInput
                 value={email}
                 onChangeText={setEmail}
                 placeholder="driver@garage.com"
-                placeholderTextColor="#8f8f96"
+                placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                 autoCapitalize="none"
                 keyboardType="email-address"
-                className="flex-1 ml-2.5 text-ink-primary font-mono text-sm"
+                className="flex-1 ml-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
               />
             </View>
           </View>
 
           {/* Password Input */}
           <View className="mb-6">
-            <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
+            <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
               通行密碼 (PASSWORD)
             </Text>
-            <View className="flex-row items-center bg-garage-bg border border-garage-border rounded-xl px-3.5 py-3 focus:border-racing-orange">
+            <View className="flex-row items-center bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-3 focus:border-racing-orange">
               <Ionicons name="lock-closed-outline" size={18} color="#71717a" />
               <TextInput
                 value={password}
                 onChangeText={setPassword}
                 placeholder="••••••••"
-                placeholderTextColor="#8f8f96"
+                placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                 secureTextEntry={!showPassword}
                 autoCapitalize="none"
-                className="flex-1 ml-2.5 text-ink-primary font-mono text-sm"
+                className="flex-1 ml-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
               />
               <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
                 <Ionicons
@@ -289,7 +292,7 @@ export const AuthScreen: React.FC = () => {
 
         {/* Footer info */}
         <View className="mt-8 items-center">
-          <Text className="text-[11px] font-mono text-ink-faint">
+          <Text className="text-[11px] font-mono text-metal-500 dark:text-ink-faint">
             SECURE ACCESS VIA SUPABASE AUTH & RLS
           </Text>
         </View>

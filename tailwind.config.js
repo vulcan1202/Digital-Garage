@@ -24,6 +24,12 @@ module.exports = {
           faint: "#8f8f96",
           placeholder: "#8f8f96",
         },
+        paper: {
+          bg: "#F5F4F1",
+          card: "#FFFFFF",
+          border: "rgba(0, 0, 0, 0.08)",
+          borderHighlight: "rgba(0, 0, 0, 0.16)",
+        },
         racing: {
           orange: "#ff6b00",
           blue: "#007aff",

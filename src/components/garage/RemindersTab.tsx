@@ -7,6 +7,7 @@ import { ReminderRow, VehicleWithCover } from '../../types/database';
 import { ReminderCalculationResult } from '../../utils/calculators/reminderCalculator';
 import { RecurringStatusSummary, RECURRING_CATEGORY_LABELS, RecurringExpenseCategory } from '../../types/recurringExpense';
 import { parseYMD, formatYMD, addMonthsClamped, calculateRecurringAlertCounts } from '../../utils/calculators/recurringCalculator';
+import { useTheme } from '../../hooks/useTheme';
 
 interface RemindersTabProps {
   vehicle: VehicleWithCover | null;
@@ -43,6 +44,8 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
   onDeleteRecurring,
 }) => {
   const { t } = useTranslation();
+  const { resolvedScheme } = useTheme();
+  const isDark = resolvedScheme === 'dark';
   const [activeSubTab, setActiveSubTab] = React.useState<'compliance' | 'maintenance'>('compliance');
 
   const recurringAlertCounts = React.useMemo(() => {
@@ -55,7 +58,7 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
   return (
     <View className="gap-4">
       {/* 次分頁切換列 (Sub-tabs: 規費⚠️/✅ vs 維護提醒) */}
-      <View className="flex-row bg-garage-bg p-1 rounded-xl border border-garage-border">
+      <View className="flex-row bg-metal-100 dark:bg-garage-bg p-1 rounded-xl border border-paper-border dark:border-garage-border">
         <TouchableOpacity
           onPress={() => setActiveSubTab('compliance')}
           className={`flex-1 py-2 rounded-lg items-center justify-center flex-row ${
@@ -67,7 +70,7 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
         >
           <Text
             className={`text-xs font-mono font-bold ${
-              activeSubTab === 'compliance' ? 'text-racing-amber' : 'text-ink-muted'
+              activeSubTab === 'compliance' ? 'text-racing-amber' : 'text-metal-600 dark:text-ink-muted'
             }`}
           >
             {hasComplianceAlert
@@ -87,7 +90,7 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
         >
           <Text
             className={`text-xs font-mono font-bold ${
-              activeSubTab === 'maintenance' ? 'text-racing-orange' : 'text-ink-muted'
+              activeSubTab === 'maintenance' ? 'text-racing-orange' : 'text-metal-600 dark:text-ink-muted'
             }`}
           >
             {t('recurring.subtabs.maintenance', { count: reminderEvals.length })}
@@ -102,7 +105,7 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
         <View className="gap-3 mb-2">
           <View className="flex-row items-center justify-between">
           <View className="flex-row items-center">
-            <Text className="text-xs font-mono tracking-wider text-ink-muted uppercase mr-2">
+            <Text className="text-xs font-mono tracking-wider text-metal-600 dark:text-ink-muted uppercase mr-2">
               {t('recurring.complianceTitle')}
             </Text>
             {recurringAlertCounts.overdue > 0 && (
@@ -135,7 +138,7 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
         {recurringStatuses.length === 0 ? (
           <DoubleBezelCard innerClassName="py-6 items-center">
             <Ionicons name="calendar-outline" size={32} color="#06b6d4" />
-            <Text className="text-ink-muted text-xs mt-2 font-mono text-center">
+            <Text className="text-metal-600 dark:text-ink-muted text-xs mt-2 font-mono text-center">
               尚無週期規費紀錄，點擊右上角登記牌照稅、公路養管費或定檢
             </Text>
           </DoubleBezelCard>
@@ -143,9 +146,9 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
           <>
             <View className="gap-2.5">
               {recurringStatuses.map((item) => {
-              let statusBg = 'bg-white/[0.05] border-garage-border';
-              let badgeColor = 'text-ink-muted';
-              let badgeBg = 'bg-white/10 border-garage-border';
+              let statusBg = 'bg-black/[0.04] dark:bg-white/[0.05] border-paper-border dark:border-garage-border';
+              let badgeColor = 'text-metal-600 dark:text-ink-muted';
+              let badgeBg = 'bg-black/[0.05] dark:bg-white/10 border-black/10 dark:border-garage-border';
               let statusText = t('recurring.status.unset');
 
               const isInspection = item.category === 'inspection';
@@ -209,8 +212,8 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
                       ? t('recurring.compliance.licenseTaxNow')
                       : t('recurring.compliance.roadFeeNow');
                 } else {
-                  badgeColor = 'text-ink-muted';
-                  badgeBg = 'bg-white/10 border-garage-border';
+                  badgeColor = 'text-metal-600 dark:text-ink-muted';
+                  badgeBg = 'bg-black/[0.05] dark:bg-white/10 border-black/10 dark:border-garage-border';
                   statusText = t('recurring.compliance.unpaid');
                   fixedFeeDescription =
                     item.category === 'license_tax'
@@ -299,28 +302,28 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
                   className={`p-3.5 rounded-xl border flex-row items-center justify-between ${statusBg}`}
                 >
                   <View className="flex-row items-center flex-1 mr-2">
-                    <View className="w-8 h-8 rounded-lg bg-white/10 items-center justify-center mr-2.5 border border-garage-border">
+                    <View className="w-8 h-8 rounded-lg bg-black/[0.05] dark:bg-white/10 items-center justify-center mr-2.5 border border-black/10 dark:border-garage-border">
                       <Ionicons name={iconName} size={16} color="#06b6d4" />
                     </View>
                     <View className="flex-1">
                       <View className="flex-row items-center flex-wrap">
-                        <Text className="text-ink-primary font-semibold text-sm" numberOfLines={1}>
+                        <Text className="text-metal-900 dark:text-ink-primary font-semibold text-sm" numberOfLines={1}>
                           {label}
                         </Text>
                         {isFixedFee && (
-                          <View className="bg-garage-elevated/80 px-1.5 py-0.5 rounded border border-garage-borderHighlight ml-2">
-                            <Text className="text-[10px] text-ink-muted font-mono">
+                          <View className="bg-black/[0.05] dark:bg-garage-elevated/80 px-1.5 py-0.5 rounded border border-black/10 dark:border-garage-borderHighlight ml-2">
+                            <Text className="text-[10px] text-metal-600 dark:text-ink-muted font-mono">
                               {t('recurring.compliance.currentYearOnly')}
                             </Text>
                           </View>
                         )}
                       </View>
                       {isFixedFee ? (
-                        <Text className="text-[11px] text-ink-muted font-mono mt-0.5">
+                        <Text className="text-[11px] text-metal-600 dark:text-ink-muted font-mono mt-0.5">
                           {fixedFeeDescription}
                         </Text>
                       ) : item.coverage_end_date ? (
-                        <Text className="text-[11px] text-ink-muted font-mono mt-0.5">
+                        <Text className="text-[11px] text-metal-600 dark:text-ink-muted font-mono mt-0.5">
                           有效至 {item.coverage_end_date}
                           {item.days_remaining !== null && item.days_remaining !== undefined && (
                             <Text
@@ -339,7 +342,7 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
                           )}
                         </Text>
                       ) : (
-                        <Text className="text-[11px] text-ink-faint font-mono mt-0.5">
+                        <Text className="text-[11px] text-metal-500 dark:text-ink-faint font-mono mt-0.5">
                           {unsetDescription}
                         </Text>
                       )}
@@ -357,10 +360,10 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
                       <View className="flex-row items-center gap-1">
                         <TouchableOpacity
                           onPress={() => onEditRecurring?.(item.latest_record_id!)}
-                          className="p-1.5 rounded-lg bg-white/10 border border-garage-border"
+                          className="p-1.5 rounded-lg bg-black/[0.05] dark:bg-white/10 border border-black/10 dark:border-garage-border"
                           activeOpacity={0.7}
                         >
-                          <Ionicons name="pencil" size={13} color="#a1a1aa" />
+                          <Ionicons name="pencil" size={13} color={isDark ? '#a1a1aa' : '#52525b'} />
                         </TouchableOpacity>
                         <TouchableOpacity
                           onPress={() => {
@@ -389,7 +392,7 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
               );
             })}
             </View>
-            <Text className="text-[10px] text-ink-faint font-mono mt-1 px-1">
+            <Text className="text-[10px] text-metal-500 dark:text-ink-faint font-mono mt-1 px-1">
               {t('recurring.compliance.commercialNotice')}
             </Text>
           </>
@@ -403,7 +406,7 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
           {/* 頂部雷達狀態與新增按鈕 */}
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center">
-              <Text className="text-xs font-mono tracking-wider text-ink-muted uppercase mr-2">
+              <Text className="text-xs font-mono tracking-wider text-metal-600 dark:text-ink-muted uppercase mr-2">
                 {t('recurring.maintenanceTitle')}
               </Text>
           {alertCounts.overdue > 0 && (
@@ -437,14 +440,14 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
       {reminderEvals.length === 0 ? (
         <DoubleBezelCard innerClassName="py-8 items-center">
           <Ionicons name="shield-checkmark-outline" size={36} color="#10b981" />
-          <Text className="text-ink-muted text-xs mt-2 font-mono">
+          <Text className="text-metal-600 dark:text-ink-muted text-xs mt-2 font-mono">
             尚未設定任何週期性保養提醒，點擊右上角新增
           </Text>
         </DoubleBezelCard>
       ) : (
         <View className="gap-2.5">
           {reminderEvals.map(({ reminder, evaluation }) => {
-            let statusBg = 'bg-white/[0.05] border-garage-border';
+            let statusBg = 'bg-black/[0.04] dark:bg-white/[0.05] border-paper-border dark:border-garage-border';
             let badgeColor = 'text-racing-green';
             let badgeBg = 'bg-racing-green/10 border-racing-green/30';
 
@@ -464,10 +467,10 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
                 className={`p-3.5 rounded-xl border flex-row items-center justify-between ${statusBg}`}
               >
                 <View className="flex-1 mr-3">
-                  <Text className="text-ink-primary font-semibold text-sm">
+                  <Text className="text-metal-900 dark:text-ink-primary font-semibold text-sm">
                     {reminder.item_name}
                   </Text>
-                  <Text className="text-[11px] text-ink-muted font-mono mt-0.5">
+                  <Text className="text-[11px] text-metal-600 dark:text-ink-muted font-mono mt-0.5">
                     {evaluation.remainingMileage !== null
                       ? `剩餘 ${evaluation.remainingMileage.toLocaleString()} km`
                       : ''}
@@ -477,7 +480,7 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
                       : ''}
                   </Text>
                   {(reminder.interval_km || reminder.interval_months) && (
-                    <Text className="text-[10px] text-ink-faint font-mono mt-1">
+                    <Text className="text-[10px] text-metal-500 dark:text-ink-faint font-mono mt-1">
                       設定週期: {reminder.interval_km ? `${reminder.interval_km.toLocaleString()} km` : ''}
                       {reminder.interval_km && reminder.interval_months ? ' / ' : ''}
                       {reminder.interval_months ? `${reminder.interval_months} 個月` : ''}
@@ -488,9 +491,9 @@ export const RemindersTab: React.FC<RemindersTabProps> = ({
                 <View className="flex-row items-center gap-1.5">
                   <TouchableOpacity
                     onPress={() => onCompleteReminder(reminder.id, reminder.item_name)}
-                    className="px-2.5 py-1.5 bg-white/10 rounded-lg border border-garage-borderHighlight"
+                    className="px-2.5 py-1.5 bg-black/[0.05] dark:bg-white/10 rounded-lg border border-black/10 dark:border-garage-borderHighlight"
                   >
-                    <Text className="text-[11px] font-mono text-ink-primary font-semibold">完成保養</Text>
+                    <Text className="text-[11px] font-mono text-metal-900 dark:text-ink-primary font-semibold">完成保養</Text>
                   </TouchableOpacity>
 
                   <View className={`px-2 py-1 rounded-md border ${badgeBg}`}>

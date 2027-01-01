@@ -71,18 +71,16 @@ function MainNavigator() {
   };
 
   // 全 app 僅此一個 StatusBar 實例（expo-status-bar 多實例會相互覆蓋）：
-  // - info 畫面主題感知：淺色底→深色圖示、深色底→淺色圖示
-  // - 其餘畫面（載入、登入、座艙、歷程、詳情）皆硬編深色背景→固定淺色圖示
-  const statusBarStyle =
-    currentScreen.name === 'info' && resolvedScheme === 'light' ? 'dark' : 'light';
+  // 所有畫面已統一跟隨主題：淺色底→深色圖示、深色底→淺色圖示
+  const statusBarStyle = resolvedScheme === 'light' ? 'dark' : 'light';
 
   if (isLoading) {
     return (
       <>
         <StatusBar style={statusBarStyle} />
-        <View className="flex-1 bg-garage-bg items-center justify-center">
+        <View className="flex-1 bg-paper-bg dark:bg-garage-bg items-center justify-center">
           <ActivityIndicator size="large" color="#ff6b00" />
-          <Text className="text-ink-muted mt-4 text-xs font-mono tracking-widest uppercase">
+          <Text className="text-metal-600 dark:text-ink-muted mt-4 text-xs font-mono tracking-widest uppercase">
             Verifying Garage Security Session...
           </Text>
         </View>
@@ -149,9 +147,9 @@ function AppContent() {
 
   if (!isLangHydrated || !isThemeHydrated) {
     return (
-      <View className="flex-1 bg-garage-bg items-center justify-center">
+      <View className="flex-1 bg-paper-bg dark:bg-garage-bg items-center justify-center">
         <ActivityIndicator size="large" color="#ff6b00" />
-        <Text className="text-ink-muted mt-4 text-xs font-mono tracking-widest uppercase">
+        <Text className="text-metal-600 dark:text-ink-muted mt-4 text-xs font-mono tracking-widest uppercase">
           Initializing Language Engine...
         </Text>
       </View>
@@ -179,15 +177,16 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
-        <SafeAreaView className="flex-1 bg-garage-bg" edges={['top', 'left', 'right']}>
-          <ErrorBoundary>
-            <LanguageProvider>
-              <ThemeProvider>
+        <ErrorBoundary>
+          <LanguageProvider>
+            <ThemeProvider>
+              {/* 外殼置於 ThemeProvider 內，確保安全區背景深淺變體必然生效 */}
+              <SafeAreaView className="flex-1 bg-paper-bg dark:bg-garage-bg" edges={['top', 'left', 'right']}>
                 <AppContent />
-              </ThemeProvider>
-            </LanguageProvider>
-          </ErrorBoundary>
-        </SafeAreaView>
+              </SafeAreaView>
+            </ThemeProvider>
+          </LanguageProvider>
+        </ErrorBoundary>
       </SafeAreaProvider>
     </QueryClientProvider>
   );

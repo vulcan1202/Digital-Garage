@@ -47,6 +47,7 @@ import { RemindersTab } from '../components/garage/RemindersTab';
 import { networkMonitor, ServerStatusInfo, SERVER_REGION_CODE } from '../services/networkMonitor';
 import { syncQueue } from '../services/syncQueue';
 import { useTranslation } from 'react-i18next';
+import { useTheme } from '../hooks/useTheme';
 
 export type VehicleHubTab = 'overview' | 'records' | 'modifications' | 'photos' | 'analytics' | 'reminders';
 
@@ -62,6 +63,8 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
   onNavigateToInfo,
 }) => {
   const { t } = useTranslation();
+  const { resolvedScheme } = useTheme();
+  const isDark = resolvedScheme === 'dark';
   const { data: vehicles = [], isLoading: isLoadingVehicles } = useVehicles();
   const deleteVehicleMutation = useDeleteVehicle();
   const completeReminderMutation = useCompleteReminder();
@@ -457,9 +460,9 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
 
   if (isLoadingVehicles) {
     return (
-      <View className="flex-1 bg-garage-bg items-center justify-center">
+      <View className="flex-1 bg-paper-bg dark:bg-garage-bg items-center justify-center">
         <ActivityIndicator size="large" color="#ff6b00" />
-        <Text className="text-ink-muted mt-4 text-xs tracking-widest uppercase">
+        <Text className="text-metal-600 dark:text-ink-muted mt-4 text-xs tracking-widest uppercase">
           {t('common.status.initializing')}
         </Text>
       </View>
@@ -467,9 +470,9 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
   }
 
   return (
-    <ScrollView className="flex-1 bg-garage-bg" contentContainerStyle={{ paddingBottom: 60 }}>
+    <ScrollView className="flex-1 bg-paper-bg dark:bg-garage-bg" contentContainerStyle={{ paddingBottom: 60 }}>
       {/* 頂部 Header */}
-      <View className="pt-14 px-5 pb-4 flex-row items-center justify-between border-b border-garage-border">
+      <View className="pt-14 px-5 pb-4 flex-row items-center justify-between border-b border-paper-border dark:border-garage-border">
         <View className="flex-row items-center gap-3 flex-1 min-w-0 mr-2">
           <Image
             source={require('../../assets/icon.png')}
@@ -480,7 +483,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
             <Text className="text-[10px] font-mono tracking-[0.25em] text-racing-orange uppercase font-bold" numberOfLines={1}>
               {t('common.telemetryHeader')}
             </Text>
-            <Text className="text-2xl font-bold text-ink-primary tracking-tight mt-0.5" numberOfLines={1}>
+            <Text className="text-2xl font-bold text-metal-900 dark:text-ink-primary tracking-tight mt-0.5" numberOfLines={1}>
               {t('common.cockpitTitle')}
             </Text>
           </View>
@@ -539,9 +542,9 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={t('info.openInfo')}
-            className="h-[31px] w-[31px] rounded-full bg-white/[0.05] border border-garage-border items-center justify-center"
+            className="h-[31px] w-[31px] rounded-full bg-black/[0.04] dark:bg-white/[0.05] border border-paper-border dark:border-garage-border items-center justify-center"
           >
-            <Ionicons name="information-circle-outline" size={15} color="#a1a1aa" />
+            <Ionicons name="information-circle-outline" size={15} color={isDark ? '#a1a1aa' : '#52525b'} />
           </TouchableOpacity>
         </View>
       </View>
@@ -549,7 +552,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
       {/* 車輛切換橫向選單 (Horizontal Selector) */}
       <View className="mt-5">
         <View className="px-5 mb-3 flex-row items-center justify-between">
-          <Text className="text-xs font-mono tracking-wider text-ink-muted uppercase">
+          <Text className="text-xs font-mono tracking-wider text-metal-600 dark:text-ink-muted uppercase">
             {t('vehicle.activeFleet', { count: vehicles.length })}
           </Text>
           <TouchableOpacity
@@ -580,11 +583,11 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
                   className={`w-64 ${
                     isSelected
                       ? 'border-2 border-racing-orange shadow-lg shadow-racing-orange/40'
-                      : 'border-garage-border opacity-75'
+                      : 'border-paper-border dark:border-garage-border opacity-75'
                   }`}
-                  innerClassName={isSelected ? 'bg-garage-card border-racing-orange/30' : 'bg-garage-card'}
+                  innerClassName={isSelected ? 'bg-paper-card dark:bg-garage-card border-racing-orange/30' : 'bg-paper-card dark:bg-garage-card'}
                 >
-                  <View className="h-28 w-full rounded-lg overflow-hidden bg-garage-bg mb-3 relative">
+                  <View className="h-28 w-full rounded-lg overflow-hidden bg-metal-100 dark:bg-garage-bg mb-3 relative">
                     {v.cover_url ? (
                       <Image
                         source={{ uri: v.cover_url }}
@@ -592,7 +595,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
                         resizeMode="cover"
                       />
                     ) : (
-                      <View className="w-full h-full items-center justify-center bg-white/[0.05]">
+                      <View className="w-full h-full items-center justify-center bg-black/[0.04] dark:bg-white/[0.05]">
                         <Ionicons name="car-sport-outline" size={40} color="#71717a" />
                       </View>
                     )}
@@ -608,7 +611,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
                     )}
 
                     <View className="absolute top-2 right-2 bg-black/70 px-2 py-0.5 rounded border border-garage-border">
-                      <Text className="text-[10px] font-mono text-ink-secondary">
+                      <Text className="text-[10px] font-mono text-metal-300">
                         {v.year ? `${v.year}` : 'N/A'}
                       </Text>
                     </View>
@@ -617,7 +620,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
                   <View className="flex-row items-center justify-between">
                     <Text
                       className={`font-bold text-base tracking-tight flex-1 mr-2 ${
-                        isSelected ? 'text-racing-orange' : 'text-ink-primary'
+                        isSelected ? 'text-racing-orange' : 'text-metal-900 dark:text-ink-primary'
                       }`}
                       numberOfLines={1}
                     >
@@ -630,11 +633,11 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
                           setSelectedVehicleId(v.id);
                           setIsEditVehicleOpen(true);
                         }}
-                        className="flex-row items-center bg-white/10 px-2 py-0.5 rounded-full border border-garage-borderHighlight"
+                        className="flex-row items-center bg-black/[0.05] dark:bg-white/10 px-2 py-0.5 rounded-full border border-black/10 dark:border-garage-borderHighlight"
                         activeOpacity={0.7}
                       >
-                        <Ionicons name="pencil-outline" size={10} color="#fff" />
-                        <Text className="text-[10px] font-mono text-ink-primary ml-1">
+                        <Ionicons name="pencil-outline" size={10} color={isDark ? '#ffffff' : '#18181b'} />
+                        <Text className="text-[10px] font-mono text-metal-900 dark:text-ink-primary ml-1">
                           {t('common.actions.edit')}
                         </Text>
                       </TouchableOpacity>
@@ -644,9 +647,9 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
                     </View>
                   </View>
 
-                  <View className="flex-row items-center justify-between mt-2 pt-2 border-t border-garage-border">
-                    <Text className="text-[11px] text-ink-muted font-mono">ODOMETER</Text>
-                    <Text className="text-xs font-mono font-semibold text-ink-primary">
+                  <View className="flex-row items-center justify-between mt-2 pt-2 border-t border-paper-border dark:border-garage-border">
+                    <Text className="text-[11px] text-metal-600 dark:text-ink-muted font-mono">ODOMETER</Text>
+                    <Text className="text-xs font-mono font-semibold text-metal-900 dark:text-ink-primary">
                       {v.current_mileage.toLocaleString()} KM
                     </Text>
                   </View>
@@ -665,11 +668,11 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
             {/* 左側：ACTIVE COCKPIT、車種/車牌 Badges、車輛型號 */}
             <View className="flex-1 pr-2">
               <View className="flex-row flex-wrap items-center gap-1.5 mb-1">
-                <Text className="text-[11px] font-mono tracking-wider text-ink-muted uppercase font-semibold">
+                <Text className="text-[11px] font-mono tracking-wider text-metal-600 dark:text-ink-muted uppercase font-semibold">
                   ACTIVE COCKPIT
                 </Text>
                 {/* 車型 Badge */}
-                <View className="bg-garage-elevated/90 border border-garage-border px-1.5 py-0.5 rounded flex-row items-center gap-1">
+                <View className="bg-metal-200/90 dark:bg-garage-elevated/90 border border-black/10 dark:border-garage-border px-1.5 py-0.5 rounded flex-row items-center gap-1">
                   <Ionicons
                     name={
                       activeVehicle.vehicle_type === 'motorcycle'
@@ -687,14 +690,14 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
                 </View>
                 {/* 車牌 Badge */}
                 {activeVehicle.license_plate && (
-                  <View className="bg-white/10 border border-garage-borderHighlight px-1.5 py-0.5 rounded">
-                    <Text className="text-[10px] font-mono font-bold text-ink-primary tracking-wider">
+                  <View className="bg-black/[0.05] dark:bg-white/10 border border-black/10 dark:border-garage-borderHighlight px-1.5 py-0.5 rounded">
+                    <Text className="text-[10px] font-mono font-bold text-metal-900 dark:text-ink-primary tracking-wider">
                       {activeVehicle.license_plate}
                     </Text>
                   </View>
                 )}
               </View>
-              <Text className="text-[11px] font-mono text-ink-muted" numberOfLines={1}>
+              <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted" numberOfLines={1}>
                 {activeVehicle.brand} {activeVehicle.model}
                 {activeVehicle.engine_displacement_cc ? ` · ${activeVehicle.engine_displacement_cc} c.c.` : ''}
                 {activeVehicle.fuel_type ? ` · ${activeVehicle.fuel_type}` : ''}
@@ -703,7 +706,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
           </View>
 
           {/* 全域常駐快捷發送列 (Quick Action Deck - Visual Density 6) */}
-          <View className="mb-4 bg-garage-card/70 p-2 rounded-xl border border-garage-border">
+          <View className="mb-4 bg-paper-card/70 dark:bg-garage-card/70 p-2 rounded-xl border border-paper-border dark:border-garage-border">
             <View className="flex-row gap-1.5">
               <TouchableOpacity
                 onPress={() => setIsAddRefuelOpen(true)}
@@ -711,7 +714,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
                 activeOpacity={0.75}
               >
                 <Ionicons name="water" size={14} color="#007aff" />
-                <Text className="text-ink-primary font-mono font-bold text-[10px] mt-0.5">
+                <Text className="text-metal-900 dark:text-ink-primary font-mono font-bold text-[10px] mt-0.5">
                   {t('common.quickActions.addRefuel')}
                 </Text>
               </TouchableOpacity>
@@ -722,7 +725,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
                 activeOpacity={0.75}
               >
                 <Ionicons name="construct" size={14} color="#ff6b00" />
-                <Text className="text-ink-primary font-mono font-bold text-[10px] mt-0.5">
+                <Text className="text-metal-900 dark:text-ink-primary font-mono font-bold text-[10px] mt-0.5">
                   {t('common.quickActions.addMaintenance')}
                 </Text>
               </TouchableOpacity>
@@ -733,7 +736,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
                 activeOpacity={0.75}
               >
                 <Ionicons name="build" size={14} color="#ef4444" />
-                <Text className="text-ink-primary font-mono font-bold text-[10px] mt-0.5">
+                <Text className="text-metal-900 dark:text-ink-primary font-mono font-bold text-[10px] mt-0.5">
                   {t('common.quickActions.addRepair')}
                 </Text>
               </TouchableOpacity>
@@ -744,7 +747,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
                 activeOpacity={0.75}
               >
                 <MaterialCommunityIcons name="car-wrench" size={14} color="#c084fc" />
-                <Text className="text-ink-primary font-mono font-bold text-[10px] mt-0.5">
+                <Text className="text-metal-900 dark:text-ink-primary font-mono font-bold text-[10px] mt-0.5">
                   {t('common.quickActions.addModification')}
                 </Text>
               </TouchableOpacity>
@@ -755,7 +758,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
                 activeOpacity={0.75}
               >
                 <Ionicons name="pulse" size={14} color="#f59e0b" />
-                <Text className="text-ink-primary font-mono font-bold text-[10px] mt-0.5">
+                <Text className="text-metal-900 dark:text-ink-primary font-mono font-bold text-[10px] mt-0.5">
                   {t('common.quickActions.addReminder')}
                 </Text>
               </TouchableOpacity>
@@ -766,7 +769,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            className="bg-garage-bg p-1 rounded-xl border border-garage-border mb-4"
+            className="bg-metal-100 dark:bg-garage-bg p-1 rounded-xl border border-paper-border dark:border-garage-border mb-4"
             contentContainerStyle={{ gap: 4, flexGrow: 1 }}
           >
             {/* Tab 1: 總覽 Overview */}
@@ -778,7 +781,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
             >
               <Text
                 className={`text-[11px] font-mono font-bold ${
-                  activeTab === 'overview' ? 'text-racing-orange' : 'text-ink-muted'
+                  activeTab === 'overview' ? 'text-racing-orange' : 'text-metal-600 dark:text-ink-muted'
                 }`}
               >
                 {t('common.tabs.overview')}
@@ -794,7 +797,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
             >
               <Text
                 className={`text-[11px] font-mono font-bold ${
-                  activeTab === 'records' ? 'text-racing-blue' : 'text-ink-muted'
+                  activeTab === 'records' ? 'text-racing-blue' : 'text-metal-600 dark:text-ink-muted'
                 }`}
               >
                 {t('common.tabs.records', { count: refuels.length + maintenanceRecords.length })}
@@ -810,7 +813,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
             >
               <Text
                 className={`text-[11px] font-mono font-bold ${
-                  activeTab === 'modifications' ? 'text-purple-300' : 'text-ink-muted'
+                  activeTab === 'modifications' ? 'text-purple-300' : 'text-metal-600 dark:text-ink-muted'
                 }`}
               >
                 {t('common.tabs.modifications', { count: modifications.length })}
@@ -826,7 +829,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
             >
               <Text
                 className={`text-[11px] font-mono font-bold ${
-                  activeTab === 'photos' ? 'text-amber-300' : 'text-ink-muted'
+                  activeTab === 'photos' ? 'text-amber-300' : 'text-metal-600 dark:text-ink-muted'
                 }`}
               >
                 {t('common.tabs.photos', { count: vehiclePhotos.length })}
@@ -842,7 +845,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
             >
               <Text
                 className={`text-[11px] font-mono font-bold ${
-                  activeTab === 'analytics' ? 'text-emerald-400' : 'text-ink-muted'
+                  activeTab === 'analytics' ? 'text-emerald-400' : 'text-metal-600 dark:text-ink-muted'
                 }`}
               >
                 {t('common.tabs.analytics')}
@@ -858,7 +861,7 @@ export const GarageDashboardScreen: React.FC<GarageDashboardScreenProps> = ({
             >
               <Text
                 className={`text-[11px] font-mono font-bold ${
-                  activeTab === 'reminders' ? 'text-racing-amber' : 'text-ink-muted'
+                  activeTab === 'reminders' ? 'text-racing-amber' : 'text-metal-600 dark:text-ink-muted'
                 }`}
               >
                 {t('common.tabs.reminders', { count: reminders.length })}
