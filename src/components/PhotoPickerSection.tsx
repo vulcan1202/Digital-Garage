@@ -9,6 +9,7 @@ import {
   Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../hooks/useTheme';
 import {
   pickImagesFromLibrary,
   takePhotoWithCamera,
@@ -43,6 +44,9 @@ export const PhotoPickerSection: React.FC<PhotoPickerSectionProps> = ({
   allowCamera = true,
   allowGallery = true,
 }) => {
+  const { resolvedScheme } = useTheme();
+  const isDark = resolvedScheme === 'dark';
+
   const [isProcessing, setIsProcessing] = useState(false);
 
   const handlePickLibrary = async () => {
@@ -97,7 +101,7 @@ export const PhotoPickerSection: React.FC<PhotoPickerSectionProps> = ({
   return (
     <View className="mb-4">
       <View className="flex-row items-center justify-between mb-1">
-        <Text className="text-ink-secondary text-xs font-bold tracking-wider uppercase">
+        <Text className="text-metal-700 dark:text-ink-secondary text-xs font-bold tracking-wider uppercase">
           {title} ({photos.length}/{maxPhotos})
         </Text>
         {isProcessing && (
@@ -107,7 +111,7 @@ export const PhotoPickerSection: React.FC<PhotoPickerSectionProps> = ({
           </View>
         )}
       </View>
-      <Text className="text-ink-faint text-[11px] mb-2.5">{subtitle}</Text>
+      <Text className="text-metal-500 dark:text-ink-faint text-[11px] mb-2.5">{subtitle}</Text>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row py-1">
         {/* 操作按鈕 (拍照 / 相簿) */}
@@ -117,10 +121,10 @@ export const PhotoPickerSection: React.FC<PhotoPickerSectionProps> = ({
               <TouchableOpacity
                 onPress={handleTakePhoto}
                 disabled={isProcessing}
-                className="w-20 h-20 rounded-xl border border-dashed border-garage-borderHighlight bg-white/[0.05] items-center justify-center active:bg-white/[0.10]"
+                className="w-20 h-20 rounded-xl border border-dashed border-black/10 dark:border-garage-borderHighlight bg-black/[0.04] dark:bg-white/[0.05] items-center justify-center active:bg-black/10 dark:active:bg-white/[0.10]"
               >
-                <Ionicons name="camera-outline" size={22} color="#a1a1aa" />
-                <Text className="text-ink-muted text-[10px] mt-1 font-bold">拍照</Text>
+                <Ionicons name="camera-outline" size={22} color={isDark ? '#a1a1aa' : '#52525b'} />
+                <Text className="text-metal-600 dark:text-ink-muted text-[10px] mt-1 font-bold">拍照</Text>
               </TouchableOpacity>
             )}
 
@@ -128,10 +132,10 @@ export const PhotoPickerSection: React.FC<PhotoPickerSectionProps> = ({
               <TouchableOpacity
                 onPress={handlePickLibrary}
                 disabled={isProcessing}
-                className="w-20 h-20 rounded-xl border border-dashed border-garage-borderHighlight bg-white/[0.05] items-center justify-center active:bg-white/[0.10]"
+                className="w-20 h-20 rounded-xl border border-dashed border-black/10 dark:border-garage-borderHighlight bg-black/[0.04] dark:bg-white/[0.05] items-center justify-center active:bg-black/10 dark:active:bg-white/[0.10]"
               >
-                <Ionicons name="images-outline" size={22} color="#a1a1aa" />
-                <Text className="text-ink-muted text-[10px] mt-1 font-bold">相簿</Text>
+                <Ionicons name="images-outline" size={22} color={isDark ? '#a1a1aa' : '#52525b'} />
+                <Text className="text-metal-600 dark:text-ink-muted text-[10px] mt-1 font-bold">相簿</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -141,7 +145,7 @@ export const PhotoPickerSection: React.FC<PhotoPickerSectionProps> = ({
         {photos.map((item, index) => (
           <View
             key={index}
-            className="w-20 h-20 rounded-xl overflow-hidden mr-2.5 relative border border-garage-border bg-black/40"
+            className="w-20 h-20 rounded-xl overflow-hidden mr-2.5 relative border border-paper-border dark:border-garage-border bg-metal-200 dark:bg-black/40"
           >
             <Image
               source={{ uri: item.uri }}

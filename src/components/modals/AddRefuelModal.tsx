@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+import { useTheme } from '../../hooks/useTheme';
 import { useAddRefuel } from '../../hooks/queries/useFuel';
 import { useFuelPrices } from '../../hooks/queries/useFuelPrice';
 import { DatePickerInput } from '../common/DatePickerInput';
@@ -49,6 +50,8 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
   onClose,
 }) => {
   const { t } = useTranslation();
+  const { resolvedScheme } = useTheme();
+  const isDark = resolvedScheme === 'dark';
   const today = getTaiwanTodayString();
   const [refuelDate, setRefuelDate] = useState(today);
   const [mileage, setMileage] = useState(currentVehicleMileage ? String(currentVehicleMileage) : '');
@@ -191,10 +194,10 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
   const renderPriceHint = () => {
     if (resolvedPrice.status === 'manual') {
       return (
-        <View className="flex-row items-center justify-between bg-garage-bg/80 border border-garage-border rounded-lg px-3 py-2">
+        <View className="flex-row items-center justify-between bg-metal-100 dark:bg-garage-bg/80 border border-paper-border dark:border-garage-border rounded-lg px-3 py-2">
           <View className="flex-row items-center flex-1 mr-2">
-            <Ionicons name="create-outline" size={12} color="#a1a1aa" />
-            <Text className="text-[10px] font-mono text-ink-muted ml-1.5">{t('fuel.price.manualOverride')}</Text>
+            <Ionicons name="create-outline" size={12} color={isDark ? '#a1a1aa' : '#52525b'} />
+            <Text className="text-[10px] font-mono text-metal-600 dark:text-ink-muted ml-1.5">{t('fuel.price.manualOverride')}</Text>
           </View>
           <TouchableOpacity onPress={handleResetToOfficial} hitSlop={8} className="flex-row items-center">
             <Ionicons name="refresh-outline" size={12} color="#007aff" />
@@ -210,7 +213,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
       return (
         <View className="flex-row items-center">
           <ActivityIndicator size="small" color="#71717a" style={{ transform: [{ scale: 0.6 }] }} />
-          <Text className="text-[10px] font-mono text-ink-muted ml-1">{t('fuel.price.loading')}</Text>
+          <Text className="text-[10px] font-mono text-metal-600 dark:text-ink-muted ml-1">{t('fuel.price.loading')}</Text>
         </View>
       );
     }
@@ -241,12 +244,12 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
               </Text>
             </View>
             {resolvedPrice.effectiveDate ? (
-              <Text className="text-[10px] font-mono text-ink-muted ml-2">
+              <Text className="text-[10px] font-mono text-metal-600 dark:text-ink-muted ml-2">
                 {t('fuel.price.effectiveFrom', { date: resolvedPrice.effectiveDate })}
               </Text>
             ) : null}
           </View>
-          <Text className="text-[9px] leading-4 font-mono text-ink-faint mt-1.5">
+          <Text className="text-[9px] leading-4 font-mono text-metal-500 dark:text-ink-faint mt-1.5">
             {t('fuel.price.disclaimer')}
           </Text>
         </View>
@@ -256,29 +259,29 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
     return (
       <View className="flex-row items-center">
         <Ionicons name="information-circle-outline" size={12} color="#71717a" />
-        <Text className="text-[10px] font-mono text-ink-muted ml-1.5">{t('fuel.price.unavailable')}</Text>
+        <Text className="text-[10px] font-mono text-metal-600 dark:text-ink-muted ml-1.5">{t('fuel.price.unavailable')}</Text>
       </View>
     );
   };
 
   const modalBody = (
     <View className="flex-1 bg-black/80 justify-end" style={{ paddingBottom: androidKeyboardInset }} onLayout={onContainerLayout}>
-      <View className="bg-garage-card rounded-t-3xl border-t border-garage-border p-6 max-h-[88%] flex-1 justify-between">
+      <View className="bg-paper-card dark:bg-garage-card rounded-t-3xl border-t border-paper-border dark:border-garage-border p-6 max-h-[88%] flex-1 justify-between">
             {/* Modal Header */}
-            <View className="flex-row items-center justify-between pb-4 border-b border-garage-border">
+            <View className="flex-row items-center justify-between pb-4 border-b border-paper-border dark:border-garage-border">
               <View>
                 <Text className="text-[10px] font-mono tracking-[0.2em] text-racing-blue uppercase font-bold">
                   TELEMETRY LOG
                 </Text>
-                <Text className="text-xl font-bold text-ink-primary tracking-tight mt-0.5">
+                <Text className="text-xl font-bold text-metal-900 dark:text-ink-primary tracking-tight mt-0.5">
                   {t('fuel.addRefuel')}
                 </Text>
               </View>
               <TouchableOpacity
                 onPress={onClose}
-                className="w-8 h-8 rounded-full bg-white/10 items-center justify-center"
+                className="w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/10 items-center justify-center"
               >
-                <Ionicons name="close" size={18} color="#fff" />
+                <Ionicons name="close" size={18} color={isDark ? '#fff' : '#18181b'} />
               </TouchableOpacity>
             </View>
 
@@ -290,7 +293,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
             >
               {/* 油品選擇器 (Horizontal Pill Selector) */}
               <View className="mb-4">
-                <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-2">
+                <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-2">
                   {t('fuel.fields.fuelType')}
                 </Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
@@ -303,12 +306,12 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
                         className={`px-3 py-1.5 rounded-lg border ${
                           isSelected
                             ? 'bg-racing-blue/20 border-racing-blue'
-                            : 'bg-garage-bg border-garage-border'
+                            : 'bg-metal-100 border-paper-border dark:bg-garage-bg dark:border-garage-border'
                         }`}
                       >
                         <Text
                           className={`text-xs font-mono font-bold ${
-                            isSelected ? 'text-racing-blue' : 'text-ink-muted'
+                            isSelected ? 'text-racing-blue' : 'text-metal-600 dark:text-ink-muted'
                           }`}
                         >
                           {t(`fuel.types.${fType}`)}
@@ -331,16 +334,16 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
                 />
 
                 <View className="flex-1">
-                  <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
+                  <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
                     {t('fuel.fields.odometer')} *
                   </Text>
                   <TextInput
                     value={mileage}
                     onChangeText={setMileage}
                     placeholder={t('fuel.fields.odometerPlaceholder')}
-                    placeholderTextColor="#8f8f96"
+                    placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                     keyboardType="numeric"
-                    className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
+                    className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
                   />
                 </View>
               </View>
@@ -348,34 +351,34 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
               {/* 加油公升數與每公升單價 */}
               <View className="flex-row gap-3 mb-2">
                 <View className="flex-1">
-                  <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
+                  <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
                     {t('fuel.fields.volume')} *
                   </Text>
                   <TextInput
                     value={volume}
                     onChangeText={handleVolumeChange}
                     placeholder={t('fuel.fields.volumePlaceholder')}
-                    placeholderTextColor="#8f8f96"
+                    placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                     keyboardType="decimal-pad"
-                    className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
+                    className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
                   />
                 </View>
 
                 <View className="flex-1">
-                  <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
+                  <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
                     {t('fuel.fields.pricePerUnit')}
                   </Text>
                   <TextInput
                     value={pricePerUnit}
                     onChangeText={handlePricePerUnitChange}
                     placeholder={t('fuel.fields.pricePerUnitPlaceholder')}
-                    placeholderTextColor="#8f8f96"
+                    placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                     keyboardType="decimal-pad"
-                    className={`bg-garage-bg border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm ${
+                    className={`bg-metal-100 dark:bg-garage-bg border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm ${
                       priceSource === 'auto' &&
                       (resolvedPrice.status === 'official' || resolvedPrice.status === 'offline')
                         ? 'border-racing-blue/50'
-                        : 'border-garage-border'
+                        : 'border-paper-border dark:border-garage-border'
                     }`}
                   />
                 </View>
@@ -386,16 +389,16 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
 
               {/* 總費用 */}
               <View className="mb-6">
-                <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
+                <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
                   {t('fuel.fields.totalCost')} *
                 </Text>
                 <TextInput
                   value={totalCost}
                   onChangeText={handleTotalCostChange}
                   placeholder={t('fuel.fields.totalCostPlaceholder')}
-                  placeholderTextColor="#8f8f96"
+                  placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                   keyboardType="decimal-pad"
-                  className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-racing-blue font-mono font-bold text-base"
+                  className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-racing-blue font-mono font-bold text-base"
                 />
               </View>
 
@@ -403,9 +406,9 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
               <View className="flex-row gap-3 mb-4">
                 <TouchableOpacity
                   onPress={onClose}
-                  className="flex-1 py-3.5 rounded-full bg-white/[0.05] border border-garage-border items-center justify-center"
+                  className="flex-1 py-3.5 rounded-full bg-black/[0.04] dark:bg-white/[0.05] border border-paper-border dark:border-garage-border items-center justify-center"
                 >
-                  <Text className="text-ink-secondary font-mono text-xs">{t('common.actions.cancel')}</Text>
+                  <Text className="text-metal-700 dark:text-ink-secondary font-mono text-xs">{t('common.actions.cancel')}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity

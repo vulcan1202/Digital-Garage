@@ -11,6 +11,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../../hooks/useTheme';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   useVehiclePhotos,
@@ -42,6 +43,9 @@ export const VehiclePhotoGalleryModal: React.FC<VehiclePhotoGalleryModalProps> =
   vehicleId,
   vehicleName = '車輛相簿',
 }) => {
+  const { resolvedScheme } = useTheme();
+  const isDark = resolvedScheme === 'dark';
+
   const { data: photos = [], isLoading, refetch } = useVehiclePhotos(vehicleId);
   const queryClient = useQueryClient();
   const setCoverMutation = useSetCoverPhoto();
@@ -141,25 +145,25 @@ export const VehiclePhotoGalleryModal: React.FC<VehiclePhotoGalleryModalProps> =
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View className="flex-1 bg-black/80 justify-end">
-        <View className="bg-garage-card rounded-t-3xl border-t border-garage-border max-h-[85%] pb-8">
+        <View className="bg-paper-card dark:bg-garage-card rounded-t-3xl border-t border-paper-border dark:border-garage-border max-h-[85%] pb-8">
           {/* Header */}
-          <View className="flex-row items-center justify-between px-5 pt-5 pb-3 border-b border-garage-border">
+          <View className="flex-row items-center justify-between px-5 pt-5 pb-3 border-b border-paper-border dark:border-garage-border">
             <View>
-              <Text className="text-ink-primary text-lg font-bold font-sans">{vehicleName}</Text>
-              <Text className="text-ink-muted text-xs mt-0.5">
+              <Text className="text-metal-900 dark:text-ink-primary text-lg font-bold font-sans">{vehicleName}</Text>
+              <Text className="text-metal-600 dark:text-ink-muted text-xs mt-0.5">
                 共 {photos.length} 張照片，點選可檢視大圖或設為封面
               </Text>
             </View>
             <TouchableOpacity
               onPress={onClose}
-              className="w-9 h-9 rounded-full bg-white/10 items-center justify-center active:bg-white/20"
+              className="w-9 h-9 rounded-full bg-black/[0.05] dark:bg-white/10 items-center justify-center active:bg-black/10 dark:active:bg-white/20"
             >
-              <Ionicons name="close" size={20} color="#FFFFFF" />
+              <Ionicons name="close" size={20} color={isDark ? '#fff' : '#18181b'} />
             </TouchableOpacity>
           </View>
 
           {/* 新增操作按鈕列 */}
-          <View className="flex-row items-center px-5 py-3 border-b border-garage-border space-x-3">
+          <View className="flex-row items-center px-5 py-3 border-b border-paper-border dark:border-garage-border space-x-3">
             <TouchableOpacity
               onPress={() => handleUploadPhotos('camera')}
               disabled={isUploading}
@@ -172,10 +176,10 @@ export const VehiclePhotoGalleryModal: React.FC<VehiclePhotoGalleryModalProps> =
             <TouchableOpacity
               onPress={() => handleUploadPhotos('library')}
               disabled={isUploading}
-              className="flex-1 py-2.5 px-3 rounded-xl bg-white/10 border border-garage-border flex-row items-center justify-center active:bg-white/20"
+              className="flex-1 py-2.5 px-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.05] border border-paper-border dark:border-garage-border flex-row items-center justify-center active:bg-black/10 dark:active:bg-white/20"
             >
-              <Ionicons name="images" size={16} color="#FFFFFF" />
-              <Text className="text-ink-primary font-bold text-xs ml-1.5">從相簿選取</Text>
+              <Ionicons name="images" size={16} color={isDark ? '#fff' : '#18181b'} />
+              <Text className="text-metal-900 dark:text-ink-primary font-bold text-xs ml-1.5">從相簿選取</Text>
             </TouchableOpacity>
           </View>
 
@@ -193,13 +197,13 @@ export const VehiclePhotoGalleryModal: React.FC<VehiclePhotoGalleryModalProps> =
           {isLoading ? (
             <View className="py-20 items-center justify-center">
               <ActivityIndicator size="large" color="#FF6B00" />
-              <Text className="text-ink-muted text-xs mt-3">載入照片中...</Text>
+              <Text className="text-metal-600 dark:text-ink-muted text-xs mt-3">載入照片中...</Text>
             </View>
           ) : photos.length === 0 ? (
             <View className="py-16 items-center justify-center px-6">
               <Ionicons name="images-outline" size={48} color="#71717a" />
-              <Text className="text-ink-muted text-sm font-bold mt-3">尚無愛車照片</Text>
-              <Text className="text-ink-faint text-xs text-center mt-1">
+              <Text className="text-metal-600 dark:text-ink-muted text-sm font-bold mt-3">尚無愛車照片</Text>
+              <Text className="text-metal-500 dark:text-ink-faint text-xs text-center mt-1">
                 立即拍照或上傳相簿照片，為您的愛車建立第一張帥氣封面！
               </Text>
             </View>
@@ -217,7 +221,7 @@ export const VehiclePhotoGalleryModal: React.FC<VehiclePhotoGalleryModalProps> =
                   <TouchableOpacity
                     onPress={() => setViewerIndex(index)}
                     activeOpacity={0.85}
-                    className="w-full h-full rounded-xl overflow-hidden border border-garage-border bg-black/40 relative"
+                    className="w-full h-full rounded-xl overflow-hidden border border-paper-border dark:border-garage-border bg-metal-200 dark:bg-black/40 relative"
                   >
                     <Image
                       source={{ uri: item.url }}

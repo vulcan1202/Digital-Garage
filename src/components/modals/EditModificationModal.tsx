@@ -13,6 +13,7 @@ import {
   Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../../hooks/useTheme';
 import { useUpdateModification } from '../../hooks/queries/useModifications';
 import { ModificationCategory, ModificationRow } from '../../types/database';
 import { DatePickerInput } from '../common/DatePickerInput';
@@ -41,6 +42,8 @@ export const EditModificationModal: React.FC<EditModificationModalProps> = ({
   modification,
   onClose,
 }) => {
+  const { resolvedScheme } = useTheme();
+  const isDark = resolvedScheme === 'dark';
   const [category, setCategory] = useState<ModificationCategory>('suspension');
   const [itemName, setItemName] = useState('');
   const [brand, setBrand] = useState('');
@@ -130,22 +133,22 @@ export const EditModificationModal: React.FC<EditModificationModalProps> = ({
 
   const modalBody = (
     <View className="flex-1 bg-black/80 justify-end" style={{ paddingBottom: androidKeyboardInset }} onLayout={onContainerLayout}>
-      <View className="bg-garage-card rounded-t-3xl border-t border-garage-border p-6 max-h-[88%] flex-1 justify-between">
+      <View className="bg-paper-card dark:bg-garage-card rounded-t-3xl border-t border-paper-border dark:border-garage-border p-6 max-h-[88%] flex-1 justify-between">
             {/* Modal Header */}
-            <View className="flex-row items-center justify-between pb-4 border-b border-garage-border">
+            <View className="flex-row items-center justify-between pb-4 border-b border-paper-border dark:border-garage-border">
               <View>
                 <Text className="text-[10px] font-mono tracking-[0.2em] text-purple-400 uppercase font-bold">
                   PERFORMANCE UPGRADE · EDIT
                 </Text>
-                <Text className="text-xl font-bold text-ink-primary tracking-tight mt-0.5">
+                <Text className="text-xl font-bold text-metal-900 dark:text-ink-primary tracking-tight mt-0.5">
                   編輯改裝套件
                 </Text>
               </View>
               <TouchableOpacity
                 onPress={onClose}
-                className="w-8 h-8 rounded-full bg-white/10 items-center justify-center"
+                className="w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/10 items-center justify-center"
               >
-                <Ionicons name="close" size={18} color="#fff" />
+                <Ionicons name="close" size={18} color={isDark ? '#fff' : '#18181b'} />
               </TouchableOpacity>
             </View>
 
@@ -157,21 +160,21 @@ export const EditModificationModal: React.FC<EditModificationModalProps> = ({
             >
               {/* 改裝品名稱 (必填) */}
               <View className="mb-4">
-                <Text className="text-xs font-mono text-ink-secondary uppercase mb-1.5">
+                <Text className="text-xs font-mono text-metal-700 dark:text-ink-secondary uppercase mb-1.5">
                   套件品項名稱 (ITEM NAME) *
                 </Text>
                 <TextInput
                   value={itemName}
                   onChangeText={setItemName}
                   placeholder="例如: KW V3 避震器 / Brembo GT6 卡鉗"
-                  placeholderTextColor="#8f8f96"
-                  className="bg-black/50 border border-garage-border rounded-xl px-4 py-3 text-ink-primary font-medium"
+                  placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
+                  className="bg-metal-100 dark:bg-black/50 border border-paper-border dark:border-garage-border rounded-xl px-4 py-3 text-metal-900 dark:text-ink-primary font-medium"
                 />
               </View>
 
               {/* 改裝分類 (Category) */}
               <View className="mb-4">
-                <Text className="text-xs font-mono text-ink-secondary uppercase mb-2">
+                <Text className="text-xs font-mono text-metal-700 dark:text-ink-secondary uppercase mb-2">
                   改裝分類 (CATEGORY) *
                 </Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row">
@@ -184,12 +187,12 @@ export const EditModificationModal: React.FC<EditModificationModalProps> = ({
                         className={`mr-2 px-3 py-1.5 rounded-lg border ${
                           isSelected
                             ? 'bg-purple-500/20 border-purple-500/60'
-                            : 'bg-white/[0.05] border-garage-border'
+                            : 'bg-black/[0.04] dark:bg-white/[0.05] border-paper-border dark:border-garage-border'
                         }`}
                       >
                         <Text
                           className={`text-xs font-mono ${
-                            isSelected ? 'text-purple-400 font-bold' : 'text-ink-muted'
+                            isSelected ? 'text-purple-400 font-bold' : 'text-metal-600 dark:text-ink-muted'
                           }`}
                         >
                           {c.label}
@@ -203,27 +206,27 @@ export const EditModificationModal: React.FC<EditModificationModalProps> = ({
               {/* 品牌與型號 (Brand & Model) */}
               <View className="flex-row gap-3 mb-4">
                 <View className="flex-1">
-                  <Text className="text-xs font-mono text-ink-secondary uppercase mb-1.5">
+                  <Text className="text-xs font-mono text-metal-700 dark:text-ink-secondary uppercase mb-1.5">
                     品牌 (BRAND)
                   </Text>
                   <TextInput
                     value={brand}
                     onChangeText={setBrand}
                     placeholder="例如: KW, AP Racing"
-                    placeholderTextColor="#8f8f96"
-                    className="bg-black/50 border border-garage-border rounded-xl px-4 py-3 text-ink-primary font-medium"
+                    placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
+                    className="bg-metal-100 dark:bg-black/50 border border-paper-border dark:border-garage-border rounded-xl px-4 py-3 text-metal-900 dark:text-ink-primary font-medium"
                   />
                 </View>
                 <View className="flex-1">
-                  <Text className="text-xs font-mono text-ink-secondary uppercase mb-1.5">
+                  <Text className="text-xs font-mono text-metal-700 dark:text-ink-secondary uppercase mb-1.5">
                     型號 (MODEL)
                   </Text>
                   <TextInput
                     value={model}
                     onChangeText={setModel}
                     placeholder="例如: Clubsport 2-way"
-                    placeholderTextColor="#8f8f96"
-                    className="bg-black/50 border border-garage-border rounded-xl px-4 py-3 text-ink-primary font-medium"
+                    placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
+                    className="bg-metal-100 dark:bg-black/50 border border-paper-border dark:border-garage-border rounded-xl px-4 py-3 text-metal-900 dark:text-ink-primary font-medium"
                   />
                 </View>
               </View>
@@ -248,7 +251,7 @@ export const EditModificationModal: React.FC<EditModificationModalProps> = ({
 
               {/* 安裝時里程 */}
               <View className="mb-4">
-                <Text className="text-xs font-mono text-ink-secondary uppercase mb-1.5">
+                <Text className="text-xs font-mono text-metal-700 dark:text-ink-secondary uppercase mb-1.5">
                   安裝時車輛里程 (KM)
                 </Text>
                 <TextInput
@@ -256,15 +259,15 @@ export const EditModificationModal: React.FC<EditModificationModalProps> = ({
                   onChangeText={setInstallMileage}
                   keyboardType="numeric"
                   placeholder="例如: 15000"
-                  placeholderTextColor="#8f8f96"
-                  className="bg-black/50 border border-garage-border rounded-xl px-4 py-3 text-ink-primary font-mono"
+                  placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
+                  className="bg-metal-100 dark:bg-black/50 border border-paper-border dark:border-garage-border rounded-xl px-4 py-3 text-metal-900 dark:text-ink-primary font-mono"
                 />
               </View>
 
               {/* 購買金額與安裝工資 */}
               <View className="flex-row gap-3 mb-4">
                 <View className="flex-1">
-                  <Text className="text-xs font-mono text-ink-secondary uppercase mb-1.5">
+                  <Text className="text-xs font-mono text-metal-700 dark:text-ink-secondary uppercase mb-1.5">
                     品項單價 (TWD)
                   </Text>
                   <TextInput
@@ -272,12 +275,12 @@ export const EditModificationModal: React.FC<EditModificationModalProps> = ({
                     onChangeText={setPurchasePrice}
                     keyboardType="numeric"
                     placeholder="0"
-                    placeholderTextColor="#8f8f96"
-                    className="bg-black/50 border border-garage-border rounded-xl px-4 py-3 text-ink-primary font-mono"
+                    placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
+                    className="bg-metal-100 dark:bg-black/50 border border-paper-border dark:border-garage-border rounded-xl px-4 py-3 text-metal-900 dark:text-ink-primary font-mono"
                   />
                 </View>
                 <View className="flex-1">
-                  <Text className="text-xs font-mono text-ink-secondary uppercase mb-1.5">
+                  <Text className="text-xs font-mono text-metal-700 dark:text-ink-secondary uppercase mb-1.5">
                     安裝工資 (TWD)
                   </Text>
                   <TextInput
@@ -285,29 +288,29 @@ export const EditModificationModal: React.FC<EditModificationModalProps> = ({
                     onChangeText={setInstallPrice}
                     keyboardType="numeric"
                     placeholder="0"
-                    placeholderTextColor="#8f8f96"
-                    className="bg-black/50 border border-garage-border rounded-xl px-4 py-3 text-ink-primary font-mono"
+                    placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
+                    className="bg-metal-100 dark:bg-black/50 border border-paper-border dark:border-garage-border rounded-xl px-4 py-3 text-metal-900 dark:text-ink-primary font-mono"
                   />
                 </View>
               </View>
 
               {/* 店家名稱 */}
               <View className="mb-4">
-                <Text className="text-xs font-mono text-ink-secondary uppercase mb-1.5">
+                <Text className="text-xs font-mono text-metal-700 dark:text-ink-secondary uppercase mb-1.5">
                   施工改裝店家 (SHOP NAME)
                 </Text>
                 <TextInput
                   value={shopName}
                   onChangeText={setShopName}
                   placeholder="例如: 極致賽道工坊"
-                  placeholderTextColor="#8f8f96"
-                  className="bg-black/50 border border-garage-border rounded-xl px-4 py-3 text-ink-primary font-medium"
+                  placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
+                  className="bg-metal-100 dark:bg-black/50 border border-paper-border dark:border-garage-border rounded-xl px-4 py-3 text-metal-900 dark:text-ink-primary font-medium"
                 />
               </View>
 
               {/* 備註 (Notes) */}
               <View className="mb-6">
-                <Text className="text-xs font-mono text-ink-secondary uppercase mb-1.5">
+                <Text className="text-xs font-mono text-metal-700 dark:text-ink-secondary uppercase mb-1.5">
                   備註與保固說明 (NOTE)
                 </Text>
                 <TextInput
@@ -316,9 +319,9 @@ export const EditModificationModal: React.FC<EditModificationModalProps> = ({
                   multiline
                   numberOfLines={3}
                   placeholder="選填備註資訊、阻尼預設值或保固期..."
-                  placeholderTextColor="#8f8f96"
+                  placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                   textAlignVertical="top"
-                  className="bg-black/50 border border-garage-border rounded-xl px-4 py-3 text-ink-primary font-medium min-h-[75px]"
+                  className="bg-metal-100 dark:bg-black/50 border border-paper-border dark:border-garage-border rounded-xl px-4 py-3 text-metal-900 dark:text-ink-primary font-medium min-h-[75px]"
                 />
               </View>
 

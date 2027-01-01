@@ -17,6 +17,7 @@ import { useKeyboardBottomInset } from '../../hooks/useKeyboardBottomInset';
 import { DatePickerInput } from '../common/DatePickerInput';
 import { VehicleType, FuelType, VehicleWithCover } from '../../types/database';
 import { useTranslation } from 'react-i18next';
+import { useTheme } from '../../hooks/useTheme';
 
 interface EditVehicleModalProps {
   visible: boolean;
@@ -43,6 +44,8 @@ export const EditVehicleModal: React.FC<EditVehicleModalProps> = ({
   onDelete,
 }) => {
   const { t } = useTranslation();
+  const { resolvedScheme } = useTheme();
+  const isDark = resolvedScheme === 'dark';
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
   const [vehicleType, setVehicleType] = useState<VehicleType>('car');
@@ -163,22 +166,22 @@ export const EditVehicleModal: React.FC<EditVehicleModalProps> = ({
       style={{ paddingBottom: androidKeyboardInset }}
       onLayout={onContainerLayout}
     >
-      <View className="bg-garage-card rounded-t-3xl border-t border-garage-border p-6 max-h-[88%]">
+      <View className="bg-paper-card dark:bg-garage-card rounded-t-3xl border-t border-paper-border dark:border-garage-border p-6 max-h-[88%]">
         {/* Modal Header */}
-        <View className="flex-row items-center justify-between pb-4 border-b border-garage-border">
+        <View className="flex-row items-center justify-between pb-4 border-b border-paper-border dark:border-garage-border">
           <View>
             <Text className="text-[10px] font-mono tracking-[0.2em] text-racing-orange uppercase font-bold">
               FLEET MANAGEMENT
             </Text>
-            <Text className="text-xl font-bold text-ink-primary tracking-tight mt-0.5">
+            <Text className="text-xl font-bold text-metal-900 dark:text-ink-primary tracking-tight mt-0.5">
               編輯愛車資料
             </Text>
           </View>
           <TouchableOpacity
             onPress={onClose}
-            className="w-8 h-8 rounded-full bg-white/10 items-center justify-center"
+            className="w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/10 items-center justify-center"
           >
-            <Ionicons name="close" size={18} color="#fff" />
+            <Ionicons name="close" size={18} color={isDark ? '#fff' : '#18181b'} />
           </TouchableOpacity>
         </View>
 
@@ -190,7 +193,7 @@ export const EditVehicleModal: React.FC<EditVehicleModalProps> = ({
         >
           {/* Vehicle Type Selector */}
           <View className="mb-4">
-            <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-2">
+            <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-2">
               車輛類型 VEHICLE TYPE *
             </Text>
             <View className="flex-row gap-2">
@@ -209,17 +212,17 @@ export const EditVehicleModal: React.FC<EditVehicleModalProps> = ({
                     className={`flex-1 py-3 px-2 rounded-xl border flex-row items-center justify-center gap-1.5 ${
                       isSelected
                         ? 'bg-racing-orange/15 border-racing-orange'
-                        : 'bg-garage-bg border-garage-border'
+                        : 'bg-metal-100 border-paper-border dark:bg-garage-bg dark:border-garage-border'
                     }`}
                   >
                     <Ionicons
                       name={item.icon as any}
                       size={16}
-                      color={isSelected ? '#ff4d00' : '#a1a1aa'}
+                      color={isSelected ? '#ff4d00' : isDark ? '#a1a1aa' : '#52525b'}
                     />
                     <Text
                       className={`text-xs font-mono font-bold ${
-                        isSelected ? 'text-racing-orange' : 'text-ink-muted'
+                        isSelected ? 'text-racing-orange' : 'text-metal-600 dark:text-ink-muted'
                       }`}
                     >
                       {item.label}
@@ -233,28 +236,28 @@ export const EditVehicleModal: React.FC<EditVehicleModalProps> = ({
           {/* Brand & Model */}
           <View className="flex-row gap-3 mb-4">
             <View className="flex-1">
-              <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
+              <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
                 廠牌 BRAND *
               </Text>
               <TextInput
                 value={brand}
                 onChangeText={setBrand}
                 placeholder="例: Porsche"
-                placeholderTextColor="#8f8f96"
-                className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
+                placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
+                className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
               />
             </View>
 
             <View className="flex-1">
-              <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
+              <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
                 車型 MODEL *
               </Text>
               <TextInput
                 value={model}
                 onChangeText={setModel}
                 placeholder="例: 911 GT3"
-                placeholderTextColor="#8f8f96"
-                className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
+                placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
+                className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
               />
             </View>
           </View>
@@ -262,30 +265,30 @@ export const EditVehicleModal: React.FC<EditVehicleModalProps> = ({
           {/* License Plate & Displacement */}
           <View className="flex-row gap-3 mb-4">
             <View className="flex-1">
-              <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
+              <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
                 車牌號碼 PLATE
               </Text>
               <TextInput
                 value={licensePlate}
                 onChangeText={setLicensePlate}
                 placeholder="例: RAC-8888"
-                placeholderTextColor="#8f8f96"
+                placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                 autoCapitalize="characters"
-                className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
+                className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
               />
             </View>
 
             <View className="flex-1">
-              <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
+              <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
                 排氣量 DISPLACEMENT (CC)
               </Text>
               <TextInput
                 value={engineDisplacement}
                 onChangeText={setEngineDisplacement}
                 placeholder="例: 3996"
-                placeholderTextColor="#8f8f96"
+                placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                 keyboardType="numeric"
-                className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
+                className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
               />
             </View>
           </View>
@@ -324,22 +327,22 @@ export const EditVehicleModal: React.FC<EditVehicleModalProps> = ({
 
           {/* Current Mileage */}
           <View className="mb-4">
-            <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
+            <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
               目前里程 ODOMETER (KM)
             </Text>
             <TextInput
               value={currentMileage}
               onChangeText={setCurrentMileage}
               placeholder="例: 12500"
-              placeholderTextColor="#8f8f96"
+              placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
               keyboardType="numeric"
-              className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
+              className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
             />
           </View>
 
           {/* Fuel Type */}
           <View className="mb-4">
-            <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-2">
+            <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-2">
               預設動力油品 FUEL TYPE
             </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-2">
@@ -352,12 +355,12 @@ export const EditVehicleModal: React.FC<EditVehicleModalProps> = ({
                     className={`py-2 px-3 rounded-lg border ${
                       isSelected
                         ? 'bg-racing-orange/20 border-racing-orange'
-                        : 'bg-garage-bg border-garage-border'
+                        : 'bg-metal-100 border-paper-border dark:bg-garage-bg dark:border-garage-border'
                     }`}
                   >
                     <Text
                       className={`text-xs font-mono ${
-                        isSelected ? 'text-racing-orange font-bold' : 'text-ink-muted'
+                        isSelected ? 'text-racing-orange font-bold' : 'text-metal-600 dark:text-ink-muted'
                       }`}
                     >
                       {ft.label}
@@ -380,16 +383,16 @@ export const EditVehicleModal: React.FC<EditVehicleModalProps> = ({
             />
 
             <View className="flex-1">
-              <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
+              <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
                 購車價格 PRICE ($)
               </Text>
               <TextInput
                 value={purchasePrice}
                 onChangeText={setPurchasePrice}
                 placeholder="例: 1500000"
-                placeholderTextColor="#8f8f96"
+                placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                 keyboardType="numeric"
-                className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
+                className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
               />
             </View>
           </View>
@@ -398,9 +401,9 @@ export const EditVehicleModal: React.FC<EditVehicleModalProps> = ({
           <View className="flex-row gap-3 mb-3">
             <TouchableOpacity
               onPress={onClose}
-              className="flex-1 py-3.5 rounded-full bg-white/[0.05] border border-garage-border items-center justify-center"
+              className="flex-1 py-3.5 rounded-full bg-black/[0.04] dark:bg-white/[0.05] border border-paper-border dark:border-garage-border items-center justify-center"
             >
-              <Text className="text-ink-secondary font-mono text-xs">{t('common.actions.cancel')}</Text>
+              <Text className="text-metal-700 dark:text-ink-secondary font-mono text-xs">{t('common.actions.cancel')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity

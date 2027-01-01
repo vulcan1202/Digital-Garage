@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+import { useTheme } from '../../hooks/useTheme';
 import { useKeyboardBottomInset } from '../../hooks/useKeyboardBottomInset';
 import { useCreateMaintenanceRecord } from '../../hooks/queries/useMaintenance';
 import { MaintenanceRecordType } from '../../types/database';
@@ -44,6 +45,8 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
   onClose,
 }) => {
   const { t } = useTranslation();
+  const { resolvedScheme } = useTheme();
+  const isDark = resolvedScheme === 'dark';
   const today = new Date().toISOString().split('T')[0];
   const [recordType, setRecordType] = useState<MaintenanceRecordType>(initialRecordType || 'maintenance');
 
@@ -302,23 +305,23 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
 
   const modalBody = (
     <View className="flex-1 bg-black/80 justify-end" style={{ paddingBottom: androidKeyboardInset }} onLayout={onContainerLayout}>
-      <View className="bg-garage-card rounded-t-3xl border-t border-garage-border p-6 max-h-[88%] flex-1 justify-between">
+      <View className="bg-paper-card dark:bg-garage-card rounded-t-3xl border-t border-paper-border dark:border-garage-border p-6 max-h-[88%] flex-1 justify-between">
         {/* Modal Header */}
-        <View className="flex-row items-center justify-between pb-4 border-b border-garage-border">
+        <View className="flex-row items-center justify-between pb-4 border-b border-paper-border dark:border-garage-border">
           <View>
             <Text className="text-[10px] font-mono tracking-[0.2em] text-racing-orange uppercase font-bold">
               SERVICE & REPAIR LOG
             </Text>
-            <Text className="text-xl font-bold text-ink-primary tracking-tight mt-0.5">
+            <Text className="text-xl font-bold text-metal-900 dark:text-ink-primary tracking-tight mt-0.5">
               {recordType === 'maintenance' ? t('maintenance.addMaintenance') : t('maintenance.addRepair')}
             </Text>
           </View>
           <TouchableOpacity
             onPress={onClose}
             disabled={isFormLocked}
-            className="w-8 h-8 rounded-full bg-white/10 items-center justify-center"
+            className="w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/10 items-center justify-center"
           >
-            <Ionicons name="close" size={18} color="#fff" />
+            <Ionicons name="close" size={18} color={isDark ? '#fff' : '#18181b'} />
           </TouchableOpacity>
         </View>
 
@@ -329,7 +332,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
           keyboardShouldPersistTaps="handled"
         >
           {/* 工單性質切換 (Regular Maintenance vs Repair) */}
-          <View className="flex-row bg-garage-bg p-1 rounded-xl border border-garage-border mb-4">
+          <View className="flex-row bg-metal-100 dark:bg-garage-bg p-1 rounded-xl border border-paper-border dark:border-garage-border mb-4">
             <TouchableOpacity
               onPress={() => setRecordType('maintenance')}
               disabled={isFormLocked}
@@ -339,7 +342,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
             >
               <Text
                 className={`text-xs font-mono font-bold ${
-                  recordType === 'maintenance' ? 'text-racing-orange' : 'text-ink-muted'
+                  recordType === 'maintenance' ? 'text-racing-orange' : 'text-metal-600 dark:text-ink-muted'
                 }`}
               >
                 {t('maintenance.types.maintenanceTab')}
@@ -355,7 +358,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
             >
               <Text
                 className={`text-xs font-mono font-bold ${
-                  recordType === 'repair' ? 'text-racing-red' : 'text-ink-muted'
+                  recordType === 'repair' ? 'text-racing-red' : 'text-metal-600 dark:text-ink-muted'
                 }`}
               >
                 {t('maintenance.types.repairTab')}
@@ -366,7 +369,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
           {/* 多項目動態輸入區塊 (Dynamic Multi-Item Section) */}
           <View className="mb-4">
             <View className="flex-row items-center justify-between mb-2">
-              <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider">
+              <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider">
                 {t('maintenance.fields.itemName')} ({items.length})
               </Text>
               <TouchableOpacity
@@ -384,7 +387,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
             {items.map((item, idx) => (
               <View
                 key={item.id}
-                className="bg-white/[0.05] border border-garage-border rounded-xl p-3 mb-2.5"
+                className="bg-black/[0.04] dark:bg-white/[0.05] border border-paper-border dark:border-garage-border rounded-xl p-3 mb-2.5"
               >
                 <View className="flex-row items-center justify-between mb-2">
                   <Text className="text-[10px] font-mono font-bold text-racing-orange">
@@ -410,19 +413,19 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
                       ? t('maintenance.fields.itemNamePlaceholder')
                       : '例: 前三角架襯套異音更換'
                   }
-                  placeholderTextColor="#8f8f96"
+                  placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                   editable={!isFormLocked}
-                  className="bg-garage-bg border border-garage-border rounded-lg px-3 py-2 text-ink-primary font-mono text-xs mb-2"
+                  className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-lg px-3 py-2 text-metal-900 dark:text-ink-primary font-mono text-xs mb-2"
                 />
 
                 {/* 個別金額輸入 */}
-                <View className="flex-row items-center bg-garage-bg border border-garage-border rounded-lg px-3 py-1.5">
-                  <Text className="text-xs font-mono text-ink-muted mr-2">NT$</Text>
+                <View className="flex-row items-center bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-lg px-3 py-1.5">
+                  <Text className="text-xs font-mono text-metal-600 dark:text-ink-muted mr-2">NT$</Text>
                   <TextInput
                     value={item.cost}
                     onChangeText={(txt) => handleUpdateItem(item.id, 'cost', txt)}
                     placeholder="0"
-                    placeholderTextColor="#8f8f96"
+                    placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                     keyboardType="decimal-pad"
                     editable={!isFormLocked}
                     className="flex-1 text-racing-orange font-mono font-bold text-sm"
@@ -432,8 +435,8 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
             ))}
 
             {/* 即時總計看板 (Live Total Cost Header) */}
-            <View className="flex-row items-center justify-between bg-garage-bg px-3.5 py-2.5 rounded-xl border border-racing-orange/30 mt-1">
-              <Text className="text-xs font-mono text-ink-secondary">
+            <View className="flex-row items-center justify-between bg-metal-100 dark:bg-garage-bg px-3.5 py-2.5 rounded-xl border border-racing-orange/30 mt-1">
+              <Text className="text-xs font-mono text-metal-700 dark:text-ink-secondary">
                 {t('maintenance.fields.totalEstimatedCost')}
               </Text>
               <Text className="text-base font-mono font-bold text-racing-orange">
@@ -454,55 +457,55 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
             />
 
             <View className="flex-1">
-              <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
+              <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
                 {t('maintenance.fields.serviceMileage')} *
               </Text>
               <TextInput
                 value={mileage}
                 onChangeText={setMileage}
                 placeholder={t('maintenance.fields.serviceMileagePlaceholder')}
-                placeholderTextColor="#8f8f96"
+                placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                 keyboardType="numeric"
                 editable={!isFormLocked}
-                className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
+                className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
               />
             </View>
           </View>
 
           {/* 保養廠 (共用) */}
           <View className="mb-4">
-            <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
+            <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
               {t('maintenance.fields.shopName')}
             </Text>
             <TextInput
               value={shopName}
               onChangeText={setShopName}
               placeholder={t('maintenance.fields.shopNamePlaceholder')}
-              placeholderTextColor="#8f8f96"
+              placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
               editable={!isFormLocked}
-              className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2.5 text-ink-primary font-mono text-sm"
+              className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2.5 text-metal-900 dark:text-ink-primary font-mono text-sm"
             />
           </View>
 
           {/* 備註 (共用) */}
           <View className="mb-4">
-            <Text className="text-[11px] font-mono text-ink-muted uppercase tracking-wider mb-1.5">
+            <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted uppercase tracking-wider mb-1.5">
               {t('maintenance.fields.notes')}
             </Text>
             <TextInput
               value={note}
               onChangeText={setNote}
               placeholder={t('maintenance.fields.notesPlaceholder')}
-              placeholderTextColor="#8f8f96"
+              placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
               multiline
               numberOfLines={3}
               editable={!isFormLocked}
-              className="bg-garage-bg border border-garage-border rounded-xl p-3 text-ink-primary font-mono text-sm"
+              className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl p-3 text-metal-900 dark:text-ink-primary font-mono text-sm"
             />
           </View>
 
           {/* 下次保養提醒設定 (選填，第一版綁定首筆有效項目) */}
-          <View className="mb-6 p-4 rounded-2xl bg-white/[0.05] border border-garage-border">
+          <View className="mb-6 p-4 rounded-2xl bg-black/[0.04] dark:bg-white/[0.05] border border-paper-border dark:border-garage-border">
             <TouchableOpacity
               onPress={() => setSetNextReminder(!setNextReminder)}
               disabled={isFormLocked}
@@ -514,10 +517,10 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
                   <Ionicons name="pulse" size={15} color="#f59e0b" />
                 </View>
                 <View className="flex-1">
-                  <Text className="text-ink-primary font-mono font-bold text-xs">
+                  <Text className="text-metal-900 dark:text-ink-primary font-mono font-bold text-xs">
                     {t('maintenance.reminderSettings.syncNext')}
                   </Text>
-                  <Text className="text-[10px] text-ink-faint font-mono">
+                  <Text className="text-[10px] text-metal-500 dark:text-ink-faint font-mono">
                     {t('maintenance.reminderSettings.subtitle')}
                   </Text>
                 </View>
@@ -526,7 +529,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
                 className={`w-5 h-5 rounded border items-center justify-center ${
                   setNextReminder
                     ? 'bg-amber-500 border-amber-500'
-                    : 'border-garage-borderHighlight bg-black/40'
+                    : 'border-metal-300 dark:border-garage-borderHighlight bg-black/[0.05] dark:bg-black/40'
                 }`}
               >
                 {setNextReminder && <Ionicons name="checkmark" size={14} color="#000" />}
@@ -534,10 +537,10 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
             </TouchableOpacity>
 
             {setNextReminder && (
-              <View className="mt-4 pt-3 border-t border-garage-border">
+              <View className="mt-4 pt-3 border-t border-paper-border dark:border-garage-border">
                 {/* 里程間隔 */}
                 <View className="mb-3.5">
-                  <Text className="text-[11px] font-mono text-ink-muted mb-1.5">
+                  <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted mb-1.5">
                     {t('maintenance.reminderSettings.intervalKm')}
                   </Text>
                   <View className="flex-row gap-2 mb-2">
@@ -549,12 +552,12 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
                         className={`px-3 py-1 rounded-full border ${
                           intervalKm === km
                             ? 'bg-amber-500/20 border-amber-500'
-                            : 'bg-black/30 border-garage-border'
+                            : 'bg-metal-100 border-paper-border dark:bg-black/30 dark:border-garage-border'
                         }`}
                       >
                         <Text
                           className={`text-[10px] font-mono ${
-                            intervalKm === km ? 'text-amber-400 font-bold' : 'text-ink-muted'
+                            intervalKm === km ? 'text-amber-400 font-bold' : 'text-metal-600 dark:text-ink-muted'
                           }`}
                         >
                           +{parseInt(km).toLocaleString()} KM
@@ -566,16 +569,16 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
                     value={intervalKm}
                     onChangeText={setIntervalKm}
                     placeholder={t('maintenance.reminderSettings.intervalKmPlaceholder')}
-                    placeholderTextColor="#8f8f96"
+                    placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                     keyboardType="numeric"
                     editable={!isFormLocked}
-                    className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2 text-ink-primary font-mono text-sm"
+                    className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2 text-metal-900 dark:text-ink-primary font-mono text-sm"
                   />
                 </View>
 
                 {/* 時間間隔 */}
                 <View>
-                  <Text className="text-[11px] font-mono text-ink-muted mb-1.5">
+                  <Text className="text-[11px] font-mono text-metal-600 dark:text-ink-muted mb-1.5">
                     {t('maintenance.reminderSettings.intervalMonths')}
                   </Text>
                   <View className="flex-row gap-2 mb-2">
@@ -587,12 +590,12 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
                         className={`px-3 py-1 rounded-full border ${
                           intervalMonths === m
                             ? 'bg-amber-500/20 border-amber-500'
-                            : 'bg-black/30 border-garage-border'
+                            : 'bg-metal-100 border-paper-border dark:bg-black/30 dark:border-garage-border'
                         }`}
                       >
                         <Text
                           className={`text-[10px] font-mono ${
-                            intervalMonths === m ? 'text-amber-400 font-bold' : 'text-ink-muted'
+                            intervalMonths === m ? 'text-amber-400 font-bold' : 'text-metal-600 dark:text-ink-muted'
                           }`}
                         >
                           +{m} 個月
@@ -604,14 +607,14 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
                     value={intervalMonths}
                     onChangeText={setIntervalMonths}
                     placeholder={t('maintenance.reminderSettings.intervalMonthsPlaceholder')}
-                    placeholderTextColor="#8f8f96"
+                    placeholderTextColor={isDark ? '#8f8f96' : '#71717a'}
                     keyboardType="numeric"
                     editable={!isFormLocked}
-                    className="bg-garage-bg border border-garage-border rounded-xl px-3.5 py-2 text-ink-primary font-mono text-sm"
+                    className="bg-metal-100 dark:bg-garage-bg border border-paper-border dark:border-garage-border rounded-xl px-3.5 py-2 text-metal-900 dark:text-ink-primary font-mono text-sm"
                   />
                 </View>
 
-                <Text className="text-[10px] text-ink-faint font-mono mt-3">
+                <Text className="text-[10px] text-metal-500 dark:text-ink-faint font-mono mt-3">
                   {t('maintenance.reminderSettings.dualTrackNotice')}
                 </Text>
               </View>
@@ -627,7 +630,7 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
               title={t('maintenance.fields.photosTitle')}
               subtitle={t('maintenance.fields.photosSubtitle')}
             />
-            <Text className="text-[10px] text-ink-faint font-mono mt-1 px-1">
+            <Text className="text-[10px] text-metal-500 dark:text-ink-faint font-mono mt-1 px-1">
               {t('maintenance.fields.photosSharedNotice')}
             </Text>
           </View>
@@ -637,9 +640,9 @@ export const AddMaintenanceModal: React.FC<AddMaintenanceModalProps> = ({
             <TouchableOpacity
               onPress={onClose}
               disabled={isFormLocked}
-              className="flex-1 py-3.5 rounded-full bg-white/[0.05] border border-garage-border items-center justify-center"
+              className="flex-1 py-3.5 rounded-full bg-black/[0.04] dark:bg-white/[0.05] border border-paper-border dark:border-garage-border items-center justify-center"
             >
-              <Text className="text-ink-secondary font-mono text-xs">{t('common.actions.cancel')}</Text>
+              <Text className="text-metal-700 dark:text-ink-secondary font-mono text-xs">{t('common.actions.cancel')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
